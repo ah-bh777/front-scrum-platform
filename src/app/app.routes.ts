@@ -1,3 +1,76 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+import { AppLayoutComponent } from './layouts/app-layout.component';
+
+export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    redirectTo: 'dashboard'
+  },
+  {
+    path: 'dashboard',
+    component: AppLayoutComponent,
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () =>
+          import('./pages/dashboard-page.component').then((m) => m.DashboardPageComponent),
+        title: 'Dashboard | Front Scrum Platform'
+      },
+      {
+        path: 'my-workspace',
+        loadComponent: () =>
+          import('./pages/my-workspace-page.component').then((m) => m.MyWorkspacePageComponent),
+        title: 'My Workspace | Front Scrum Platform'
+      },
+      {
+        path: 'sprint-planning',
+        loadComponent: () =>
+          import('./pages/sprint-planning-page.component').then((m) => m.SprintPlanningPageComponent),
+        title: 'Sprint Planning | Front Scrum Platform'
+      },
+      {
+        path: 'planning-poker',
+        loadComponent: () =>
+          import('./pages/planning-poker-page.component').then((m) => m.PlanningPokerPageComponent),
+        title: 'Planning Poker | Front Scrum Platform'
+      },
+      {
+        path: 'daily-scrum',
+        loadComponent: () =>
+          import('./pages/daily-scrum-page.component').then((m) => m.DailyScrumPageComponent),
+        title: 'Daily Scrum | Front Scrum Platform'
+      },
+      {
+        path: 'retrospectives',
+        loadComponent: () =>
+          import('./pages/retrospectives-page.component').then((m) => m.RetrospectivesPageComponent),
+        title: 'Retrospectives | Front Scrum Platform'
+      },
+      {
+        path: 'action-items',
+        loadComponent: () =>
+          import('./pages/action-items-page.component').then((m) => m.ActionItemsPageComponent),
+        title: 'Action Items | Front Scrum Platform'
+      },
+      {
+        path: 'reports',
+        loadComponent: () =>
+          import('./pages/reports-page.component').then((m) => m.ReportsPageComponent),
+        title: 'Reports | Front Scrum Platform'
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./pages/settings-page.component').then((m) => m.SettingsPageComponent),
+        title: 'Settings | Front Scrum Platform'
+      }
+    ]
+  },
+  {
+    path: '**',
+    redirectTo: 'dashboard'
+  }
+];

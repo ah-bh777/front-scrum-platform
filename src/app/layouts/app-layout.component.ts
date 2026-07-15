@@ -1,0 +1,253 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal
+} from '@angular/core';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { DOCUMENT } from '@angular/common';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+import { MatBadgeModule } from '@angular/material/badge';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatTooltipModule } from '@angular/material/tooltip';
+
+type ThemeMode = 'light' | 'dark';
+
+interface NavChild {
+  readonly id: string;
+  readonly label: string;
+  readonly icon: string;
+  readonly route: string;
+  readonly exact?: boolean;
+}
+
+interface NavGroup {
+  readonly id: string;
+  readonly label: string;
+  readonly icon: string;
+  readonly children: readonly NavChild[];
+}
+
+@Component({
+  selector: 'app-layout',
+  standalone: true,
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    MatSidenavModule,
+    MatButtonModule,
+    MatIconModule,
+    MatMenuModule,
+    MatBadgeModule,
+    MatDividerModule,
+    MatTooltipModule
+  ],
+  templateUrl: './app-layout.component.html',
+  styleUrl: './app-layout.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class AppLayoutComponent {
+  private readonly breakpointObserver = inject(BreakpointObserver);
+  private readonly document = inject(DOCUMENT);
+
+  readonly workspaceName = 'Front Scrum Platform';
+  readonly userName = 'Avery Parker';
+  readonly userRole = 'Product Owner';
+  readonly notificationCount = 8;
+
+  readonly searchQuery = signal('');
+  readonly collapsed = signal(false);
+  readonly mobileDrawerOpen = signal(false);
+  readonly theme = signal<ThemeMode>(this.readStoredTheme());
+  readonly expandedGroups = signal<Record<string, boolean>>({
+    workspace: true,
+    ceremonies: true,
+    reports: false,
+    settings: false
+  });
+
+  readonly navItems: readonly NavGroup[] = [
+    {
+      id: 'workspace',
+      label: 'Workspace',
+      icon: 'workspaces',
+      children: [
+        {
+          id: 'my-workspace',
+          label: 'My Workspace',
+          icon: 'space_dashboard',
+          route: '/dashboard/my-workspace',
+          exact: true
+        }
+      ]
+    },
+    {
+      id: 'ceremonies',
+      label: 'Ceremonies',
+      icon: 'event_note',
+      children: [
+        {
+          id: 'sprint-planning',
+          label: 'Sprint Planning',
+          icon: 'event_note',
+          route: '/dashboard/sprint-planning',
+          exact: true
+        },
+        {
+          id: 'planning-poker',
+          label: 'Planning Poker',
+          icon: 'casino',
+          route: '/dashboard/planning-poker',
+          exact: true
+        },
+        {
+          id: 'daily-scrum',
+          label: 'Daily Scrum',
+          icon: 'groups',
+          route: '/dashboard/daily-scrum',
+          exact: true
+        },
+        {
+          id: 'retrospectives',
+          label: 'Retrospectives',
+          icon: 'repeat',
+          route: '/dashboard/retrospectives',
+          exact: true
+        },
+        {
+          id: 'action-items',
+          label: 'Action Items',
+          icon: 'checklist',
+          route: '/dashboard/action-items',
+          exact: true
+        }
+      ]
+    },
+    {
+      id: 'reports',
+      label: 'Reports',
+      icon: 'bar_chart',
+      children: [
+        {
+          id: 'reports',
+          label: 'Reports',
+          icon: 'bar_chart',
+          route: '/dashboard/reports',
+          exact: true
+        }
+      ]
+    },
+    {
+      id: 'settings',
+      label: 'Settings',
+      icon: 'settings',
+      children: [
+        {
+          id: 'settings',
+          label: 'Settings',
+          icon: 'settings',
+          route: '/dashboard/settings',
+          exact: true
+        }
+      ]
+    }
+  ];
+
+  readonly isHandset = signal(false);
+  readonly drawerMode = computed(() => (this.isHandset() ? 'over' : 'side'));
+  readonly drawerOpened = computed(() => (this.isHandset() ? this.mobileDrawerOpen() : true));
+  readonly compactNavigation = computed(() => this.collapsed() && !this.isHandset());
+  readonly shellWidth = computed(() => {
+    if (this.isHandset()) {
+      return 'min(85vw, 16.5rem)';
+    }
+
+    return this.collapsed() ? '72px' : '250px';
+  });
+  readonly drawerToggleLabel = computed(() =>
+    this.isHandset()
+      ? 'Open workspace navigation'
+      : this.collapsed()
+        ? 'Expand workspace navigation'
+        : 'Collapse workspace navigation'
+  );
+
+  constructor() {
+    this.breakpointObserver
+      .observe([Breakpoints.Handset, Breakpoints.Tablet])
+      .pipe(takeUntilDestroyed())
+      .subscribe((state) => {
+        const isHandset = state.breakpoints[Breakpoints.Handset];
+        const isTablet = state.breakpoints[Breakpoints.Tablet];
+
+        this.isHandset.set(isHandset);
+        this.collapsed.set(!isHandset && isTablet);
+
+        if (isHandset) {
+          this.mobileDrawerOpen.set(false);
+        }
+      });
+
+    effect(() => {
+      const mode = this.theme();
+      this.document.documentElement.setAttribute('data-theme', mode);
+      this.document.documentElement.style.colorScheme = mode;
+      try {
+        localStorage.setItem('front-scrum-platform-theme', mode);
+      } catch {
+        // Storage can be unavailable in restricted browser contexts.
+      }
+    });
+  }
+
+  readStoredTheme(): ThemeMode {
+    try {
+      return localStorage.getItem('front-scrum-platform-theme') === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  }
+
+  toggleDrawer(): void {
+    if (this.isHandset()) {
+      this.mobileDrawerOpen.update((v) => !v);
+      return;
+    }
+
+    this.collapsed.update((v) => !v);
+  }
+
+  toggleTheme(): void {
+    this.theme.update((v) => (v === 'light' ? 'dark' : 'light'));
+  }
+
+  updateSearch(value: string): void {
+    this.searchQuery.set(value);
+  }
+
+  closeDrawerOnMobile(): void {
+    if (this.isHandset()) {
+      this.mobileDrawerOpen.set(false);
+    }
+  }
+
+  toggleGroup(groupId: string): void {
+    this.expandedGroups.update((groups) => ({
+      ...groups,
+      [groupId]: !groups[groupId]
+    }));
+  }
+
+  isGroupExpanded(groupId: string): boolean {
+    return this.expandedGroups()[groupId] ?? false;
+  }
+}

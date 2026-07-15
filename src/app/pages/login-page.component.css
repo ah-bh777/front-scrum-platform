@@ -1,0 +1,119 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  animation: pageFade 0.45s ease;
+}
+
+.login-shell {
+  background:
+    radial-gradient(circle at top left, rgba(190, 18, 60, 0.08), transparent 34%),
+    radial-gradient(circle at bottom right, rgba(120, 53, 15, 0.08), transparent 30%),
+    linear-gradient(180deg, #fafaf9 0%, #f5f5f4 100%);
+}
+
+.login-card {
+  opacity: 0;
+  transform: translateY(24px) scale(0.985);
+  animation: cardEntrance 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.login-card:hover {
+  transform: translateY(-3px);
+}
+
+.login-card :is(h1, p, form, .my-8, .text-center) {
+  opacity: 0;
+  transform: translateY(10px);
+  animation: fadeUp 0.45s ease forwards;
+}
+
+.login-card h1 {
+  animation-delay: 0.08s;
+}
+
+.login-card p {
+  animation-delay: 0.16s;
+}
+
+.login-card form {
+  animation-delay: 0.24s;
+}
+
+.login-card .my-8 {
+  animation-delay: 0.32s;
+}
+
+.login-card .text-center:last-child {
+  animation-delay: 0.4s;
+}
+
+.mat-mdc-form-field {
+  transition: transform 0.18s ease, filter 0.2s ease;
+}
+
+.mat-mdc-form-field:hover {
+  transform: translateY(-1px);
+}
+
+button[mat-flat-button] {
+  transition: transform 0.18s ease, filter 0.2s ease;
+}
+
+button[mat-flat-button]:hover {
+  transform: translateY(-2px);
+}
+
+button[mat-flat-button]:active {
+  transform: scale(0.985);
+}
+
+a {
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+a:hover {
+  opacity: 0.8;
+}
+
+mat-spinner {
+  margin: auto;
+}
+
+@keyframes pageFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cardEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .login-card {
+    margin: 20px;
+    border-radius: 24px;
+  }
+}

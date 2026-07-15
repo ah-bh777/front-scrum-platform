@@ -1,2 +1,39 @@
-/* You can add global styles to this file, and also import other style files */
 @import "tailwindcss";
+
+:root {
+  --app-background: #f6f2f3;
+  --app-on-background: #2d2025;
+}
+
+html[data-theme='dark'] {
+  --app-background: #111111;
+  --app-on-background: #fafaf9;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--app-background);
+  color: var(--app-on-background);
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
