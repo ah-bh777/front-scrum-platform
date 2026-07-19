@@ -1,12 +1,20 @@
 import { Routes } from '@angular/router';
 
+import { guestGuard } from './auth/auth.guard';
 import { AppLayoutComponent } from './layouts/app-layout.component';
+import { LoginPageComponent } from './pages/login-page.component';
 
 export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
     redirectTo: 'dashboard'
+  },
+  {
+    path: 'login',
+    component: LoginPageComponent,
+    canMatch: [guestGuard],
+    title: 'Welcome | Front Scrum Platform'
   },
   {
     path: 'dashboard',

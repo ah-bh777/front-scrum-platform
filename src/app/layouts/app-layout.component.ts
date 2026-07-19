@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { DOCUMENT } from '@angular/common';
+import { Router } from '@angular/router';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -18,6 +19,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatTooltipModule } from '@angular/material/tooltip';
+
+import { AuthService } from '../auth/auth.service';
 
 type ThemeMode = 'light' | 'dark';
 
@@ -58,6 +61,8 @@ interface NavGroup {
 export class AppLayoutComponent {
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly document = inject(DOCUMENT);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
   readonly workspaceName = 'Front Scrum Platform';
   readonly userName = 'Avery Parker';
@@ -70,7 +75,7 @@ export class AppLayoutComponent {
   readonly theme = signal<ThemeMode>(this.readStoredTheme());
   readonly expandedGroups = signal<Record<string, boolean>>({
     workspace: true,
-    ceremonies: true,
+    ceremonies: false,
     reports: false,
     settings: false
   });
@@ -249,5 +254,10 @@ export class AppLayoutComponent {
 
   isGroupExpanded(groupId: string): boolean {
     return this.expandedGroups()[groupId] ?? false;
+  }
+
+  signOut(): void {
+    this.auth.signOut();
+    void this.router.navigateByUrl('/login', { replaceUrl: true });
   }
 }

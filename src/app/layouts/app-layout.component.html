@@ -76,7 +76,7 @@
             <span>Preferences</span>
           </button>
           <mat-divider></mat-divider>
-          <button mat-menu-item type="button">
+          <button mat-menu-item type="button" (click)="signOut()">
             <mat-icon>logout</mat-icon>
             <span>Logout</span>
           </button>
@@ -179,7 +179,7 @@
           </nav>
 
           <div class="sidebar-footer">
-            <button mat-stroked-button class="logout-button" type="button">
+            <button mat-stroked-button class="logout-button" type="button" (click)="signOut()">
               <mat-icon>logout</mat-icon>
               @if (!compactNavigation()) {
                 <span>Logout</span>
