@@ -49,13 +49,17 @@
 /* --- Topbar --- */
 .topbar-surface {
   display: grid;
-  grid-template-columns: minmax(0, 420px) 1fr auto;
+  grid-template-columns: auto minmax(280px, 1fr) auto;
   align-items: center;
-  gap: 16px;
+  gap: 28px;
+
   min-height: 72px;
-  padding: 0 32px;
+
+  padding: 0 24px;
+
   border: 1px solid var(--shell-border);
   border-radius: 22px;
+
   background: var(--shell-surface);
   box-shadow: var(--shell-shadow);
 }
@@ -63,13 +67,23 @@
 .search-shell {
   display: flex;
   align-items: center;
-  gap: 10px;
+
+  width: 100%;
+  max-width: 520px;
+
   height: 48px;
-  max-width: 420px;
-  padding: 0 16px;
+
+  padding: 0 18px;
+
+  margin-left: 12px;
+
+  gap: 10px;
+
   border-radius: 18px;
+
   background: #f5f5f4;
-  color: var(--shell-faint);
+
+  transition: .2s ease;
 }
 
 .search-shell:hover,
@@ -92,7 +106,6 @@
   align-items: center;
   gap: 10px;
   justify-self: end;
-  margin-left: auto;
 }
 
 .round-action,
@@ -271,6 +284,17 @@
   padding: 4px 0 8px 12px;
 }
 
+.nav-placeholder {
+  padding: 8px 12px 8px 36px;
+  color: var(--shell-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.nav-placeholder-error {
+  color: #b91c1c;
+}
+
 /* --- Collapsed Sidebar Fixes --- */
 .sidebar-surface.collapsed .sidebar-inner {
   padding: 18px 5px 18px; /* Reduce horizontal padding so the logo fits */
@@ -432,4 +456,56 @@
   }
   .content-surface { padding: 16px; }
   .workspace-shell { height: calc(100vh - 24px - 72px); }
+}
+.topbar-brand {
+  display: flex;
+  align-items: center;
+}
+
+.topbar-brand-button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding: 0;
+
+  background: transparent;
+  border: none;
+
+  cursor: pointer;
+}
+
+.topbar-brand-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 52px;
+  height: 52px;
+
+  border-radius: 16px;
+
+  background: linear-gradient(
+    135deg,
+    #7f1d3a 0%,
+    #be123c 100%
+  );
+
+  color: white;
+}
+
+.topbar-brand-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.brand-name {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.brand-subtitle {
+  font-size: .75rem;
+  color: var(--shell-muted);
 }

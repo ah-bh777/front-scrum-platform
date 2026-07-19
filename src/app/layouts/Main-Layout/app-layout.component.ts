@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  DestroyRef,
   Component,
   computed,
   effect,
@@ -11,6 +12,7 @@ import { DOCUMENT } from '@angular/common';
 import { Router } from '@angular/router';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize } from 'rxjs';
 
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
@@ -20,7 +22,9 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-import { AuthService } from '../auth/auth.service';
+import { AuthService } from '../../auth/auth.service';
+import { Workspace } from '../../workspaces/workspace.model';
+import { WorkspaceService } from '../../workspaces/workspace.service';
 
 type ThemeMode = 'light' | 'dark';
 
@@ -59,20 +63,26 @@ interface NavGroup {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AppLayoutComponent {
+  private readonly destroyRef = inject(DestroyRef);
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly document = inject(DOCUMENT);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly workspaceService = inject(WorkspaceService);
 
   readonly workspaceName = 'Front Scrum Platform';
   readonly userName = 'Avery Parker';
   readonly userRole = 'Product Owner';
   readonly notificationCount = 8;
+  private readonly currentUserId = 1;
 
   readonly searchQuery = signal('');
   readonly collapsed = signal(false);
   readonly mobileDrawerOpen = signal(false);
   readonly theme = signal<ThemeMode>(this.readStoredTheme());
+  readonly workspaces = signal<Workspace[]>([]);
+  readonly workspaceLoading = signal(true);
+  readonly workspaceError = signal<string | null>(null);
   readonly expandedGroups = signal<Record<string, boolean>>({
     workspace: true,
     ceremonies: false,
@@ -80,21 +90,17 @@ export class AppLayoutComponent {
     settings: false
   });
 
+  readonly workspaceNavItems = computed<readonly NavChild[]>(() =>
+    this.workspaces().map((workspace) => ({
+      id: `workspace-${workspace.espaceId}`,
+      label: workspace.nom,
+      icon: 'folder',
+      route: `/workspace/${workspace.espaceId}`,
+      exact: true
+    }))
+  );
+
   readonly navItems: readonly NavGroup[] = [
-    {
-      id: 'workspace',
-      label: 'Workspace',
-      icon: 'workspaces',
-      children: [
-        {
-          id: 'my-workspace',
-          label: 'My Workspace',
-          icon: 'space_dashboard',
-          route: '/dashboard/my-workspace',
-          exact: true
-        }
-      ]
-    },
     {
       id: 'ceremonies',
       label: 'Ceremonies',
@@ -187,9 +193,14 @@ export class AppLayoutComponent {
   );
 
   constructor() {
+    
+  console.log('AppLayoutComponent created');
+
+    this.loadWorkspaces();
+
     this.breakpointObserver
       .observe([Breakpoints.Handset, Breakpoints.Tablet])
-      .pipe(takeUntilDestroyed())
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((state) => {
         const isHandset = state.breakpoints[Breakpoints.Handset];
         const isTablet = state.breakpoints[Breakpoints.Tablet];
@@ -213,6 +224,26 @@ export class AppLayoutComponent {
       }
     });
   }
+
+  private loadWorkspaces(): void {
+    this.workspaceLoading.set(true);
+    this.workspaceError.set(null);
+
+    this.workspaceService
+      .getUserWorkspaces(this.currentUserId)
+      .pipe(finalize(() => this.workspaceLoading.set(false)), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (workspaces) => {
+          this.workspaces.set(workspaces);
+        },
+        error: () => {
+          this.workspaces.set([]);
+          this.workspaceError.set('Unable to load workspaces.');
+        }
+      });
+  }
+
+
 
   readStoredTheme(): ThemeMode {
     try {

@@ -1,0 +1,47 @@
+<section class="page-shell">
+  <mat-card class="page-card">
+
+    <div class="page-header">
+      <p class="breadcrumb">{{ breadcrumb() }}</p>
+      <h1>{{ title() }}</h1>
+      <p class="description">{{ description }}</p>
+    </div>
+
+    <mat-divider></mat-divider>
+
+    <nav class="workspace-nav">
+
+      <a
+        routerLink="dashboard"
+        routerLinkActive="active">
+        Dashboard
+      </a>
+
+      <a
+        routerLink="sprints"
+        routerLinkActive="active">
+        Sprints
+      </a>
+
+      <a
+        routerLink="sprint-backlog"
+        routerLinkActive="active">
+        Sprint Backlog
+      </a>
+
+      <a
+        routerLink="kanban"
+        routerLinkActive="active">
+        Kanban Board
+      </a>
+
+    </nav>
+
+    <mat-divider></mat-divider>
+
+    <section class="page-empty">
+      <router-outlet></router-outlet>
+    </section>
+
+  </mat-card>
+</section>

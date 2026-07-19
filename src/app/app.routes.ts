@@ -1,8 +1,9 @@
 import { Routes } from '@angular/router';
 
-import { guestGuard } from './auth/auth.guard';
-import { AppLayoutComponent } from './layouts/app-layout.component';
+import { authGuard, guestGuard } from './auth/auth.guard';
+import { AppLayoutComponent } from './layouts/Main-Layout/app-layout.component';
 import { LoginPageComponent } from './pages/login-page.component';
+import { WorkspaceLayoutComponent } from './layouts/Work-space/workspace-layout.component';
 
 export const routes: Routes = [
   {
@@ -19,6 +20,7 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     component: AppLayoutComponent,
+    canActivate: [authGuard],
     children: [
       {
         path: '',
@@ -77,6 +79,48 @@ export const routes: Routes = [
       }
     ]
   },
+{
+  path: 'workspace/:espaceId',
+  component: AppLayoutComponent,
+  canActivate: [authGuard],
+  children: [
+    {
+      path: '',
+      component: WorkspaceLayoutComponent,
+      children: [
+        {
+          path: '',
+          pathMatch: 'full',
+          redirectTo: 'dashboard'
+        },
+        {
+          path: 'dashboard',
+          loadComponent: () =>
+            import('./pages/workspace-components/workspace-dashboard-page/workspace-dashboard-page.component')
+              .then(m => m.WorkspaceDashboardPageComponent)
+        },
+        {
+          path: 'sprints',
+          loadComponent: () =>
+            import('./pages/workspace-components/workspace-sprints-page/workspace-sprints-page.component')
+              .then(m => m.WorkspaceSprintsPageComponent)
+        },
+        {
+          path: 'sprint-backlog',
+          loadComponent: () =>
+            import('./pages/workspace-components/workspace-sprint-backlog-page/workspace-sprint-backlog-page.component')
+              .then(m => m.WorkspaceSprintBacklogPageComponent)
+        },
+        {
+          path: 'kanban',
+          loadComponent: () =>
+            import('./pages/workspace-components/workspace-kaban-page/workspace-kaban-page.component')
+              .then(m => m.WorkspaceSprintsPageComponent)
+        }
+      ]
+    }
+  ]
+},
   {
     path: '**',
     redirectTo: 'dashboard'
