@@ -105,7 +105,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  justify-self: end;
+  justify-self: end;  
 }
 
 .round-action,
