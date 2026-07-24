@@ -112,9 +112,9 @@ export const routes: Routes = [
               .then(m => m.WorkspaceMembersPageComponent)
         },
         {
-          path: 'kanban',
+          path: 'backlog',
           loadComponent: () =>
-            import('./pages/workspace-components/workspace-kaban-page/workspace-kaban-page.component')
+            import('./pages/workspace-components/workspace-backlog-page/workspace-backlog-page.component')
               .then(m => m.WorkspaceSprintsPageComponent)
         }
       ]
