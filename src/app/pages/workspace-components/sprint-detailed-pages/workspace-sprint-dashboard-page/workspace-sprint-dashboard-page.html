@@ -1,1 +1,9 @@
-<p>workspace-sprint-dashboard-page works!</p>
+@if (sprintService.sprint(); as sprint) {
+
+  @for (story of sprint.userStories; track story.sprintUserStoryId) {
+
+    <p>{{ story.titre }}</p>
+
+  }
+
+}

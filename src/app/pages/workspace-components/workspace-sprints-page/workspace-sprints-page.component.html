@@ -1,1 +1,147 @@
-<p>workspace-sprints-page works !</p>
+<section class="sprints-list">
+
+  @for (sprint of sprints(); track sprint.sprintId) {
+
+    <mat-card
+      class="sprint-card"
+      [class.expanded]="expandedSprintId() === sprint.sprintId">
+
+      <!-- HEADER -->
+
+      <div
+        class="sprint-header"
+        (click)="toggleSprint(sprint.sprintId)">
+
+        <div class="left">
+
+          <h2>{{ sprint.titre }}</h2>
+
+          <p class="objectif">
+            {{ sprint.objectif }}
+          </p>
+
+        </div>
+
+        <div class="middle">
+
+          {{ sprint.commenceDe | date:'dd MMM yyyy' }}
+          →
+          {{ sprint.termineA | date:'dd MMM yyyy' }}
+
+        </div>
+
+        <div class="right">
+
+          <mat-chip>
+            {{ sprint.statut }}
+          </mat-chip>
+
+        </div>
+
+      </div>
+
+      @if (expandedSprintId() === sprint.sprintId) {
+
+      <div class="expanded">
+
+        <mat-progress-bar
+          mode="determinate"
+          [value]="sprint.progress">
+        </mat-progress-bar>
+
+        <div class="stats">
+
+          <div>
+
+            <strong>
+              {{ sprint.completedStories }}
+              /
+              {{ sprint.totalStories }}
+            </strong>
+
+            <span>Stories</span>
+
+          </div>
+
+          <div>
+
+            <strong>
+              {{ sprint.completedStoryPoints }}
+              /
+              {{ sprint.totalStoryPoints }}
+            </strong>
+
+            <span>Story Points</span>
+
+          </div>
+
+          <div>
+
+            <strong>
+              {{ sprint.progress }}%
+            </strong>
+
+            <span>Completed</span>
+
+          </div>
+
+        </div>
+
+        <div class="stories">
+
+          @for (story of sprint.previewStories; track story.sprintUserStoryId) {
+
+            <div class="story-row">
+
+              <div>
+
+                <strong>{{ story.titre }}</strong>
+
+              </div>
+
+              <div>
+
+                {{ story.storyPoints }} pts
+
+              </div>
+
+              <mat-chip>
+
+                {{ story.statut }}
+
+              </mat-chip>
+
+            </div>
+
+          }
+
+        </div>
+
+        <div class="actions">
+
+          <button
+            mat-raised-button
+            color="primary"
+            [routerLink]="[
+              '/workspace',
+              workspace()!.espaceId,
+              'sprints',
+              sprint.sprintId,
+              'dashboard'
+            ]">
+
+            Open Sprint
+
+          </button>
+
+        </div>
+
+      </div>
+
+      }
+
+    </mat-card>
+
+  }
+
+</section>

@@ -31,6 +31,10 @@ export interface SprintDetails {
 
   sprintId: number;
 
+  espaceId: number;
+
+  workspaceName: string;
+
   titre: string;
 
   objectif: string;
@@ -50,4 +54,5 @@ export interface SprintDetails {
   dailies: Daily[];
 
   userStories: SprintUserStory[];
+
 }

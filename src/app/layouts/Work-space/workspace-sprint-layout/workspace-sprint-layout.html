@@ -1,14 +1,170 @@
-@if (loading()) {
-    <p>Loading...</p>
-}
+<section class="page-shell">
 
-@if (sprint(); as sprint) {
+  <mat-card class="page-card">
 
-    <h1>{{ sprint.titre }}</h1>
+    @if (sprintService.loading()) {
 
-    <p>{{ sprint.objectif }}</p>
+      <div class="page-loading">
 
-    <p>Capacity {{ sprint.capaciteMax }}</p>
+        Loading sprint...
 
-}
-<router-outlet></router-outlet>
+      </div>
+
+    } @else if (sprintService.sprint()) {
+
+      <div class="page-header">
+
+        <!-- Breadcrumb -->
+
+        <p class="breadcrumb">
+
+          <a
+            class="breadcrumb-link"
+            routerLink="/dashboard">
+
+            Dashboard
+
+          </a>
+
+          <span class="separator">/</span>
+
+          <a
+            class="breadcrumb-link"
+            [routerLink]="[
+              '/workspace',
+              sprintService.sprint()!.espaceId,
+              'dashboard'
+            ]">
+
+            {{ sprintService.sprint()!.workspaceName }}
+
+          </a>
+
+          <span class="separator">/</span>
+
+          <a
+            class="breadcrumb-link"
+            [routerLink]="[
+              '/workspace',
+              sprintService.sprint()!.espaceId,
+              'sprints'
+            ]">
+
+            Sprints
+
+          </a>
+
+          <span class="separator">/</span>
+
+          <span>
+
+            {{ sprintService.sprint()!.titre }}
+
+          </span>
+
+        </p>
+
+        <!-- Title -->
+
+        <h1>
+
+          {{ sprintService.sprint()!.titre }}
+
+        </h1>
+
+        <!-- Objective -->
+
+        <p class="description">
+
+          {{ sprintService.sprint()!.objectif }}
+
+        </p>
+
+        <!-- Meta -->
+
+        <div class="sprint-meta">
+
+          <span>
+
+            🗓
+
+            {{ sprintService.sprint()!.commenceDe | date:'dd MMM yyyy' }}
+
+            →
+
+            {{ sprintService.sprint()!.termineA | date:'dd MMM yyyy' }}
+
+          </span>
+
+          <span>
+
+            👥 Capacity :
+            {{ sprintService.sprint()!.capaciteMax }} pts
+
+          </span>
+
+        </div>
+
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Sprint Navigation -->
+
+      <nav class="workspace-nav">
+
+        <a
+          routerLink="dashboard"
+          routerLinkActive="active">
+
+          Sprint Board
+
+        </a>
+
+        <a
+          routerLink="planning-poker"
+          routerLinkActive="active">
+
+          Planning Poker
+
+        </a>
+
+        <a
+          routerLink="daily"
+          routerLinkActive="active">
+
+          Daily
+
+        </a>
+
+        <a
+          routerLink="retrospectives"
+          routerLinkActive="active">
+
+          Retrospectives
+
+        </a>
+
+        <a
+          routerLink="action-items"
+          routerLinkActive="active">
+
+          Action Items
+
+        </a>
+
+      </nav>
+
+      <mat-divider></mat-divider>
+
+    }
+
+    <section class="page-empty">
+
+      <router-outlet></router-outlet>
+
+    </section>
+
+  </mat-card>
+
+</section>

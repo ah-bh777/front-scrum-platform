@@ -1,10 +1,41 @@
 <section class="page-shell">
+
   <mat-card class="page-card">
 
     <div class="page-header">
-      <p class="breadcrumb">{{ breadcrumb() }}</p>
-      <h1>{{ title() }}</h1>
-      <p class="description">{{ description }}</p>
+
+      <p class="breadcrumb">
+
+        <a
+          class="breadcrumb-link"
+          routerLink="/dashboard">
+
+          Dashboard
+
+        </a>
+
+        <span class="separator">/</span>
+
+        <span>
+
+          {{ workspaceService.workspace()?.nom }}
+
+        </span>
+
+      </p>
+
+      <h1>
+
+        {{ workspaceService.workspace()?.nom }}
+
+      </h1>
+
+      <p class="description">
+
+        {{ description() }}
+
+      </p>
+
     </div>
 
     <mat-divider></mat-divider>
@@ -13,26 +44,35 @@
 
       <a
         routerLink="dashboard"
-        routerLinkActive="active">
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }">
+
         Dashboard
+
       </a>
 
       <a
         routerLink="sprints"
         routerLinkActive="active">
+
         Sprints
+
       </a>
 
       <a
         routerLink="members"
         routerLinkActive="active">
+
         Members
+
       </a>
 
       <a
         routerLink="backlog"
         routerLinkActive="active">
-        Back-log
+
+        Backlog
+
       </a>
 
     </nav>
@@ -40,8 +80,11 @@
     <mat-divider></mat-divider>
 
     <section class="page-empty">
+
       <router-outlet></router-outlet>
+
     </section>
 
   </mat-card>
+
 </section>

@@ -1,18 +1,27 @@
 import { Routes } from '@angular/router';
 
 import { authGuard, guestGuard } from './auth/auth.guard';
+
 import { AppLayoutComponent } from './layouts/Main-Layout/app-layout.component';
 import { WorkspaceLayoutComponent } from './layouts/Work-space/workspace-layout.component';
 import { WorkspaceSprintLayout } from './layouts/Work-space/workspace-sprint-layout/workspace-sprint-layout';
+
 import { LoginPageComponent } from './pages/workspace-login-page/login-page.component';
 
 export const routes: Routes = [
+
+  // ==================================================
+  // Redirect
+  // ==================================================
   {
     path: '',
     pathMatch: 'full',
     redirectTo: 'dashboard'
   },
 
+  // ==================================================
+  // Login
+  // ==================================================
   {
     path: 'login',
     component: LoginPageComponent,
@@ -20,84 +29,86 @@ export const routes: Routes = [
     title: 'Welcome | Front Scrum Platform'
   },
 
-  // =========================
-  // Main Dashboard
-  // =========================
+  // ==================================================
+  // Global Dashboard
+  // ==================================================
   {
     path: 'dashboard',
     component: AppLayoutComponent,
     canActivate: [authGuard],
     children: [
+
       {
         path: '',
         pathMatch: 'full',
         loadComponent: () =>
           import('./pages/workspace-dashboard-page/dashboard-page.component')
             .then(m => m.DashboardPageComponent),
-        title: 'Dashboard | Front Scrum Platform'
+        title: 'Dashboard'
       },
+
       {
         path: 'my-workspace',
         loadComponent: () =>
           import('./pages/workspace-my-work-space-page/my-workspace-page.component')
-            .then(m => m.MyWorkspacePageComponent),
-        title: 'My Workspace | Front Scrum Platform'
+            .then(m => m.MyWorkspacePageComponent)
       },
+
       {
         path: 'sprint-planning',
         loadComponent: () =>
           import('./pages/workspace-sprint-planning-page/sprint-planning-page.component')
-            .then(m => m.SprintPlanningPageComponent),
-        title: 'Sprint Planning | Front Scrum Platform'
+            .then(m => m.SprintPlanningPageComponent)
       },
+
       {
         path: 'planning-poker',
         loadComponent: () =>
           import('./pages/workspace-planning-poker-page/planning-poker-page.component')
-            .then(m => m.PlanningPokerPageComponent),
-        title: 'Planning Poker | Front Scrum Platform'
+            .then(m => m.PlanningPokerPageComponent)
       },
+
       {
         path: 'daily-scrum',
         loadComponent: () =>
           import('./pages/workspace-daily-scrum-page/daily-scrum-page.component')
-            .then(m => m.DailyScrumPageComponent),
-        title: 'Daily Scrum | Front Scrum Platform'
+            .then(m => m.DailyScrumPageComponent)
       },
+
       {
         path: 'retrospectives',
         loadComponent: () =>
           import('./pages/workspace-retrospectives-page/retrospectives-page.component')
-            .then(m => m.RetrospectivesPageComponent),
-        title: 'Retrospectives | Front Scrum Platform'
+            .then(m => m.RetrospectivesPageComponent)
       },
+
       {
         path: 'action-items',
         loadComponent: () =>
           import('./pages/workspace-action-items-page/action-items-page.component')
-            .then(m => m.ActionItemsPageComponent),
-        title: 'Action Items | Front Scrum Platform'
+            .then(m => m.ActionItemsPageComponent)
       },
+
       {
         path: 'reports',
         loadComponent: () =>
           import('./pages/workspace-reports-page/reports-page.component')
-            .then(m => m.ReportsPageComponent),
-        title: 'Reports | Front Scrum Platform'
+            .then(m => m.ReportsPageComponent)
       },
+
       {
         path: 'settings',
         loadComponent: () =>
           import('./pages/workspace-settings-page/settings-page.component')
-            .then(m => m.SettingsPageComponent),
-        title: 'Settings | Front Scrum Platform'
+            .then(m => m.SettingsPageComponent)
       }
+
     ]
   },
 
-  // =========================
-  // Workspace Module
-  // =========================
+  // ==================================================
+  // WORKSPACE MODULE
+  // ==================================================
   {
     path: 'workspace/:espaceId',
     component: AppLayoutComponent,
@@ -107,6 +118,7 @@ export const routes: Routes = [
         path: '',
         component: WorkspaceLayoutComponent,
         children: [
+
           {
             path: '',
             pathMatch: 'full',
@@ -139,64 +151,80 @@ export const routes: Routes = [
             loadComponent: () =>
               import('./pages/workspace-components/workspace-sprints-page/workspace-sprints-page.component')
                 .then(m => m.WorkspaceSprintsPageComponent)
-          },
-
-          // =========================
-          // Sprint Details Module
-          // =========================
-          {
-            path: 'sprints/:sprintId',
-            component: WorkspaceSprintLayout,
-            children: [
-              {
-                path: '',
-                pathMatch: 'full',
-                redirectTo: 'dashboard'
-              },
-
-              {
-                path: 'dashboard',
-                loadComponent: () =>
-                  import('./pages/workspace-components/sprint-detailed-pages/workspace-sprint-dashboard-page/workspace-sprint-dashboard-page')
-                    .then(m => m.WorkspaceSprintDashboardPage)
-              },
-
-              {
-                path: 'planning-poker',
-                loadComponent: () =>
-                  import('./pages/workspace-components/sprint-detailed-pages/workspace-planning-poker-page/workspace-planning-poker-page')
-                    .then(m => m.WorkspacePlanningPokerPage)
-              },
-
-              {
-                path: 'daily',
-                loadComponent: () =>
-                  import('./pages/workspace-components/sprint-detailed-pages/workspace-daily-page/workspace-daily-page')
-                    .then(m => m.WorkspaceDailyPage)
-              },
-
-              {
-                path: 'retrospectives',
-                loadComponent: () =>
-                  import('./pages/workspace-components/sprint-detailed-pages/workspace-retrospectives-page/workspace-retrospectives-page')
-                    .then(m => m.WorkspaceRetrospectivesPage)
-              },
-
-              {
-                path: 'action-items',
-                loadComponent: () =>
-                  import('./pages/workspace-components/sprint-detailed-pages/workspace-action-items-page/workspace-action-items-page')
-                    .then(m => m.WorkspaceActionItemsPage)
-              }
-            ]
           }
+
         ]
       }
     ]
   },
 
+  // ==================================================
+  // SPRINT MODULE
+  // ==================================================
+  {
+    path: 'workspace/:espaceId/sprints/:sprintId',
+    component: AppLayoutComponent,
+    canActivate: [authGuard],
+    children: [
+
+      {
+        path: '',
+        component: WorkspaceSprintLayout,
+        children: [
+
+          {
+            path: '',
+            pathMatch: 'full',
+            redirectTo: 'dashboard'
+          },
+
+          {
+            path: 'dashboard',
+            loadComponent: () =>
+              import('./pages/workspace-components/sprint-detailed-pages/workspace-sprint-dashboard-page/workspace-sprint-dashboard-page')
+                .then(m => m.WorkspaceSprintDashboardPage)
+          },
+
+          {
+            path: 'planning-poker',
+            loadComponent: () =>
+              import('./pages/workspace-components/sprint-detailed-pages/workspace-planning-poker-page/workspace-planning-poker-page')
+                .then(m => m.WorkspacePlanningPokerPage)
+          },
+
+          {
+            path: 'daily',
+            loadComponent: () =>
+              import('./pages/workspace-components/sprint-detailed-pages/workspace-daily-page/workspace-daily-page')
+                .then(m => m.WorkspaceDailyPage)
+          },
+
+          {
+            path: 'retrospectives',
+            loadComponent: () =>
+              import('./pages/workspace-components/sprint-detailed-pages/workspace-retrospectives-page/workspace-retrospectives-page')
+                .then(m => m.WorkspaceRetrospectivesPage)
+          },
+
+          {
+            path: 'action-items',
+            loadComponent: () =>
+              import('./pages/workspace-components/sprint-detailed-pages/workspace-action-items-page/workspace-action-items-page')
+                .then(m => m.WorkspaceActionItemsPage)
+          }
+
+        ]
+      }
+
+    ]
+  },
+
+  // ==================================================
+  // 404
+  // ==================================================
   {
     path: '**',
     redirectTo: 'dashboard'
   }
+
 ];

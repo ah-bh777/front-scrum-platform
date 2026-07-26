@@ -1,69 +1,74 @@
-import { ActivatedRoute, RouterOutlet } from '@angular/router';
-import { Component, OnInit } from '@angular/core';
+import {
+  Component,
+  effect,
+  inject
+} from '@angular/core';
+
+import {
+  ActivatedRoute,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet
+} from '@angular/router';
+
+import { DatePipe } from '@angular/common';
+
+import { toSignal } from '@angular/core/rxjs-interop';
+
+import { MatCardModule } from '@angular/material/card';
+import { MatDividerModule } from '@angular/material/divider';
 
 import { SprintService } from '../../../pages/workspace-components/services/SprintService';
-import { SprintDetails } from '../../../pages/workspace-components/models/sprint/sprint-details.model';
-
-import { JsonPipe } from '@angular/common';
-
-import { signal } from '@angular/core';
-
 
 @Component({
   selector: 'app-workspace-sprint-layout',
   standalone: true,
-  imports: [RouterOutlet , JsonPipe],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    DatePipe,
+    MatCardModule,
+    MatDividerModule
+  ],
   templateUrl: './workspace-sprint-layout.html',
   styleUrl: './workspace-sprint-layout.css'
 })
-export class WorkspaceSprintLayout implements OnInit {
+export class WorkspaceSprintLayout {
 
+  private readonly route = inject(ActivatedRoute);
 
-  loading = signal(true);
+  readonly sprintService = inject(SprintService);
 
-  sprint = signal<SprintDetails | null>(null);
+  /**
+   * Route parameters as Signals
+   */
+  private readonly params = toSignal(
+    this.route.paramMap,
+    {
+      initialValue: this.route.snapshot.paramMap
+    }
+  );
 
-  constructor(
-    private route: ActivatedRoute,
-    private sprintService: SprintService
-  ) {}
+  /**
+   * Current Sprint Id
+   */
+  readonly sprintId = () =>
+    Number(this.params().get('sprintId'));
 
-  ngOnInit(): void {
+  constructor() {
 
-    const sprintId = Number(
-      this.route.snapshot.paramMap.get('sprintId')
-    );
+    effect(() => {
 
-    this.sprintService
-      .getSprintDetails(sprintId)
-      .subscribe({
+      const id = this.sprintId();
 
-        next: sprint => {
+      if (!id) {
+        return;
+      }
 
-          this.sprint.set(sprint);
+      this.sprintService.loadSprint(id);
 
-          this.loading.set(false);
-
-          console.log(sprint);
-
-
-
-        console.log('loading:', this.loading);
-
-        console.log('sprint:', this.sprint);
-
-        },
-
-        error: err => {
-
-          console.error(err);
-
-          
-          this.loading.set(false);
-
-        }
-
-      });
+    });
 
   }
 
