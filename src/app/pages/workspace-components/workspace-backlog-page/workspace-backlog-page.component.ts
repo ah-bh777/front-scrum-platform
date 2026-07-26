@@ -6,4 +6,4 @@ import { Component } from '@angular/core';
   templateUrl: './workspace-backlog-page.component.html',
   styleUrl: './workspace-backlog-page.component.css',
 })
-export class WorkspaceSprintsPageComponent {}
+export class WorkspaceBacklogPageComponent {}

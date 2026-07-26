@@ -1,1 +1,14 @@
-<p>workspace-sprint-layout works!</p>
+@if (loading()) {
+    <p>Loading...</p>
+}
+
+@if (sprint(); as sprint) {
+
+    <h1>{{ sprint.titre }}</h1>
+
+    <p>{{ sprint.objectif }}</p>
+
+    <p>Capacity {{ sprint.capaciteMax }}</p>
+
+}
+<router-outlet></router-outlet>
