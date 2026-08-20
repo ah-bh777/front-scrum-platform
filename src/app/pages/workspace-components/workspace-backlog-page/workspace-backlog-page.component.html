@@ -1,1 +1,738 @@
-<p>workspace-backlog-page works! </p>
+<section class="backlog-page">
+
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
+
+  <div class="content-header">
+
+    <div class="header-title">
+
+      <h2>
+        <mat-icon>view_list</mat-icon>
+        <span>Product Backlog</span>
+      </h2>
+
+      <p>
+        Gérez les User Stories et consultez leur progression.
+      </p>
+
+    </div>
+
+    @if (backlog()) {
+
+      <span class="content-count">
+
+        <mat-icon>article</mat-icon>
+
+        <strong>
+          {{ filteredStories().length }}
+        </strong>
+
+        <span>
+          {{ filteredStories().length === 1 ? 'story' : 'stories' }}
+        </span>
+
+      </span>
+
+    }
+
+  </div>
+
+
+  <!-- =====================================================
+       SEARCH + PRIORITY
+  ====================================================== -->
+
+  <div class="toolbar">
+
+    <div class="search-wrapper">
+
+      <mat-icon>
+        search
+      </mat-icon>
+
+      <input
+        type="text"
+        placeholder="Rechercher une User Story..."
+        [ngModel]="searchTerm()"
+        (ngModelChange)="searchTerm.set($event)"
+      />
+
+      @if (searchTerm()) {
+
+        <button
+          type="button"
+          class="clear-search"
+          (click)="clearSearch()"
+          aria-label="Effacer la recherche"
+        >
+
+          <mat-icon>
+            close
+          </mat-icon>
+
+        </button>
+
+      }
+
+    </div>
+
+
+    <div class="priority-filter">
+
+      <mat-icon>
+        filter_list
+      </mat-icon>
+
+      <select
+        [ngModel]="selectedPriority()"
+        (ngModelChange)="selectedPriority.set($event)"
+      >
+
+        <option value="ALL">
+          Toutes les priorités
+        </option>
+
+        <option value="HAUTE">
+          Haute
+        </option>
+
+        <option value="MOYENNE">
+          Moyenne
+        </option>
+
+        <option value="FAIBLE">
+          Faible
+        </option>
+
+      </select>
+
+      <mat-icon class="select-arrow">
+        expand_more
+      </mat-icon>
+
+    </div>
+
+  </div>
+
+
+  <!-- =====================================================
+       LOADING
+  ====================================================== -->
+
+  @if (loading()) {
+
+    <div class="state-card">
+
+      <div class="loading-spinner"></div>
+
+      <span>
+        Chargement du backlog...
+      </span>
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       ERROR
+  ====================================================== -->
+
+  @else if (error()) {
+
+    <div class="state-card error-state">
+
+      <div class="state-icon">
+        <mat-icon>
+          error_outline
+        </mat-icon>
+      </div>
+
+      <h3>
+        Impossible de charger le backlog
+      </h3>
+
+      <p>
+        Vérifiez que le serveur est disponible.
+      </p>
+
+      <button
+        type="button"
+        class="retry-button"
+        (click)="loadBacklog()"
+      >
+        <mat-icon>
+          refresh
+        </mat-icon>
+
+        Réessayer
+      </button>
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       EMPTY
+  ====================================================== -->
+
+  @else if (filteredStories().length === 0) {
+
+    <div class="state-card empty-state">
+
+      <div class="state-icon">
+        <mat-icon>
+          search_off
+        </mat-icon>
+      </div>
+
+      <h3>
+        Aucune User Story trouvée
+      </h3>
+
+      <p>
+        Essayez de modifier votre recherche ou votre filtre.
+      </p>
+
+      @if (searchTerm() || selectedPriority() !== 'ALL') {
+
+        <button
+          type="button"
+          class="reset-button"
+          (click)="clearSearch(); selectedPriority.set('ALL')"
+        >
+          Réinitialiser les filtres
+        </button>
+
+      }
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       BACKLOG TABLE
+  ====================================================== -->
+
+  @else {
+
+    <div class="backlog-card">
+
+      <!-- TABLE HEADER -->
+
+      <div class="table-header">
+
+        <div class="header-story">
+          User Story
+        </div>
+
+        <div class="header-priority">
+          Priorité
+        </div>
+
+        <div class="header-points">
+          Points
+        </div>
+
+        <div class="header-estimation">
+          Poker
+        </div>
+
+        <div class="header-daily">
+          Daily
+        </div>
+
+        <div class="header-expand">
+        </div>
+
+      </div>
+
+
+      <!-- =================================================
+           STORIES
+      ================================================== -->
+
+      @for (
+        story of filteredStories();
+        track story.userStoryId
+      ) {
+
+        <article
+          class="story-item"
+          [class.story-expanded]="
+            expandedStoryId() === story.userStoryId
+          "
+        >
+
+          <!-- =============================================
+               MAIN ROW
+          ============================================== -->
+
+          <button
+            type="button"
+            class="story-main-row"
+            (click)="toggleStory(story.userStoryId)"
+            [attr.aria-expanded]="
+              expandedStoryId() === story.userStoryId
+            "
+          >
+
+            <!-- STORY -->
+
+            <div class="story-main">
+
+              <span class="story-type-icon">
+
+                <mat-icon>
+                  description
+                </mat-icon>
+
+              </span>
+
+              <div class="story-information">
+
+                <span class="story-title">
+                  {{ story.titre }}
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <!-- PRIORITY -->
+
+            <div class="priority-cell">
+
+              <span
+                class="priority-tag"
+                [class]="priorityClass(story.priorite)"
+              >
+
+                {{ priorityLabel(story.priorite) }}
+
+              </span>
+
+            </div>
+
+
+            <!-- STORY POINTS -->
+
+            <div class="points-cell">
+
+              <strong>
+                {{ story.storyPoints }}
+              </strong>
+
+              <span>
+                pts
+              </span>
+
+            </div>
+
+
+            <!-- POKER -->
+
+            <div
+              class="interaction-cell"
+              (click)="$event.stopPropagation()"
+            >
+
+              @if (hasEstimation(story)) {
+
+                <button
+                  type="button"
+                  class="interaction-tag poker-tag"
+                  [class.active]="
+                    openPokerStoryId() === story.userStoryId
+                  "
+                  (click)="
+                    togglePoker(
+                      story.userStoryId,
+                      $event
+                    )
+                  "
+                >
+
+                  <mat-icon>
+                    style
+                  </mat-icon>
+
+                  Poker {{ getLatestEstimation(story) }} pts
+
+                  <mat-icon class="tag-arrow">
+                    {{
+                      openPokerStoryId() === story.userStoryId
+                        ? 'expand_less'
+                        : 'expand_more'
+                    }}
+                  </mat-icon>
+
+                </button>
+
+
+                <!-- POKER POPOVER -->
+
+                @if (
+                  openPokerStoryId() === story.userStoryId
+                ) {
+
+                  <div
+                    class="detail-popover poker-popover"
+                    (click)="$event.stopPropagation()"
+                  >
+
+                    <div class="popover-header">
+
+                      <div class="popover-title">
+
+                        <span class="popover-icon poker-icon">
+                          <mat-icon>
+                            style
+                          </mat-icon>
+                        </span>
+
+                        <div>
+
+                          <strong>
+                            Estimation Poker
+                          </strong>
+
+                          <span>
+                            Estimation finale
+                          </span>
+
+                        </div>
+
+                      </div>
+
+                      <button
+                        type="button"
+                        class="popover-close"
+                        (click)="closePopovers()"
+                      >
+                        <mat-icon>
+                          close
+                        </mat-icon>
+                      </button>
+
+                    </div>
+
+
+                    <div class="popover-value">
+
+                      <strong>
+                        {{ getLatestEstimation(story) }}
+                      </strong>
+
+                      <span>
+                        Story Points
+                      </span>
+
+                    </div>
+
+
+                    <div class="popover-footer">
+
+                      <mat-icon>
+                        check_circle
+                      </mat-icon>
+
+                      <span>
+                        Estimation finale enregistrée
+                      </span>
+
+                    </div>
+
+                  </div>
+
+                }
+
+              }
+
+              @else {
+
+                <span class="interaction-tag poker-empty">
+
+                  <mat-icon>
+                    style
+                  </mat-icon>
+
+                  Non estimée
+
+                </span>
+
+              }
+
+            </div>
+
+
+            <!-- DAILY -->
+
+            <div
+              class="interaction-cell"
+              (click)="$event.stopPropagation()"
+            >
+
+              @if (hasDailies(story)) {
+
+                <button
+                  type="button"
+                  class="interaction-tag daily-tag"
+                  [class.active]="
+                    openDailyStoryId() === story.userStoryId
+                  "
+                  (click)="
+                    toggleDaily(
+                      story.userStoryId,
+                      $event
+                    )
+                  "
+                >
+
+                  <mat-icon>
+                    today
+                  </mat-icon>
+
+                  Daily
+
+                  <span class="daily-count">
+                    {{ getDailyCount(story) }}
+                  </span>
+
+                  <mat-icon class="tag-arrow">
+                    {{
+                      openDailyStoryId() === story.userStoryId
+                        ? 'expand_less'
+                        : 'expand_more'
+                    }}
+                  </mat-icon>
+
+                </button>
+
+
+                <!-- DAILY POPOVER -->
+
+                @if (
+                  openDailyStoryId() === story.userStoryId
+                ) {
+
+                  <div
+                    class="detail-popover daily-popover"
+                    (click)="$event.stopPropagation()"
+                  >
+
+                    <div class="popover-header">
+
+                      <div class="popover-title">
+
+                        <span class="popover-icon daily-icon">
+                          <mat-icon>
+                            today
+                          </mat-icon>
+                        </span>
+
+                        <div>
+
+                          <strong>
+                            Daily Scrum
+                          </strong>
+
+                          <span>
+                            {{ getDailyCount(story) }}
+                            {{ getDailyCount(story) === 1 ? 'activité' : 'activités' }}
+                          </span>
+
+                        </div>
+
+                      </div>
+
+                      <button
+                        type="button"
+                        class="popover-close"
+                        (click)="closePopovers()"
+                      >
+
+                        <mat-icon>
+                          close
+                        </mat-icon>
+
+                      </button>
+
+                    </div>
+
+
+                    <div class="daily-list">
+
+                      @for (
+                        daily of getAllDailies(story);
+                        track daily.dailyContentId
+                      ) {
+
+                        <div class="daily-entry">
+
+                          <div class="daily-entry-top">
+
+                            <span
+                              class="daily-status"
+                              [class]="
+                                dailyTypeClass(
+                                  daily.type
+                                )
+                              "
+                            >
+                              {{ dailyTypeLabel(daily.type) }}
+                            </span>
+
+                            <span class="daily-date">
+                              {{ formatDailyDate(daily.createdAt) }}
+                              ·
+                              {{ formatDailyTime(daily.createdAt) }}
+                            </span>
+
+                          </div>
+
+
+                          <p>
+                            {{ daily.contenu }}
+                          </p>
+
+
+                          <div class="daily-entry-footer">
+
+                            <span>
+
+                              <mat-icon>
+                                person
+                              </mat-icon>
+
+                              {{ daily.participant.pseudo }}
+
+                            </span>
+
+                            <span>
+
+                              <mat-icon>
+                                schedule
+                              </mat-icon>
+
+                              Daily #{{ daily.session.sessionId }}
+
+                            </span>
+
+                          </div>
+
+                        </div>
+
+                      }
+
+                    </div>
+
+                  </div>
+
+                }
+
+              }
+
+              @else {
+
+                <span class="interaction-tag daily-empty">
+
+                  <mat-icon>
+                    today
+                  </mat-icon>
+
+                  Aucun Daily
+
+                </span>
+
+              }
+
+            </div>
+
+
+            <!-- EXPAND -->
+
+            <div class="expand-cell">
+
+              <span class="expand-button">
+
+                <mat-icon>
+                  {{
+                    expandedStoryId() === story.userStoryId
+                      ? 'expand_less'
+                      : 'expand_more'
+                  }}
+                </mat-icon>
+
+              </span>
+
+            </div>
+
+          </button>
+
+
+          <!-- =============================================
+               EXPANDED DESCRIPTION
+          ============================================== -->
+
+          @if (
+            expandedStoryId() === story.userStoryId
+          ) {
+
+            <div class="story-details">
+
+              <div class="details-divider"></div>
+
+              <div class="description-block">
+
+                <div class="description-heading">
+
+                  <mat-icon>
+                    notes
+                  </mat-icon>
+
+                  <span>
+                    Description
+                  </span>
+
+                </div>
+
+                <p>
+                  {{ story.description }}
+                </p>
+
+              </div>
+
+
+              <div class="details-footer">
+
+                <span class="story-reference">
+
+                  <mat-icon>
+                    check_circle
+                  </mat-icon>
+
+                  User Story prête pour le suivi
+
+                </span>
+
+              </div>
+
+            </div>
+
+          }
+
+        </article>
+
+      }
+
+    </div>
+
+  }
+
+</section>

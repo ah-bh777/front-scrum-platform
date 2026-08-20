@@ -1,9 +1,990 @@
-@if (sprintService.sprint(); as sprint) {
+<section class="sprint-dashboard">
 
-  @for (story of sprint.userStories; track story.sprintUserStoryId) {
+  <!-- =====================================================
+       LOADING
+  ====================================================== -->
 
-    <p>{{ story.titre }}</p>
+  @if (loading()) {
+
+    <div class="dashboard-state loading-state">
+
+      <mat-icon>sync</mat-icon>
+
+      <h2>Chargement du sprint...</h2>
+
+      <p>
+        Récupération des informations du sprint.
+      </p>
+
+    </div>
 
   }
 
-}
+
+  <!-- =====================================================
+       ERROR
+  ====================================================== -->
+
+  @else if (error()) {
+
+    <div class="dashboard-state error-state">
+
+      <mat-icon>error_outline</mat-icon>
+
+      <h2>Impossible de charger le sprint</h2>
+
+      <p>
+        {{ error() }}
+      </p>
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       SPRINT
+  ====================================================== -->
+
+  @else if (sprint(); as currentSprint) {
+
+
+    <!-- ===================================================
+         HEADER
+    ==================================================== -->
+
+    <header class="sprint-header">
+
+      <div class="sprint-header-main">
+
+        <div class="sprint-eyebrow">
+
+          <mat-icon>flag</mat-icon>
+
+          <span>
+            Sprint
+          </span>
+
+        </div>
+
+
+        <h1>
+          {{ currentSprint.titre }}
+        </h1>
+
+
+        @if (currentSprint.objectif) {
+
+          <p class="sprint-objective">
+            {{ currentSprint.objectif }}
+          </p>
+
+        }
+
+      </div>
+
+
+      <!-- PROGRESS -->
+
+      <div class="sprint-progress">
+
+        <div class="progress-top">
+
+          <span>
+            Progression
+          </span>
+
+          <strong>
+            {{ currentSprint.progress }}%
+          </strong>
+
+        </div>
+
+
+        <div class="progress-track">
+
+          <div
+            class="progress-value"
+            [style.width.%]="currentSprint.progress">
+          </div>
+
+        </div>
+
+
+        <div class="progress-meta">
+
+          <span>
+
+            {{ currentSprint.completedStories }}
+
+            /
+
+            {{ currentSprint.totalStories }}
+
+            User Stories
+
+          </span>
+
+
+          <span>
+
+            {{ currentSprint.completedStoryPoints }}
+
+            /
+
+            {{ currentSprint.totalStoryPoints }}
+
+            pts
+
+          </span>
+
+        </div>
+
+      </div>
+
+    </header>
+
+
+    <!-- ===================================================
+         SPRINT INFORMATION
+    ==================================================== -->
+
+    <section class="sprint-info-grid">
+
+
+      <!-- START -->
+
+      <article class="info-card">
+
+        <div class="info-icon">
+          <mat-icon>event</mat-icon>
+        </div>
+
+        <div class="info-content">
+
+          <span>
+            Début
+          </span>
+
+          @if (currentSprint.commenceDe) {
+
+            <strong>
+              {{
+                currentSprint.commenceDe
+                  | date:'dd MMM yyyy, HH:mm'
+              }}
+            </strong>
+
+          } @else {
+
+            <strong class="empty-value">
+              Non défini
+            </strong>
+
+          }
+
+        </div>
+
+      </article>
+
+
+      <!-- END -->
+
+      <article class="info-card">
+
+        <div class="info-icon">
+          <mat-icon>event_available</mat-icon>
+        </div>
+
+        <div class="info-content">
+
+          <span>
+            Fin
+          </span>
+
+          @if (currentSprint.termineA) {
+
+            <strong>
+              {{
+                currentSprint.termineA
+                  | date:'dd MMM yyyy, HH:mm'
+              }}
+            </strong>
+
+          } @else {
+
+            <strong class="empty-value">
+              Non définie
+            </strong>
+
+          }
+
+        </div>
+
+      </article>
+
+
+      <!-- CAPACITY -->
+
+      <article class="info-card">
+
+        <div class="info-icon">
+          <mat-icon>speed</mat-icon>
+        </div>
+
+        <div class="info-content">
+
+          <span>
+            Capacité
+          </span>
+
+          <strong>
+            {{ currentSprint.capaciteMax }} pts
+          </strong>
+
+        </div>
+
+      </article>
+
+
+      <!-- STORIES -->
+
+      <article class="info-card">
+
+        <div class="info-icon">
+          <mat-icon>assignment</mat-icon>
+        </div>
+
+        <div class="info-content">
+
+          <span>
+            User Stories
+          </span>
+
+          <strong>
+            {{ currentSprint.totalStories }}
+          </strong>
+
+        </div>
+
+      </article>
+
+    </section>
+
+
+    <!-- ===================================================
+         CEREMONIES
+    ==================================================== -->
+
+    <section class="dashboard-section">
+
+      <div class="section-header">
+
+        <div>
+
+          <h2>
+
+            <mat-icon>
+              groups
+            </mat-icon>
+
+            Cérémonies
+
+          </h2>
+
+          <p>
+            Vue d'ensemble des cérémonies du sprint.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <div class="ceremonies-grid">
+
+
+        <!-- =================================================
+             PLANNING POKER
+        ================================================== -->
+
+        <button
+          type="button"
+          class="ceremony-card ceremony-poker"
+        >
+
+          <div class="ceremony-top">
+
+            <div class="ceremony-icon poker">
+
+              <mat-icon>
+                style
+              </mat-icon>
+
+            </div>
+
+
+            @if (currentSprint.poker) {
+
+              <span class="ceremony-status">
+
+                <mat-icon>
+                  {{
+                    getCeremonyStatusIcon(
+                      currentSprint.poker.statut
+                    )
+                  }}
+                </mat-icon>
+
+                {{
+                  getCeremonyStatusLabel(
+                    currentSprint.poker.statut
+                  )
+                }}
+
+              </span>
+
+            } @else {
+
+              <span class="ceremony-status pending">
+
+                <mat-icon>
+                  radio_button_unchecked
+                </mat-icon>
+
+                Non réalisée
+
+              </span>
+
+            }
+
+          </div>
+
+
+          <div class="ceremony-body">
+
+            <span class="ceremony-type">
+              Planning Poker
+            </span>
+
+            <h3>
+              Estimation des User Stories
+            </h3>
+
+
+            @if (currentSprint.poker) {
+
+              <div class="ceremony-meta">
+
+                @if (currentSprint.poker.commenceA) {
+
+                  <span>
+
+                    <mat-icon>
+                      event
+                    </mat-icon>
+
+                    {{
+                      currentSprint.poker.commenceA
+                        | date:'dd MMM yyyy, HH:mm'
+                    }}
+
+                  </span>
+
+                }
+
+              </div>
+
+            } @else {
+
+              <p class="not-done-text">
+                Cette cérémonie n'a pas encore été réalisée.
+              </p>
+
+            }
+
+          </div>
+
+
+          <mat-icon class="ceremony-arrow">
+            arrow_forward
+          </mat-icon>
+
+        </button>
+
+
+        <!-- =================================================
+             DAILY SCRUM
+        ================================================== -->
+
+        <button
+          type="button"
+          class="ceremony-card ceremony-daily"
+        >
+
+          <div class="ceremony-top">
+
+            <div class="ceremony-icon daily">
+
+              <mat-icon>
+                groups
+              </mat-icon>
+
+            </div>
+
+
+            @if (currentSprint.dailies.length > 0) {
+
+              <span class="ceremony-status">
+
+                <mat-icon>
+                  check_circle
+                </mat-icon>
+
+                {{ currentSprint.dailies.length }}
+                Daily(s)
+
+              </span>
+
+            } @else {
+
+              <span class="ceremony-status pending">
+
+                <mat-icon>
+                  radio_button_unchecked
+                </mat-icon>
+
+                Non réalisée
+
+              </span>
+
+            }
+
+          </div>
+
+
+          <div class="ceremony-body">
+
+            <span class="ceremony-type">
+              Daily Scrum
+            </span>
+
+            <h3>
+              Suivi quotidien de l'équipe
+            </h3>
+
+
+            @if (currentSprint.dailies.length > 0) {
+
+              <div class="daily-sessions">
+
+                @for (
+                  daily of currentSprint.dailies;
+                  track daily.sessionId
+                ) {
+
+                  <div class="daily-session">
+
+                    <span>
+
+                      <span
+                        class="status-dot"
+                        [class.active]="
+                          daily.statut === 'ACTIVE'
+                        ">
+                      </span>
+
+                      {{
+                        getCeremonyStatusLabel(
+                          daily.statut
+                        )
+                      }}
+
+                    </span>
+
+
+                    @if (daily.commenceA) {
+
+                      <span>
+
+                        {{
+                          daily.commenceA
+                            | date:'dd MMM, HH:mm'
+                        }}
+
+                      </span>
+
+                    }
+
+                  </div>
+
+                }
+
+              </div>
+
+            } @else {
+
+              <p class="not-done-text">
+                Aucun Daily n'a encore été réalisé.
+              </p>
+
+            }
+
+          </div>
+
+
+          <mat-icon class="ceremony-arrow">
+            arrow_forward
+          </mat-icon>
+
+        </button>
+
+
+        <!-- =================================================
+             RETROSPECTIVE
+        ================================================== -->
+
+        <button
+          type="button"
+          class="ceremony-card ceremony-retro"
+        >
+
+          <div class="ceremony-top">
+
+            <div class="ceremony-icon retro">
+
+              <mat-icon>
+                forum
+              </mat-icon>
+
+            </div>
+
+
+            @if (currentSprint.retro) {
+
+              <span class="ceremony-status">
+
+                <mat-icon>
+                  {{
+                    getCeremonyStatusIcon(
+                      currentSprint.retro.statut
+                    )
+                  }}
+                </mat-icon>
+
+                {{
+                  getCeremonyStatusLabel(
+                    currentSprint.retro.statut
+                  )
+                }}
+
+              </span>
+
+            } @else {
+
+              <span class="ceremony-status pending">
+
+                <mat-icon>
+                  radio_button_unchecked
+                </mat-icon>
+
+                Non réalisée
+
+              </span>
+
+            }
+
+          </div>
+
+
+          <div class="ceremony-body">
+
+            <span class="ceremony-type">
+              Rétrospective
+            </span>
+
+            <h3>
+              Amélioration continue
+            </h3>
+
+
+            @if (currentSprint.retro) {
+
+              <div class="ceremony-meta">
+
+                @if (currentSprint.retro.commenceA) {
+
+                  <span>
+
+                    <mat-icon>
+                      event
+                    </mat-icon>
+
+                    {{
+                      currentSprint.retro.commenceA
+                        | date:'dd MMM yyyy, HH:mm'
+                    }}
+
+                  </span>
+
+                }
+
+              </div>
+
+            } @else {
+
+              <p class="not-done-text">
+                Cette cérémonie n'a pas encore été réalisée.
+              </p>
+
+            }
+
+          </div>
+
+
+          <mat-icon class="ceremony-arrow">
+            arrow_forward
+          </mat-icon>
+
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         USER STORIES
+    ==================================================== -->
+
+    <section class="dashboard-section">
+
+      <div class="section-header">
+
+        <div>
+
+          <h2>
+
+            <mat-icon>
+              assignment
+            </mat-icon>
+
+            User Stories
+
+          </h2>
+
+          <p>
+
+            {{ currentSprint.totalStories }}
+
+            User Stories dans ce sprint.
+
+          </p>
+
+        </div>
+
+
+        <div class="stories-summary">
+
+          <span class="summary-completed">
+
+            <mat-icon>
+              check_circle
+            </mat-icon>
+
+            {{ currentSprint.completedStories }}
+            terminée(s)
+
+          </span>
+
+
+          <span>
+
+            {{ currentSprint.totalStoryPoints }}
+            pts
+
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- =================================================
+           STORIES
+      ================================================== -->
+
+      @if (currentSprint.userStories.length > 0) {
+
+        <div class="stories-grid">
+
+          @for (
+            story of currentSprint.userStories;
+            track story.sprintUserStoryId
+          ) {
+
+            <button
+              type="button"
+              class="story-card"
+              [class.story-completed]="
+                getExecutionStatus(story) === 'TERMINEE'
+              "
+            >
+
+
+              <!-- TOP -->
+
+              <div class="story-card-top">
+
+                <span class="story-id">
+
+                  #{{ story.sprintUserStoryId }}
+
+                </span>
+
+
+                <span
+                  class="execution-badge"
+                  [class.todo]="
+                    getExecutionStatus(story) === 'A_FAIRE'
+                  "
+                  [class.progress]="
+                    getExecutionStatus(story) === 'EN_COURS'
+                  "
+                  [class.testing]="
+                    getExecutionStatus(story) === 'A_TESTER'
+                  "
+                  [class.done]="
+                    getExecutionStatus(story) === 'TERMINEE'
+                  "
+                  [class.blocked]="
+                    getExecutionStatus(story) === 'BLOCKAGE'
+                  "
+                >
+
+                  <mat-icon>
+
+                    {{
+                      getExecutionStatusIcon(
+                        getExecutionStatus(story)
+                      )
+                    }}
+
+                  </mat-icon>
+
+
+                  {{
+                    getExecutionStatusLabel(
+                      getExecutionStatus(story)
+                    )
+                  }}
+
+                </span>
+
+              </div>
+
+
+              <!-- BODY -->
+
+              <div class="story-card-body">
+
+                <h3>
+                  {{ story.titre }}
+                </h3>
+
+
+                @if (story.description) {
+
+                  <p>
+                    {{ story.description }}
+                  </p>
+
+                }
+
+              </div>
+
+
+              <!-- META -->
+
+              <div class="story-card-meta">
+
+
+                <span>
+
+                  <mat-icon>
+                    star
+                  </mat-icon>
+
+                  <strong>
+                    {{ story.storyPoints }}
+                  </strong>
+
+                  pts
+
+                </span>
+
+
+                @if (story.estimationFinale !== null) {
+
+                  <span>
+
+                    <mat-icon>
+                      straighten
+                    </mat-icon>
+
+                    {{ story.estimationFinale }}
+                    pts
+
+                  </span>
+
+                } @else {
+
+                  <span class="not-estimated">
+
+                    <mat-icon>
+                      help_outline
+                    </mat-icon>
+
+                    Non estimée
+
+                  </span>
+
+                }
+
+
+                <span>
+
+                  <mat-icon>
+                    {{ getPriorityIcon(story.priorite) }}
+                  </mat-icon>
+
+                  {{ getPriorityLabel(story.priorite) }}
+
+                </span>
+
+              </div>
+
+
+              <!-- FOOTER -->
+
+              <div class="story-card-footer">
+
+
+                <span class="planning-status">
+
+                  <mat-icon>
+                    event_note
+                  </mat-icon>
+
+                  {{
+                    getPlanningStatusLabel(
+                      story.planningStatus
+                    )
+                  }}
+
+                </span>
+
+
+                @if (story.assigneeId !== null) {
+
+                  <span class="assignee">
+
+                    <span class="mini-avatar">
+
+                      {{
+                        story.assigneePrenom
+                          ?.charAt(0)
+                          ?.toUpperCase()
+                      }}{{
+                        story.assigneeNom
+                          ?.charAt(0)
+                          ?.toUpperCase()
+                      }}
+
+                    </span>
+
+
+                    <span>
+
+                      {{ story.assigneePrenom }}
+
+                      {{ story.assigneeNom }}
+
+                    </span>
+
+                  </span>
+
+                } @else {
+
+                  <span class="unassigned">
+
+                    <mat-icon>
+                      person_off
+                    </mat-icon>
+
+                    Non assignée
+
+                  </span>
+
+                }
+
+
+                <mat-icon class="story-arrow">
+                  arrow_forward
+                </mat-icon>
+
+              </div>
+
+            </button>
+
+          }
+
+        </div>
+
+      } @else {
+
+        <div class="no-stories">
+
+          <mat-icon>
+            assignment_late
+          </mat-icon>
+
+          <strong>
+            Aucune User Story
+          </strong>
+
+          <span>
+            Ce sprint ne contient encore aucune User Story.
+          </span>
+
+        </div>
+
+      }
+
+    </section>
+
+  } @else {
+
+    <!-- ===================================================
+         EMPTY
+    ==================================================== -->
+
+    <div class="dashboard-state empty-state">
+
+      <mat-icon>
+        sprint
+      </mat-icon>
+
+      <h2>
+        Aucun sprint sélectionné
+      </h2>
+
+      <p>
+        Les informations du sprint apparaîtront ici.
+      </p>
+
+    </div>
+
+  }
+
+</section>

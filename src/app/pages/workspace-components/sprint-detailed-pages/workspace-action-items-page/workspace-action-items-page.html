@@ -1,1 +1,861 @@
-<p>workspace-action-items-page works!</p>
+<section class="daily-page">
+
+  <!-- =====================================================
+       LOADING
+  ====================================================== -->
+
+  @if (loading()) {
+
+    <div class="loading-state">
+
+      <mat-icon>
+        hourglass_top
+      </mat-icon>
+
+      <span>
+        Chargement des éléments d'action...
+      </span>
+
+    </div>
+
+  }
+
+  <!-- =====================================================
+       ERROR
+  ====================================================== -->
+
+  @else if (error()) {
+
+    <mat-card class="error-card">
+
+      <mat-icon>
+        error_outline
+      </mat-icon>
+
+      <div>
+        <strong>
+          Impossible de charger les éléments
+        </strong>
+
+        <p>
+          {{ error() }}
+        </p>
+      </div>
+
+    </mat-card>
+
+  }
+
+  <!-- =====================================================
+       CONTENT
+  ====================================================== -->
+
+  @else {
+
+    <!-- ===================================================
+         HEADER
+    ==================================================== -->
+
+    <div class="content-header">
+
+      <div>
+
+        <h2>
+
+          <mat-icon>
+            task_alt
+          </mat-icon>
+
+          Éléments d'action
+
+        </h2>
+
+        <p>
+          Suivez les actions et les blocages du sprint.
+        </p>
+
+      </div>
+
+
+      <span class="content-count">
+
+        <mat-icon>
+          format_list_bulleted
+        </mat-icon>
+
+        {{ totalItems() }}
+
+        @if (totalItems() === 1) {
+          élément
+        } @else {
+          éléments
+        }
+
+      </span>
+
+    </div>
+
+
+    <!-- ===================================================
+         SEARCH
+    ==================================================== -->
+
+    <div class="search-row">
+
+      <div class="search-box">
+
+        <mat-icon>
+          search
+        </mat-icon>
+
+        <input
+          type="text"
+          placeholder="Rechercher une action ou un blocage..."
+          [value]="searchTerm()"
+          (input)="setSearchTerm($event)"
+        >
+
+        @if (searchTerm()) {
+
+          <button
+            type="button"
+            class="clear-search"
+            title="Effacer la recherche"
+            (click)="resetFilters()"
+          >
+
+            <mat-icon>
+              close
+            </mat-icon>
+
+          </button>
+
+        }
+
+      </div>
+
+
+      <button
+        type="button"
+        class="reset-button"
+        title="Réinitialiser la recherche"
+        (click)="resetFilters()"
+      >
+
+        <mat-icon>
+          refresh
+        </mat-icon>
+
+        <span>
+          Réinitialiser
+        </span>
+
+      </button>
+
+    </div>
+
+
+    <!-- ===================================================
+         EMPTY
+    ==================================================== -->
+
+    @if (totalItems() === 0) {
+
+      <mat-card class="empty-card">
+
+        <mat-icon>
+          inbox
+        </mat-icon>
+
+        <h3>
+          Aucun élément trouvé
+        </h3>
+
+        <p>
+          Aucun élément d'action ou blocage ne correspond
+          à votre recherche.
+        </p>
+
+        @if (searchTerm()) {
+
+          <button
+            type="button"
+            class="clear-filters-button"
+            (click)="resetFilters()"
+          >
+            Réinitialiser la recherche
+          </button>
+
+        }
+
+      </mat-card>
+
+    }
+
+
+    @else {
+
+      <!-- =================================================
+           ACTION ITEMS
+      ================================================== -->
+
+      @if (filteredActionItems().length > 0) {
+
+        <section class="items-section">
+
+          <div class="section-header">
+
+            <div>
+
+              <h3>
+
+                <mat-icon>
+                  assignment
+                </mat-icon>
+
+                Actions
+
+              </h3>
+
+              <p>
+                Les actions à suivre pour le sprint.
+              </p>
+
+            </div>
+
+
+            <span class="section-count">
+              {{ filteredActionItems().length }}
+            </span>
+
+          </div>
+
+
+          <div class="items-list">
+
+            @for (
+              item of filteredActionItems();
+              track item.id
+            ) {
+
+              <!-- =======================================
+                   ACTION ITEM CARD
+              ======================================== -->
+
+              <details class="item-card action-card">
+
+                <!-- =====================================
+                     COLLAPSED HEADER
+                ====================================== -->
+
+                <summary class="item-summary">
+
+                  <div class="summary-main">
+
+                    <div class="summary-icon action-icon">
+
+                      <mat-icon>
+                        assignment
+                      </mat-icon>
+
+                    </div>
+
+
+                    <div class="summary-title">
+
+                      <h3>
+                        {{ item.titre }}
+                      </h3>
+
+                      <div class="summary-meta">
+
+                        @if (item.assigneA) {
+
+                          <span>
+
+                            <mat-icon>
+                              person
+                            </mat-icon>
+
+                            {{ getUserFullName(item.assigneA) }}
+
+                          </span>
+
+                        }
+
+                        @if (item.echeance) {
+
+                          <span
+                            [class.overdue]="
+                              isOverdue(item.echeance)
+                            "
+                          >
+
+                            <mat-icon>
+                              event
+                            </mat-icon>
+
+                            {{ item.echeance | date:'dd MMM yyyy' }}
+
+                          </span>
+
+                        }
+
+                      </div>
+
+                    </div>
+
+                  </div>
+
+
+                  <div class="summary-right">
+
+                    <span
+                      class="item-status"
+                      [class]="
+                        getActionItemStatusClass(item.status)
+                      "
+                    >
+
+                      <mat-icon>
+                        {{
+                          getActionItemStatusIcon(item.status)
+                        }}
+                      </mat-icon>
+
+                      {{
+                        getActionItemStatusLabel(item.status)
+                      }}
+
+                    </span>
+
+
+                    <span class="expand-icon">
+
+                      <mat-icon class="expand-more">
+                        expand_more
+                      </mat-icon>
+
+                    </span>
+
+                  </div>
+
+                </summary>
+
+
+                <!-- =====================================
+                     EXPANDED CONTENT
+                ====================================== -->
+
+                <div class="item-details">
+
+                  <!-- DESCRIPTION -->
+
+                  @if (item.description) {
+
+                    <div class="detail-block">
+
+                      <span class="detail-label">
+                        Description
+                      </span>
+
+                      <p class="detail-description">
+                        {{ item.description }}
+                      </p>
+
+                    </div>
+
+                  }
+
+
+                  <!-- PEOPLE -->
+
+                  <div class="details-grid">
+
+                    @if (item.assigneA) {
+
+                      <div class="detail-item">
+
+                        <span class="detail-label">
+
+                          <mat-icon>
+                            person
+                          </mat-icon>
+
+                          Assignée à
+
+                        </span>
+
+                        <strong>
+                          {{ getUserFullName(item.assigneA) }}
+                        </strong>
+
+                      </div>
+
+                    }
+
+
+                    @if (item.createur) {
+
+                      <div class="detail-item">
+
+                        <span class="detail-label">
+
+                          <mat-icon>
+                            person_outline
+                          </mat-icon>
+
+                          Créée par
+
+                        </span>
+
+                        <strong>
+                          {{ getUserFullName(item.createur) }}
+                        </strong>
+
+                      </div>
+
+                    }
+
+
+                    @if (item.creeA) {
+
+                      <div class="detail-item">
+
+                        <span class="detail-label">
+
+                          <mat-icon>
+                            schedule
+                          </mat-icon>
+
+                          Créée le
+
+                        </span>
+
+                        <strong>
+                          {{ item.creeA | date:'dd MMM yyyy, HH:mm' }}
+                        </strong>
+
+                      </div>
+
+                    }
+
+
+                    @if (item.echeance) {
+
+                      <div class="detail-item">
+
+                        <span class="detail-label">
+
+                          <mat-icon>
+                            event
+                          </mat-icon>
+
+                          Échéance
+
+                        </span>
+
+                        <strong
+                          [class.text-overdue]="
+                            isOverdue(item.echeance)
+                          "
+                        >
+                          {{ item.echeance | date:'dd MMM yyyy' }}
+                        </strong>
+
+                      </div>
+
+                    }
+
+                  </div>
+
+
+                  <!-- SESSION -->
+
+                  @if (item.session) {
+
+                    <div class="session-detail">
+
+                      <div class="session-detail-icon">
+
+                        <mat-icon>
+                          groups
+                        </mat-icon>
+
+                      </div>
+
+                      <div>
+
+                        <span class="detail-label">
+                          Session Daily
+                        </span>
+
+                        <strong>
+
+                          #{{ item.session.id }}
+
+                          <span class="separator">
+                            ·
+                          </span>
+
+                          {{
+                            getSessionStatusLabel(
+                              item.session.status
+                            )
+                          }}
+
+                        </strong>
+
+                      </div>
+
+                    </div>
+
+                  }
+
+                </div>
+
+              </details>
+
+            }
+
+          </div>
+
+        </section>
+
+      }
+
+
+      <!-- =================================================
+           BLOCKAGES
+      ================================================== -->
+
+      @if (filteredBlockages().length > 0) {
+
+        <section class="items-section">
+
+          <div class="section-header">
+
+            <div>
+
+              <h3>
+
+                <mat-icon>
+                  block
+                </mat-icon>
+
+                Blocages
+
+              </h3>
+
+              <p>
+                Les blocages signalés pendant les Daily Scrum.
+              </p>
+
+            </div>
+
+
+            <span class="section-count blockage-count">
+              {{ filteredBlockages().length }}
+            </span>
+
+          </div>
+
+
+          <div class="items-list">
+
+            @for (
+              blockage of filteredBlockages();
+              track blockage.dailyId
+            ) {
+
+              <!-- =======================================
+                   BLOCKAGE CARD
+              ======================================== -->
+
+              <details class="item-card blockage-card">
+
+                <!-- =====================================
+                     COLLAPSED HEADER
+                ====================================== -->
+
+                <summary class="item-summary">
+
+                  <div class="summary-main">
+
+                    <div class="summary-icon blockage-icon">
+
+                      <mat-icon>
+                        block
+                      </mat-icon>
+
+                    </div>
+
+
+                    <div class="summary-title">
+
+                      <h3>
+                        {{ blockage.contenu }}
+                      </h3>
+
+                      <div class="summary-meta">
+
+                        @if (getBlockageName(blockage)) {
+
+                          <span>
+
+                            <mat-icon>
+                              person
+                            </mat-icon>
+
+                            {{ getBlockageName(blockage) }}
+
+                          </span>
+
+                        }
+
+                        @if (blockage.creeA) {
+
+                          <span>
+
+                            <mat-icon>
+                              schedule
+                            </mat-icon>
+
+                            {{
+                              blockage.creeA
+                                | date:'dd MMM yyyy, HH:mm'
+                            }}
+
+                          </span>
+
+                        }
+
+                      </div>
+
+                    </div>
+
+                  </div>
+
+
+                  <div class="summary-right">
+
+                    <span class="item-status blocked">
+
+                      <mat-icon>
+                        block
+                      </mat-icon>
+
+                      Bloqué
+
+                    </span>
+
+
+                    <span class="expand-icon">
+
+                      <mat-icon class="expand-more">
+                        expand_more
+                      </mat-icon>
+
+                    </span>
+
+                  </div>
+
+                </summary>
+
+
+                <!-- =====================================
+                     EXPANDED CONTENT
+                ====================================== -->
+
+                <div class="item-details">
+
+                  <!-- DATE -->
+
+                  @if (blockage.creeA) {
+
+                    <div class="detail-block">
+
+                      <span class="detail-label">
+
+                        <mat-icon>
+                          schedule
+                        </mat-icon>
+
+                        Blocage signalé
+
+                      </span>
+
+                      <strong>
+                        {{
+                          blockage.creeA
+                            | date:'dd MMM yyyy, HH:mm'
+                        }}
+                      </strong>
+
+                    </div>
+
+                  }
+
+
+                  <!-- PARTICIPANT -->
+
+                  <div class="details-grid">
+
+                    <div class="detail-item">
+
+                      <span class="detail-label">
+
+                        <mat-icon>
+                          person
+                        </mat-icon>
+
+                        Signalé par
+
+                      </span>
+
+                      <strong>
+                        {{ getBlockageName(blockage) }}
+                      </strong>
+
+                    </div>
+
+
+                    @if (blockage.participant?.roleSession) {
+
+                      <div class="detail-item">
+
+                        <span class="detail-label">
+
+                          <mat-icon>
+                            badge
+                          </mat-icon>
+
+                          Rôle
+
+                        </span>
+
+                        <strong>
+                          {{ blockage.participant?.roleSession }}
+                        </strong>
+
+                      </div>
+
+                    }
+
+                  </div>
+
+
+                  <!-- USER STORY -->
+
+                  @if (blockage.userStory) {
+
+                    <div class="user-story">
+
+                      <div class="story-icon">
+
+                        <mat-icon>
+                          description
+                        </mat-icon>
+
+                      </div>
+
+
+                      <div class="story-content">
+
+                        <span class="story-label">
+
+                          <mat-icon>
+                            assignment
+                          </mat-icon>
+
+                          User Story
+
+                        </span>
+
+
+                        <h3>
+                          {{ blockage.userStory.titre }}
+                        </h3>
+
+
+                        @if (blockage.userStory.description) {
+
+                          <p>
+                            {{ blockage.userStory.description }}
+                          </p>
+
+                        }
+
+
+                        <div class="story-meta">
+
+                          @if (
+                            blockage.userStory.storyPoints !== null &&
+                            blockage.userStory.storyPoints !== undefined
+                          ) {
+
+                            <span>
+
+                              <strong>
+
+                                <mat-icon>
+                                  star
+                                </mat-icon>
+
+                                Points
+
+                              </strong>
+
+                              {{ blockage.userStory.storyPoints }}
+                              pts
+
+                            </span>
+
+                          }
+
+
+                          @if (blockage.userStory.priorite) {
+
+                            <span>
+
+                              <strong>
+
+                                <mat-icon>
+                                  flag
+                                </mat-icon>
+
+                                Priorité
+
+                              </strong>
+
+                              {{ blockage.userStory.priorite }}
+
+                            </span>
+
+                          }
+
+                        </div>
+
+                      </div>
+
+                    </div>
+
+                  }
+
+                </div>
+
+              </details>
+
+            }
+
+          </div>
+
+        </section>
+
+      }
+
+    }
+
+  }
+
+</section>

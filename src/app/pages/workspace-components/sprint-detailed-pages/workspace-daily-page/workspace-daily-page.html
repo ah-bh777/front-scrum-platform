@@ -1,1 +1,1236 @@
-<p>workspace-daily-page works!</p>
+<section class="daily-page">
+
+  <!-- =====================================================
+       LOADING
+  ====================================================== -->
+
+  @if (loading()) {
+
+    <div class="loading-state">
+
+      <mat-icon>
+        hourglass_top
+      </mat-icon>
+
+      <span>
+        Chargement du Daily...
+      </span>
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       ERROR
+  ====================================================== -->
+
+  @else if (error()) {
+
+    <mat-card class="error-card">
+
+      <mat-icon>
+        error_outline
+      </mat-icon>
+
+      <div>
+
+        <strong>
+          Impossible de charger la session
+        </strong>
+
+        <p>
+          {{ error() }}
+        </p>
+
+      </div>
+
+    </mat-card>
+
+  }
+
+
+  <!-- =====================================================
+       DAILY SESSION
+  ====================================================== -->
+
+  @else if (daily(); as session) {
+
+
+    <!-- ===================================================
+         OFFICIAL SESSION HEADER
+    ==================================================== -->
+
+    <mat-card class="session-card">
+
+      <div class="session-header">
+
+        <div class="session-title">
+
+          <span class="eyebrow">
+
+            <mat-icon>
+              groups
+            </mat-icon>
+
+            Daily Scrum
+
+          </span>
+
+
+          <h1>
+            {{ session.sprintTitre }}
+          </h1>
+
+
+          <p>
+            Session #{{ session.sessionId }}
+          </p>
+
+        </div>
+
+
+        <span
+          class="status"
+
+          [class.status-active]="
+            session.statut === 'ACTIVE'
+          "
+
+          [class.status-finished]="
+            session.statut !== 'ACTIVE'
+          "
+        >
+
+          <mat-icon>
+
+            {{
+              session.statut === 'ACTIVE'
+                ? 'play_circle'
+                : 'check_circle'
+            }}
+
+          </mat-icon>
+
+
+          <span>
+            {{ getStatusLabel(session.statut) }}
+          </span>
+
+        </span>
+
+      </div>
+
+
+      <mat-divider></mat-divider>
+
+
+      <!-- =================================================
+           SESSION INFORMATION
+      ================================================== -->
+
+      <div class="session-info">
+
+
+        <!-- START -->
+
+        <div class="info-item">
+
+          <span>
+
+            <mat-icon>
+              event
+            </mat-icon>
+
+            <span>
+              Début
+            </span>
+
+          </span>
+
+
+          <strong>
+
+            {{
+              session.commenceA
+                | date:'dd MMM yyyy, HH:mm'
+            }}
+
+          </strong>
+
+        </div>
+
+
+        <!-- END -->
+
+        <div class="info-item">
+
+          <span>
+
+            <mat-icon>
+              event_available
+            </mat-icon>
+
+            <span>
+              Fin
+            </span>
+
+          </span>
+
+
+          <strong>
+
+            @if (session.termineA) {
+
+              {{
+                session.termineA
+                  | date:'dd MMM yyyy, HH:mm'
+              }}
+
+            }
+
+            @else {
+
+              En cours
+
+            }
+
+          </strong>
+
+        </div>
+
+
+        <!-- OPTIONS -->
+
+        @for (
+          option of session.options;
+          track option.fonctionnaliteId
+        ) {
+
+          <div class="info-item">
+
+            <span>
+
+              <mat-icon>
+
+                {{
+                  option.code === 'TIMER'
+                    ? 'timer'
+                    : 'tune'
+                }}
+
+              </mat-icon>
+
+
+              <span>
+                {{ option.nom }}
+              </span>
+
+            </span>
+
+
+            <strong>
+
+              {{ option.valeur }}
+
+              @if (option.code === 'TIMER') {
+                s
+              }
+
+            </strong>
+
+          </div>
+
+        }
+
+      </div>
+
+    </mat-card>
+
+
+    <!-- ===================================================
+         CONTENT HEADER
+    ==================================================== -->
+
+    <div class="content-header">
+
+      <div>
+
+        <h2>
+
+          <mat-icon>
+            groups
+          </mat-icon>
+
+          Participants
+
+        </h2>
+
+
+        <p>
+          Consultez les mises à jour de chaque participant.
+        </p>
+
+      </div>
+
+
+      <span class="content-count">
+
+        <mat-icon>
+          people
+        </mat-icon>
+
+
+        <span>
+          {{ filteredParticipants().length }}
+        </span>
+
+
+        <span>
+
+          {{
+            filteredParticipants().length === 1
+              ? 'participant'
+              : 'participants'
+          }}
+
+        </span>
+
+      </span>
+
+    </div>
+
+
+    <!-- ===================================================
+         SEARCH
+    ==================================================== -->
+
+    <div class="search-row">
+
+      <div class="search-box">
+
+        <mat-icon>
+          search
+        </mat-icon>
+
+
+        <input
+          type="text"
+
+          placeholder="Rechercher un participant..."
+
+          [value]="searchTerm()"
+
+          (input)="setSearchTerm($event)"
+        >
+
+
+        @if (searchTerm()) {
+
+          <button
+            type="button"
+
+            class="clear-search"
+
+            title="Effacer la recherche"
+
+            (click)="resetFilters()"
+          >
+
+            <mat-icon>
+              close
+            </mat-icon>
+
+          </button>
+
+        }
+
+      </div>
+
+
+      <button
+        type="button"
+
+        class="reset-button"
+
+        title="Réinitialiser la recherche"
+
+        (click)="resetFilters()"
+      >
+
+        <mat-icon>
+          refresh
+        </mat-icon>
+
+
+        <span>
+          Réinitialiser
+        </span>
+
+      </button>
+
+    </div>
+
+
+    <!-- ===================================================
+         EMPTY
+    ==================================================== -->
+
+    @if (
+      filteredParticipants().length === 0
+    ) {
+
+      <mat-card class="empty-card">
+
+        <mat-icon>
+          person_search
+        </mat-icon>
+
+
+        <h3>
+          Aucun participant trouvé
+        </h3>
+
+
+        <p>
+          Aucun participant ne correspond à votre recherche.
+        </p>
+
+
+        <button
+          type="button"
+
+          class="clear-filters-button"
+
+          (click)="resetFilters()"
+        >
+
+          Réinitialiser la recherche
+
+        </button>
+
+      </mat-card>
+
+    }
+
+
+    <!-- ===================================================
+         PARTICIPANTS
+    ==================================================== -->
+
+    @else {
+
+      <div class="participants-list">
+
+        @for (
+          participant of filteredParticipants();
+          track participant.participantId
+        ) {
+
+
+          <!-- =================================================
+               PARTICIPANT CARD
+          ================================================= -->
+
+          <mat-card
+            class="participant-card"
+
+            [class.participant-card-open]="
+              isParticipantOpen(
+                participant.participantId
+              )
+            "
+          >
+
+
+            <!-- ===============================================
+                 PARTICIPANT HEADER
+                 
+                 CLOSED BY DEFAULT
+                 
+                 CLICKING THIS HEADER:
+                 - opens the card
+                 - closes another opened card
+                 - closes itself if already open
+            ================================================ -->
+
+            <button
+              type="button"
+
+              class="participant-header"
+
+              [attr.aria-expanded]="
+                isParticipantOpen(
+                  participant.participantId
+                )
+              "
+
+              [attr.aria-controls]="
+                'participant-content-' +
+                participant.participantId
+              "
+
+              (click)="
+                toggleParticipant(
+                  participant.participantId
+                )
+              "
+            >
+
+
+              <!-- =========================================
+                   IDENTITY
+              ========================================== -->
+
+              <div class="participant-identity">
+
+                <div class="avatar">
+
+                  {{
+                    participant.pseudo
+                      .charAt(0)
+                      .toUpperCase()
+                  }}
+
+                </div>
+
+
+                <div class="participant-info">
+
+                  <strong>
+                    {{ participant.pseudo }}
+                  </strong>
+
+
+                  <span>
+
+                    {{ participant.prenom }}
+
+                    {{ participant.nom }}
+
+                  </span>
+
+                </div>
+
+              </div>
+
+
+              <!-- =========================================
+                   META
+              ========================================== -->
+
+              <div class="participant-meta">
+
+
+                @if (
+                  participant.roleSession
+                ) {
+
+                  <span class="role-badge">
+
+                    <mat-icon>
+                      person
+                    </mat-icon>
+
+                    {{ participant.roleSession }}
+
+                  </span>
+
+                }
+
+
+                @if (
+                  participant.dernierUpdate
+                ) {
+
+                  <span class="participant-date">
+
+                    <mat-icon>
+                      schedule
+                    </mat-icon>
+
+
+                    <span>
+
+                      {{
+                        participant.dernierUpdate
+                          | date:'dd MMM yyyy, HH:mm'
+                      }}
+
+                    </span>
+
+                  </span>
+
+                }
+
+
+                <!-- =====================================
+                     EXPAND ICON
+                ====================================== -->
+
+                <span class="expand-icon">
+
+                  <mat-icon>
+
+                    {{
+                      isParticipantOpen(
+                        participant.participantId
+                      )
+                        ? 'expand_less'
+                        : 'expand_more'
+                    }}
+
+                  </mat-icon>
+
+                </span>
+
+              </div>
+
+            </button>
+
+
+            <!-- =========================================
+                 PARTICIPANT DETAILS
+                 
+                 ONLY RENDERED WHEN OPEN
+            ========================================== -->
+
+            @if (
+              isParticipantOpen(
+                participant.participantId
+              )
+            ) {
+
+              <div
+                class="participant-details"
+
+                [id]="
+                  'participant-content-' +
+                  participant.participantId
+                "
+              >
+
+                <mat-divider></mat-divider>
+
+
+                <!-- =====================================
+                     DAILY CONTENT SWITCHER
+                ====================================== -->
+
+                <div class="content-switcher">
+
+
+                  <!-- A FAIRE -->
+
+                  <button
+                    type="button"
+
+                    class="switch-button todo"
+
+                    [class.active]="
+                      activeFilter() === 'A_FAIRE'
+                    "
+
+                    (click)="
+                      setFilter('A_FAIRE')
+                    "
+                  >
+
+                    <mat-icon>
+                      radio_button_unchecked
+                    </mat-icon>
+
+
+                    <span>
+                      À faire
+                    </span>
+
+
+                    <strong>
+                      {{ getStatusCount('A_FAIRE') }}
+                    </strong>
+
+                  </button>
+
+
+                  <!-- EN COURS -->
+
+                  <button
+                    type="button"
+
+                    class="switch-button doing"
+
+                    [class.active]="
+                      activeFilter() === 'EN_COURS'
+                    "
+
+                    (click)="
+                      setFilter('EN_COURS')
+                    "
+                  >
+
+                    <mat-icon>
+                      pending
+                    </mat-icon>
+
+
+                    <span>
+                      En cours
+                    </span>
+
+
+                    <strong>
+                      {{ getStatusCount('EN_COURS') }}
+                    </strong>
+
+                  </button>
+
+
+                  <!-- A TESTER -->
+
+                  <button
+                    type="button"
+
+                    class="switch-button testing"
+
+                    [class.active]="
+                      activeFilter() === 'A_TESTER'
+                    "
+
+                    (click)="
+                      setFilter('A_TESTER')
+                    "
+                  >
+
+                    <mat-icon>
+                      science
+                    </mat-icon>
+
+
+                    <span>
+                      À tester
+                    </span>
+
+
+                    <strong>
+                      {{ getStatusCount('A_TESTER') }}
+                    </strong>
+
+                  </button>
+
+
+                  <!-- TERMINEE -->
+
+                  <button
+                    type="button"
+
+                    class="switch-button done"
+
+                    [class.active]="
+                      activeFilter() === 'TERMINEE'
+                    "
+
+                    (click)="
+                      setFilter('TERMINEE')
+                    "
+                  >
+
+                    <mat-icon>
+                      check_circle
+                    </mat-icon>
+
+
+                    <span>
+                      Terminée
+                    </span>
+
+
+                    <strong>
+                      {{ getStatusCount('TERMINEE') }}
+                    </strong>
+
+                  </button>
+
+
+                  <!-- BLOCKAGE -->
+
+                  <button
+                    type="button"
+
+                    class="switch-button blocked"
+
+                    [class.active]="
+                      activeFilter() === 'BLOCKAGE'
+                    "
+
+                    (click)="
+                      setFilter('BLOCKAGE')
+                    "
+                  >
+
+                    <mat-icon>
+                      block
+                    </mat-icon>
+
+
+                    <span>
+                      Bloquée
+                    </span>
+
+
+                    <strong>
+                      {{ getStatusCount('BLOCKAGE') }}
+                    </strong>
+
+                  </button>
+
+                </div>
+
+
+                <!-- =====================================
+                     SELECTED CONTENT
+                ====================================== -->
+
+                <div class="participant-content">
+
+
+                  @if (
+                    getSelectedContent(participant);
+                    as content
+                  ) {
+
+
+                    <!-- =================================
+                         CONTENT TYPE
+                    ================================== -->
+
+                    @if (
+                      content.typeContenu
+                    ) {
+
+                      <div
+                        class="content-type"
+
+                        [class.todo]="
+                          content.typeContenu === 'A_FAIRE'
+                        "
+
+                        [class.in-progress]="
+                          content.typeContenu === 'EN_COURS'
+                        "
+
+                        [class.testing]="
+                          content.typeContenu === 'A_TESTER'
+                        "
+
+                        [class.done]="
+                          content.typeContenu === 'TERMINEE'
+                        "
+
+                        [class.blocked]="
+                          content.typeContenu === 'BLOCKAGE'
+                        "
+                      >
+
+                        <mat-icon>
+
+                          {{
+                            getContentTypeIcon(
+                              content.typeContenu
+                            )
+                          }}
+
+                        </mat-icon>
+
+
+                        <span>
+
+                          {{
+                            getContentTypeLabel(
+                              content.typeContenu
+                            )
+                          }}
+
+                        </span>
+
+                      </div>
+
+                    }
+
+
+                    <!-- =================================
+                         CONTENT TEXT
+                    ================================== -->
+
+                    <p class="content-text">
+
+                      {{ content.contenu }}
+
+                    </p>
+
+
+                    <!-- =================================
+                         CREATED DATE
+                    ================================== -->
+
+                    @if (
+                      content.creeA
+                    ) {
+
+                      <div class="content-date">
+
+                        <mat-icon>
+                          schedule
+                        </mat-icon>
+
+
+                        <span>
+
+                          {{
+                            content.creeA
+                              | date:'dd MMM yyyy, HH:mm'
+                          }}
+
+                        </span>
+
+                      </div>
+
+                    }
+
+
+                    <!-- =================================
+                         USER STORY
+                    ================================== -->
+
+                    @if (
+                      content.userStory
+                    ) {
+
+                      <div class="user-story">
+
+
+                        <!-- STORY ICON -->
+
+                        <div class="story-icon">
+
+                          <mat-icon>
+                            description
+                          </mat-icon>
+
+                        </div>
+
+
+                        <!-- STORY CONTENT -->
+
+                        <div class="story-content">
+
+
+                          <!-- LABEL -->
+
+                          <span class="story-label">
+
+                            <mat-icon>
+                              assignment
+                            </mat-icon>
+
+
+                            <span>
+                              User Story
+                            </span>
+
+                          </span>
+
+
+                          <!-- TITLE -->
+
+                          <h3>
+
+                            {{
+                              content.userStory.titre
+                            }}
+
+                          </h3>
+
+
+                          <!-- DESCRIPTION -->
+
+                          @if (
+                            content.userStory.description
+                          ) {
+
+                            <p>
+
+                              {{
+                                content.userStory.description
+                              }}
+
+                            </p>
+
+                          }
+
+
+                          <!-- STORY META -->
+
+                          <div class="story-meta">
+
+
+                            <!-- POINTS -->
+
+                            @if (
+                              content.userStory.storyPoints
+                              !== undefined
+                            ) {
+
+                              <span>
+
+                                <strong>
+
+                                  <mat-icon>
+                                    star
+                                  </mat-icon>
+
+
+                                  <span>
+                                    Points
+                                  </span>
+
+                                </strong>
+
+
+                                <span>
+
+                                  {{
+                                    content.userStory.storyPoints
+                                  }}
+
+                                  pts
+
+                                </span>
+
+                              </span>
+
+                            }
+
+
+                            <!-- PRIORITY -->
+
+                            @if (
+                              content.userStory.priorite
+                            ) {
+
+                              <span>
+
+                                <strong>
+
+                                  <mat-icon>
+                                    flag
+                                  </mat-icon>
+
+
+                                  <span>
+                                    Priorité
+                                  </span>
+
+                                </strong>
+
+
+                                <span>
+
+                                  {{
+                                    content.userStory.priorite
+                                  }}
+
+                                </span>
+
+                              </span>
+
+                            }
+
+
+                            <!-- PLANNING -->
+
+                            @if (
+                              content.userStory.statut
+                            ) {
+
+                              <span>
+
+                                <strong>
+
+                                  <mat-icon>
+                                    info
+                                  </mat-icon>
+
+
+                                  <span>
+                                    Planning
+                                  </span>
+
+                                </strong>
+
+
+                                <span>
+
+                                  {{
+                                    getStoryStatusLabel(
+                                      content.userStory.statut
+                                    )
+                                  }}
+
+                                </span>
+
+                              </span>
+
+                            }
+
+
+                            <!-- EXECUTION -->
+
+                            @if (
+                              getExecutionState(
+                                content
+                              )
+                            ) {
+
+                              <span>
+
+                                <strong>
+
+                                  <mat-icon>
+                                    track_changes
+                                  </mat-icon>
+
+
+                                  <span>
+                                    Exécution
+                                  </span>
+
+                                </strong>
+
+
+                                <span>
+
+                                  {{
+                                    getExecutionStatusLabel(
+                                      getExecutionState(
+                                        content
+                                      )
+                                    )
+                                  }}
+
+                                </span>
+
+                              </span>
+
+                            }
+
+
+                            <!-- ESTIMATION -->
+
+                            @if (
+                              content.userStory
+                                .estimationFinale
+                              !== null &&
+
+                              content.userStory
+                                .estimationFinale
+                              !== undefined
+                            ) {
+
+                              <span>
+
+                                <strong>
+
+                                  <mat-icon>
+                                    straighten
+                                  </mat-icon>
+
+
+                                  <span>
+                                    Estimation
+                                  </span>
+
+                                </strong>
+
+
+                                <span>
+
+                                  {{
+                                    content.userStory
+                                      .estimationFinale
+                                  }}
+
+                                  pts
+
+                                </span>
+
+                              </span>
+
+                            }
+
+                          </div>
+
+                        </div>
+
+                      </div>
+
+                    }
+
+                  }
+
+
+                  <!-- =================================
+                       NO CONTENT
+                  ================================== -->
+
+                  @else {
+
+                    <div class="no-content">
+
+
+                      <div class="no-content-icon">
+
+                        <mat-icon>
+                          inbox
+                        </mat-icon>
+
+                      </div>
+
+
+                      <div>
+
+                        <strong>
+                          Aucun contenu
+                        </strong>
+
+
+                        <span>
+
+                          Ce participant n'a rien ajouté
+                          dans cette catégorie.
+
+                        </span>
+
+                      </div>
+
+                    </div>
+
+                  }
+
+                </div>
+
+              </div>
+
+            }
+
+          </mat-card>
+
+        }
+
+      </div>
+
+    }
+
+  }
+
+</section>  

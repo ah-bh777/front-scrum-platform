@@ -6,7 +6,9 @@ export interface SprintPreviewStory {
 
   storyPoints: number;
 
-  statut: string;
+  planningStatus: string;
+
+  executionStatus: string;
 
 }
 

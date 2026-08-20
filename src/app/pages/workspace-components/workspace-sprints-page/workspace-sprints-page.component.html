@@ -1,146 +1,613 @@
-<section class="sprints-list">
+<section class="sprints-page">
 
-  @for (sprint of sprints(); track sprint.sprintId) {
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
 
-    <mat-card
-      class="sprint-card"
-      [class.expanded]="expandedSprintId() === sprint.sprintId">
+  <div class="content-header">
 
-      <!-- HEADER -->
+    <div>
+      <h2>
+        <mat-icon>directions_run</mat-icon>
+        <span>Sprints</span>
+      </h2>
 
-      <div
-        class="sprint-header"
-        (click)="toggleSprint(sprint.sprintId)">
+      <p>
+        Consultez les sprints et leur progression.
+      </p>
+    </div>
 
-        <div class="left">
+    <span class="content-count">
 
-          <h2>{{ sprint.titre }}</h2>
+      <mat-icon>view_list</mat-icon>
 
-          <p class="objectif">
-            {{ sprint.objectif }}
-          </p>
+      <span>
+        {{ filteredSprints().length }}
+      </span>
 
-        </div>
+      <span>
+        {{
+          filteredSprints().length === 1
+            ? 'sprint'
+            : 'sprints'
+        }}
+      </span>
 
-        <div class="middle">
+    </span>
 
-          {{ sprint.commenceDe | date:'dd MMM yyyy' }}
-          →
-          {{ sprint.termineA | date:'dd MMM yyyy' }}
+  </div>
 
-        </div>
 
-        <div class="right">
+  <!-- =====================================================
+       SEARCH + FILTERS
+  ====================================================== -->
 
-          <mat-chip>
-            {{ sprint.statut }}
-          </mat-chip>
+  @if (sprints().length > 0) {
 
-        </div>
+    <div class="sprint-filters">
+
+      <!-- SEARCH -->
+
+      <div class="search-box">
+
+        <mat-icon>
+          search
+        </mat-icon>
+
+        <input
+          type="text"
+          placeholder="Rechercher un sprint..."
+          [value]="searchTerm()"
+          (input)="onSearch($event)"
+        />
+
+        @if (searchTerm()) {
+
+          <button
+            type="button"
+            class="clear-search"
+            aria-label="Effacer la recherche"
+            (click)="clearSearch()"
+          >
+            <mat-icon>
+              close
+            </mat-icon>
+          </button>
+
+        }
 
       </div>
 
-      @if (expandedSprintId() === sprint.sprintId) {
 
-      <div class="expanded">
+      <!-- STATUS FILTER -->
 
-        <mat-progress-bar
-          mode="determinate"
-          [value]="sprint.progress">
-        </mat-progress-bar>
+      <div class="status-filter">
 
-        <div class="stats">
+        <mat-icon>
+          filter_list
+        </mat-icon>
 
-          <div>
+        <select
+          [value]="statusFilter()"
+          (change)="onStatusFilter($event)"
+        >
 
-            <strong>
-              {{ sprint.completedStories }}
-              /
-              {{ sprint.totalStories }}
-            </strong>
+          <option value="ALL">
+            Tous les statuts
+          </option>
 
-            <span>Stories</span>
+          @for (status of availableStatuses(); track status) {
 
-          </div>
-
-          <div>
-
-            <strong>
-              {{ sprint.completedStoryPoints }}
-              /
-              {{ sprint.totalStoryPoints }}
-            </strong>
-
-            <span>Story Points</span>
-
-          </div>
-
-          <div>
-
-            <strong>
-              {{ sprint.progress }}%
-            </strong>
-
-            <span>Completed</span>
-
-          </div>
-
-        </div>
-
-        <div class="stories">
-
-          @for (story of sprint.previewStories; track story.sprintUserStoryId) {
-
-            <div class="story-row">
-
-              <div>
-
-                <strong>{{ story.titre }}</strong>
-
-              </div>
-
-              <div>
-
-                {{ story.storyPoints }} pts
-
-              </div>
-
-              <mat-chip>
-
-                {{ story.statut }}
-
-              </mat-chip>
-
-            </div>
+            <option [value]="status">
+              {{ sprintStatus(status) }}
+            </option>
 
           }
 
-        </div>
+        </select>
 
-        <div class="actions">
-
-          <button
-            mat-raised-button
-            color="primary"
-            [routerLink]="[
-              '/workspace',
-              workspace()!.espaceId,
-              'sprints',
-              sprint.sprintId,
-              'dashboard'
-            ]">
-
-            Open Sprint
-
-          </button>
-
-        </div>
+        <mat-icon class="select-arrow">
+          expand_more
+        </mat-icon>
 
       </div>
 
-      }
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       EMPTY - NO SPRINTS
+  ====================================================== -->
+
+  @if (sprints().length === 0) {
+
+    <mat-card class="empty-card">
+
+      <div class="empty-icon">
+        <mat-icon>directions_run</mat-icon>
+      </div>
+
+      <h3>
+        Aucun sprint
+      </h3>
+
+      <p>
+        Aucun sprint n'a encore été créé pour cet espace.
+      </p>
 
     </mat-card>
+
+  }
+
+
+  <!-- =====================================================
+       SPRINTS
+  ====================================================== -->
+
+  @else {
+
+    @if (filteredSprints().length > 0) {
+
+      <div class="sprints-list">
+
+        @for (
+          sprint of filteredSprints();
+          track sprint.sprintId
+        ) {
+
+          <mat-card
+            class="sprint-card"
+            [class.expanded-card]="
+              expandedSprintId() === sprint.sprintId
+            "
+          >
+
+            <!-- =================================================
+                 SPRINT HEADER
+            ================================================== -->
+
+            <button
+              type="button"
+              class="sprint-header"
+              [attr.aria-expanded]="
+                expandedSprintId() === sprint.sprintId
+              "
+              (click)="toggleSprint(sprint.sprintId)"
+            >
+
+              <!-- IDENTITY -->
+
+              <div class="sprint-identity">
+
+                <span class="sprint-icon">
+
+                  <mat-icon>
+                    directions_run
+                  </mat-icon>
+
+                </span>
+
+
+                <div class="sprint-title">
+
+                  <span class="eyebrow">
+                    Sprint #{{ sprint.sprintId }}
+                  </span>
+
+                  <h3>
+                    {{ sprint.titre }}
+                  </h3>
+
+                  @if (sprint.objectif) {
+
+                    <p>
+                      {{ sprint.objectif }}
+                    </p>
+
+                  }
+
+                </div>
+
+              </div>
+
+
+              <!-- DATES -->
+
+              <div class="sprint-dates">
+
+                <mat-icon>
+                  event
+                </mat-icon>
+
+                <span>
+
+                  {{ sprint.commenceDe | date:'dd MMM yyyy' }}
+
+                  <span class="date-arrow">
+                    →
+                  </span>
+
+                  {{ sprint.termineA | date:'dd MMM yyyy' }}
+
+                </span>
+
+              </div>
+
+
+              <!-- STATUS + COLLAPSE -->
+
+              <div class="sprint-meta">
+
+                <mat-chip
+                  class="sprint-status"
+                  [class.status-active]="
+                    sprint.statut === 'ACTIVE'
+                  "
+                  [class.status-planned]="
+                    sprint.statut === 'PLANIFIE'
+                  "
+                  [class.status-finished]="
+                    sprint.statut === 'TERMINE'
+                  "
+                >
+
+                  {{ sprintStatus(sprint.statut) }}
+
+                </mat-chip>
+
+
+                <span class="expand-icon">
+
+                  <mat-icon>
+
+                    {{
+                      expandedSprintId() === sprint.sprintId
+                        ? 'expand_less'
+                        : 'expand_more'
+                    }}
+
+                  </mat-icon>
+
+                </span>
+
+              </div>
+
+            </button>
+
+
+            <!-- =================================================
+                 EXPANDED CONTENT
+            ================================================== -->
+
+            @if (
+              expandedSprintId() === sprint.sprintId
+            ) {
+
+              <section class="expanded">
+
+                <mat-divider></mat-divider>
+
+
+                <!-- PROGRESS -->
+
+                <div class="progress-section">
+
+                  <div class="progress-header">
+
+                    <span>
+                      Progression du sprint
+                    </span>
+
+                    <strong>
+                      {{ sprint.progress }}%
+                    </strong>
+
+                  </div>
+
+
+                  <mat-progress-bar
+                    mode="determinate"
+                    [value]="sprint.progress"
+                  >
+                  </mat-progress-bar>
+
+                </div>
+
+
+                <!-- STATS -->
+
+                <div class="stats">
+
+                  <div class="stat">
+
+                    <span class="stat-icon">
+                      <mat-icon>
+                        article
+                      </mat-icon>
+                    </span>
+
+                    <div>
+
+                      <strong>
+                        {{ sprint.completedStories }}
+                        /
+                        {{ sprint.totalStories }}
+                      </strong>
+
+                      <span>
+                        Stories terminées
+                      </span>
+
+                    </div>
+
+                  </div>
+
+
+                  <div class="stat">
+
+                    <span class="stat-icon">
+                      <mat-icon>
+                        star
+                      </mat-icon>
+                    </span>
+
+                    <div>
+
+                      <strong>
+                        {{ sprint.completedStoryPoints }}
+                        /
+                        {{ sprint.totalStoryPoints }}
+                      </strong>
+
+                      <span>
+                        Story Points
+                      </span>
+
+                    </div>
+
+                  </div>
+
+
+                  <div class="stat">
+
+                    <span class="stat-icon">
+                      <mat-icon>
+                        check_circle
+                      </mat-icon>
+                    </span>
+
+                    <div>
+
+                      <strong>
+                        {{ sprint.progress }}%
+                      </strong>
+
+                      <span>
+                        Complété
+                      </span>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+
+                <!-- STORIES -->
+
+                <div class="stories-section">
+
+                  <div class="story-header">
+
+                    <span>
+                      User Story
+                    </span>
+
+                    <span>
+                      Points
+                    </span>
+
+                    <span>
+                      Planning
+                    </span>
+
+                    <span>
+                      Exécution
+                    </span>
+
+                  </div>
+
+
+                  @for (
+                    story of sprint.previewStories;
+                    track story.sprintUserStoryId
+                  ) {
+
+                    <div class="story-row">
+
+                      <!-- TITLE -->
+
+                      <div class="story-title-cell">
+
+                        <span class="story-icon">
+
+                          <mat-icon>
+                            description
+                          </mat-icon>
+
+                        </span>
+
+                        <span class="story-title">
+                          {{ story.titre }}
+                        </span>
+
+                      </div>
+
+
+                      <!-- POINTS -->
+
+                      <div class="story-points">
+
+                        <strong>
+                          {{ story.storyPoints }}
+                        </strong>
+
+                        <span>
+                          pts
+                        </span>
+
+                      </div>
+
+
+                      <!-- PLANNING -->
+
+                      <div class="story-status-cell">
+
+                        <mat-chip
+                          [class]="
+                            planningClass(
+                              story.planningStatus
+                            )
+                          "
+                        >
+
+                          {{ planningLabel(
+                            story.planningStatus
+                          ) }}
+
+                        </mat-chip>
+
+                      </div>
+
+
+                      <!-- EXECUTION -->
+
+                      <div class="story-status-cell">
+
+                        <mat-chip
+                          [class]="
+                            executionClass(
+                              story.executionStatus
+                            )
+                          "
+                        >
+
+                          {{ executionLabel(
+                            story.executionStatus
+                          ) }}
+
+                        </mat-chip>
+
+                      </div>
+
+                    </div>
+
+                  }
+
+
+                  @if (
+                    sprint.previewStories.length === 0
+                  ) {
+
+                    <div class="no-stories">
+
+                      <mat-icon>
+                        inbox
+                      </mat-icon>
+
+                      <span>
+                        Aucune User Story dans ce sprint.
+                      </span>
+
+                    </div>
+
+                  }
+
+                </div>
+
+
+                <!-- ACTION -->
+
+                <div class="actions">
+
+                  <button
+                    type="button"
+                    mat-flat-button
+                    class="open-button"
+                    (click)="
+                      openSprint(sprint);
+                      $event.stopPropagation()
+                    "
+                  >
+
+                    <mat-icon>
+                      open_in_new
+                    </mat-icon>
+
+                    <span>
+                      Ouvrir le Sprint
+                    </span>
+
+                  </button>
+
+                </div>
+
+              </section>
+
+            }
+
+          </mat-card>
+
+        }
+
+      </div>
+
+    }
+
+
+    <!-- =====================================================
+         NO SEARCH RESULTS
+    ====================================================== -->
+
+    @if (filteredSprints().length === 0) {
+
+      <div class="no-filter-results">
+
+        <div class="no-filter-icon">
+
+          <mat-icon>
+            search_off
+          </mat-icon>
+
+        </div>
+
+        <h3>
+          Aucun sprint trouvé
+        </h3>
+
+        <p>
+          Aucun sprint ne correspond à vos critères de recherche.
+        </p>
+
+        <button
+          type="button"
+          class="reset-filters"
+          (click)="resetFilters()"
+        >
+
+          <mat-icon>
+            restart_alt
+          </mat-icon>
+
+          Réinitialiser les filtres
+
+        </button>
+
+      </div>
+
+    }
 
   }
 

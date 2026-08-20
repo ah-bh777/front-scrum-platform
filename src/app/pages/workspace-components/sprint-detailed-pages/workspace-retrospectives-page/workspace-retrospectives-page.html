@@ -1,1 +1,596 @@
-<p>workspace-retrospectives-page works!</p>
+<section class="retro-page">
+
+  <!-- =====================================
+       LOADING
+  ====================================== -->
+
+  @if (loading()) {
+
+    <div class="loading">
+
+      <mat-icon>
+        sync
+      </mat-icon>
+
+      Chargement de la rétrospective...
+
+    </div>
+
+  }
+
+
+  <!-- =====================================
+       ERROR
+  ====================================== -->
+
+  @else if (error()) {
+
+    <mat-card class="error-card">
+
+      <mat-icon>
+        error_outline
+      </mat-icon>
+
+      <div>
+
+        <strong>
+          Impossible de charger la rétrospective
+        </strong>
+
+        <p>
+          {{ error() }}
+        </p>
+
+      </div>
+
+    </mat-card>
+
+  }
+
+
+  <!-- =====================================
+       NO RETROSPECTIVE
+  ====================================== -->
+
+  @else if (noRetro()) {
+
+    <mat-card class="empty-card retro-empty">
+
+      <div class="empty-icon">
+
+        <mat-icon>
+          forum
+        </mat-icon>
+
+      </div>
+
+      <h2>
+        Aucune rétrospective
+      </h2>
+
+      <p>
+        Aucune rétrospective n'a encore été créée
+        pour ce sprint.
+      </p>
+
+    </mat-card>
+
+  }
+
+
+  <!-- =====================================
+       RETROSPECTIVE EXISTS
+  ====================================== -->
+
+  @else if (retro(); as session) {
+
+
+    <!-- ===================================
+         SESSION CARD
+    ==================================== -->
+
+    <mat-card class="session-card">
+
+      <div class="session-header">
+
+        <div class="session-title">
+
+          <span class="eyebrow">
+
+            <mat-icon>
+              forum
+            </mat-icon>
+
+            Rétrospective
+
+          </span>
+
+          <h1>
+            {{ session.sprintTitre }}
+          </h1>
+
+          <p>
+            Session #{{ session.sessionId }}
+          </p>
+
+        </div>
+
+
+        <span
+          class="status"
+          [class.status-active]="
+            session.statut === 'ACTIVE'
+          "
+          [class.status-finished]="
+            session.statut !== 'ACTIVE'
+          ">
+
+          <mat-icon>
+
+            @if (session.statut === 'ACTIVE') {
+              play_circle
+            } @else {
+              check_circle
+            }
+
+          </mat-icon>
+
+          {{ getStatusLabel(session.statut) }}
+
+        </span>
+
+      </div>
+
+
+      <mat-divider></mat-divider>
+
+
+      <!-- SESSION INFO -->
+
+      <div class="session-info">
+
+        <div class="info-item">
+
+          <span>
+
+            <mat-icon>
+              schedule
+            </mat-icon>
+
+            Début
+
+          </span>
+
+          <strong>
+            {{ session.commenceA | date:'dd MMM yyyy, HH:mm' }}
+          </strong>
+
+        </div>
+
+
+        <div class="info-item">
+
+          <span>
+
+            <mat-icon>
+              event
+            </mat-icon>
+
+            Fin
+
+          </span>
+
+          <strong>
+
+            @if (session.termineA) {
+
+              {{ session.termineA | date:'dd MMM yyyy, HH:mm' }}
+
+            } @else {
+
+              En cours
+
+            }
+
+          </strong>
+
+        </div>
+
+
+        @if (session.etatRetro) {
+
+          <div class="info-item">
+
+            <span>
+
+              <mat-icon>
+                layers
+              </mat-icon>
+
+              Phase
+
+            </span>
+
+            <strong>
+
+              {{ getPhaseLabel(
+                session.etatRetro.phaseActuelle
+              ) }}
+
+            </strong>
+
+          </div>
+
+
+          <div class="info-item">
+
+            <span>
+
+              <mat-icon>
+                dashboard
+              </mat-icon>
+
+              Template
+
+            </span>
+
+            <strong>
+
+              {{ getTemplateLabel(
+                session.etatRetro.typeTemplate
+              ) }}
+
+            </strong>
+
+          </div>
+
+        }
+
+
+        @for (
+          option of session.options;
+          track option.fonctionnaliteId
+        ) {
+
+          <div class="info-item">
+
+            <span>
+
+              <mat-icon>
+                timer
+              </mat-icon>
+
+              {{ option.nom }}
+
+            </span>
+
+            <strong>
+
+              {{ option.valeur }}
+
+              @if (option.code === 'TIMER') {
+                secondes
+              }
+
+            </strong>
+
+          </div>
+
+        }
+
+      </div>
+
+    </mat-card>
+
+
+    <!-- ===================================
+         RETRO CONTENT HEADER
+    ==================================== -->
+
+    <div class="content-header">
+
+      <div>
+
+        <h2>
+
+          <mat-icon>
+            view_kanban
+          </mat-icon>
+
+          Notes de rétrospective
+
+        </h2>
+
+        <p>
+          Consultez les observations et les votes
+          recueillis pendant la session.
+        </p>
+
+      </div>
+
+
+      <span class="content-count">
+
+        <mat-icon>
+          sticky_note_2
+        </mat-icon>
+
+        {{ groupes().length }}
+
+        groupes
+
+      </span>
+
+    </div>
+
+
+    <!-- ===================================
+         EMPTY GROUPS
+    ==================================== -->
+
+    @if (groupes().length === 0) {
+
+      <mat-card class="empty-card">
+
+        <mat-icon>
+          note_add
+        </mat-icon>
+
+        <h3>
+          Aucune note
+        </h3>
+
+        <p>
+          Aucune note n'a encore été ajoutée
+          à cette rétrospective.
+        </p>
+
+      </mat-card>
+
+    }
+
+
+    <!-- ===================================
+         GROUPS
+    ==================================== -->
+
+    @else {
+
+      <div class="groups">
+
+        @for (
+          groupe of groupes();
+          track groupe.groupeId
+        ) {
+
+          <mat-card
+            class="group-card"
+            [class.group-expanded]="
+              isGroupExpanded(groupe.groupeId)
+            ">
+
+
+            <!-- ===========================
+                 GROUP HEADER
+            ============================ -->
+
+            <button
+              type="button"
+              class="group-header"
+              (click)="toggleGroup(groupe.groupeId)"
+              [attr.aria-expanded]="
+                isGroupExpanded(groupe.groupeId)
+              ">
+
+              <div class="group-title">
+
+                <div class="group-icon">
+
+                  <mat-icon>
+                    forum
+                  </mat-icon>
+
+                </div>
+
+
+                <div class="group-title-text">
+
+                  <h3>
+                    {{ groupe.label }}
+                  </h3>
+
+                  <span>
+
+                    {{ groupe.notes.length }}
+
+                    @if (groupe.notes.length === 1) {
+                      note
+                    } @else {
+                      notes
+                    }
+
+                  </span>
+
+                </div>
+
+              </div>
+
+
+              <div class="group-toggle">
+
+                <mat-icon>
+
+                  @if (
+                    isGroupExpanded(groupe.groupeId)
+                  ) {
+                    expand_less
+                  } @else {
+                    expand_more
+                  }
+
+                </mat-icon>
+
+              </div>
+
+            </button>
+
+
+            <!-- ===========================
+                 GROUP CONTENT
+            ============================ -->
+
+            @if (
+              isGroupExpanded(groupe.groupeId)
+            ) {
+
+              <mat-divider></mat-divider>
+
+
+              <div class="notes">
+
+                @for (
+                  note of groupe.notes;
+                  track note.noteId
+                ) {
+
+                  <div class="note">
+
+                    <div class="note-main">
+
+                      <div class="note-type">
+
+                        <mat-icon>
+                          chat_bubble_outline
+                        </mat-icon>
+
+                        {{ getColumnLabel(
+                          note.typeColonne
+                        ) }}
+
+                      </div>
+
+
+                      <p class="note-content">
+                        {{ note.contenu }}
+                      </p>
+
+
+                      <div class="note-meta">
+
+                        <span>
+
+                          <mat-icon>
+                            person
+                          </mat-icon>
+
+                          {{ note.auteur.prenom }}
+                          {{ note.auteur.nom }}
+
+                        </span>
+
+
+                        <span>
+
+                          <mat-icon>
+                            schedule
+                          </mat-icon>
+
+                          {{ note.creeA
+                            | date:'dd MMM yyyy, HH:mm'
+                          }}
+
+                        </span>
+
+
+                        <span>
+
+                          <mat-icon>
+                            thumb_up
+                          </mat-icon>
+
+                          {{ note.nombreVotes }}
+
+                          votes
+
+                        </span>
+
+                      </div>
+
+                    </div>
+
+
+                    @if (note.votes.length > 0) {
+
+                      <div class="votes">
+
+                        <div class="votes-title">
+
+                          <mat-icon>
+                            how_to_vote
+                          </mat-icon>
+
+                          Participants ayant voté
+
+                        </div>
+
+
+                        <div class="voters">
+
+                          @for (
+                            vote of note.votes;
+                            track vote.voteId
+                          ) {
+
+                            <div class="voter">
+
+                              <div class="avatar">
+
+                                {{ vote.pseudo
+                                  .charAt(0)
+                                  .toUpperCase()
+                                }}
+
+                              </div>
+
+
+                              <div>
+
+                                <strong>
+                                  {{ vote.pseudo }}
+                                </strong>
+
+                                <span>
+                                  {{ vote.roleSession }}
+                                </span>
+
+                              </div>
+
+                            </div>
+
+                          }
+
+                        </div>
+
+                      </div>
+
+                    }
+
+                  </div>
+
+                }
+
+              </div>
+
+            }
+
+          </mat-card>
+
+        }
+
+      </div>
+
+    }
+
+  }
+
+</section>

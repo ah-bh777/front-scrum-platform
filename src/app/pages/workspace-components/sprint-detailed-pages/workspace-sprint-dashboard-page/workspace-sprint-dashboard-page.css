@@ -1,0 +1,1528 @@
+/* =====================================================
+   PAGE
+===================================================== */
+
+.sprint-dashboard {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 18px;
+
+  padding: 0;
+
+  box-sizing: border-box;
+
+  color: #1f2937;
+}
+
+
+/* =====================================================
+   GLOBAL ICONS
+===================================================== */
+
+.sprint-dashboard mat-icon {
+  flex-shrink: 0;
+
+  display: inline-flex;
+
+  line-height: 1;
+}
+
+
+/* =====================================================
+   SPRINT HEADER
+===================================================== */
+
+.sprint-header {
+  min-height: 120px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 30px;
+
+  padding: 18px 20px;
+
+  border: 1px solid #e5e7eb;
+  border-left: 3px solid #9f1239;
+
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  box-sizing: border-box;
+}
+
+
+.sprint-header-main {
+  min-width: 0;
+
+  flex: 1;
+}
+
+
+.sprint-eyebrow {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  margin-bottom: 4px;
+
+  color: #9f1239;
+
+  font-size: 10px;
+
+  font-weight: 700;
+
+  text-transform: uppercase;
+
+  letter-spacing: .06em;
+}
+
+
+.sprint-eyebrow mat-icon {
+  width: 15px;
+  height: 15px;
+
+  font-size: 15px;
+}
+
+
+.sprint-header h1 {
+  overflow: hidden;
+
+  margin: 0;
+
+  color: #1f2937;
+
+  font-size: 20px;
+
+  font-weight: 600;
+
+  line-height: 1.3;
+
+  text-overflow: ellipsis;
+}
+
+
+.sprint-objective {
+  max-width: 700px;
+
+  margin: 5px 0 0;
+
+  color: #9ca3af;
+
+  font-size: 11px;
+
+  line-height: 1.5;
+}
+
+
+/* =====================================================
+   PROGRESS
+===================================================== */
+
+.sprint-progress {
+  width: 280px;
+
+  flex-shrink: 0;
+}
+
+
+.progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 7px;
+
+  color: #9ca3af;
+
+  font-size: 10px;
+}
+
+
+.progress-top strong {
+  color: #374151;
+
+  font-size: 13px;
+
+  font-weight: 600;
+}
+
+
+.progress-track {
+  width: 100%;
+  height: 7px;
+
+  overflow: hidden;
+
+  border-radius: 999px;
+
+  background: #f3f4f6;
+}
+
+
+.progress-value {
+  height: 100%;
+
+  border-radius: inherit;
+
+  background: #9f1239;
+
+  transition: width .25s ease;
+}
+
+
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  margin-top: 6px;
+
+  color: #9ca3af;
+
+  font-size: 9px;
+}
+
+
+/* =====================================================
+   INFO GRID
+===================================================== */
+
+.sprint-info-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 10px;
+}
+
+
+.info-card {
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  min-height: 62px;
+
+  padding: 11px 12px;
+
+  border: 1px solid #e5e7eb;
+
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  box-sizing: border-box;
+}
+
+
+.info-icon {
+  width: 32px;
+  height: 32px;
+
+  flex: 0 0 32px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 7px;
+
+  background: #f3f4f6;
+}
+
+
+.info-icon mat-icon {
+  width: 16px;
+  height: 16px;
+
+  font-size: 16px;
+
+  color: #6b7280;
+}
+
+
+.info-content {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+}
+
+
+.info-content span {
+  color: #9ca3af;
+
+  font-size: 9px;
+}
+
+
+.info-content strong {
+  overflow: hidden;
+
+  color: #374151;
+
+  font-size: 11px;
+
+  font-weight: 600;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.empty-value {
+  color: #9ca3af !important;
+  font-weight: 500 !important;
+}
+
+
+/* =====================================================
+   SECTION
+===================================================== */
+
+.dashboard-section {
+  display: flex;
+  flex-direction: column;
+
+  gap: 10px;
+}
+
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 18px;
+}
+
+
+.section-header > div:first-child {
+  min-width: 0;
+}
+
+
+.section-header h2 {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  margin: 0 0 3px;
+
+  color: #111827;
+
+  font-size: 15px;
+
+  font-weight: 600;
+}
+
+
+.section-header h2 mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+
+  color: #6b7280;
+}
+
+
+.section-header p {
+  margin: 0;
+
+  color: #9ca3af;
+
+  font-size: 10px;
+
+  line-height: 1.5;
+}
+
+
+/* =====================================================
+   CEREMONIES GRID
+===================================================== */
+
+.ceremonies-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 10px;
+}
+
+
+/* =====================================================
+   CEREMONY CARD
+===================================================== */
+
+.ceremony-card {
+  position: relative;
+
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 14px;
+
+  border: 1px solid #e5e7eb;
+
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: inherit;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+
+  transition:
+    border-color .15s ease,
+    box-shadow .15s ease,
+    transform .15s ease;
+}
+
+
+.ceremony-card:hover {
+  border-color: #d1d5db;
+
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, .04);
+
+  transform: translateY(-1px);
+}
+
+
+.ceremony-not-done {
+  background: #fcfcfc;
+}
+
+
+/* =====================================================
+   CEREMONY TOP
+===================================================== */
+
+.ceremony-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  margin-bottom: 12px;
+}
+
+
+.ceremony-icon {
+  width: 32px;
+  height: 32px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 32px;
+
+  border-radius: 7px;
+
+  background: #f3f4f6;
+}
+
+
+.ceremony-icon mat-icon {
+  width: 17px;
+  height: 17px;
+
+  font-size: 17px;
+
+  color: #6b7280;
+}
+
+
+/* =====================================================
+   CEREMONY STATUS
+===================================================== */
+
+.ceremony-status {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 4px;
+
+  padding: 4px 7px;
+
+  border-radius: 999px;
+
+  background: #ecfdf3;
+
+  color: #15803d;
+
+  font-size: 9px;
+
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+
+.ceremony-status.pending {
+  background: #f3f4f6;
+
+  color: #9ca3af;
+}
+
+
+.ceremony-status mat-icon {
+  width: 13px;
+  height: 13px;
+
+  font-size: 13px;
+}
+
+
+/* =====================================================
+   CEREMONY BODY
+===================================================== */
+
+.ceremony-body {
+  min-width: 0;
+
+  flex: 1;
+}
+
+
+.ceremony-type {
+  display: block;
+
+  margin-bottom: 3px;
+
+  color: #9ca3af;
+
+  font-size: 9px;
+
+  font-weight: 700;
+
+  text-transform: uppercase;
+
+  letter-spacing: .04em;
+}
+
+
+.ceremony-body h3 {
+  overflow: hidden;
+
+  margin: 0;
+
+  color: #374151;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  line-height: 1.4;
+
+  text-overflow: ellipsis;
+}
+
+
+.not-done-text {
+  margin: 7px 0 0;
+
+  color: #9ca3af;
+
+  font-size: 10px;
+
+  line-height: 1.5;
+}
+
+
+/* =====================================================
+   CEREMONY META
+===================================================== */
+
+.ceremony-meta {
+  display: flex;
+  flex-wrap: wrap;
+
+  gap: 7px 12px;
+
+  margin-top: 10px;
+}
+
+
+.ceremony-meta span {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 4px;
+
+  color: #9ca3af;
+
+  font-size: 9px;
+}
+
+
+.ceremony-meta mat-icon {
+  width: 13px;
+  height: 13px;
+
+  font-size: 13px;
+}
+
+
+/* =====================================================
+   DAILY SESSIONS
+===================================================== */
+
+.daily-sessions {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+
+  margin-top: 9px;
+}
+
+
+.daily-session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  padding: 5px 7px;
+
+  border-radius: 5px;
+
+  background: #fafafa;
+}
+
+
+.daily-session-status {
+  min-width: 0;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: #6b7280;
+
+  font-size: 9px;
+
+  white-space: nowrap;
+}
+
+
+.daily-session-date {
+  flex-shrink: 0;
+
+  color: #9ca3af;
+
+  font-size: 9px;
+}
+
+
+.status-dot {
+  width: 5px;
+  height: 5px;
+
+  flex: 0 0 5px;
+
+  border-radius: 50%;
+
+  background: #9ca3af;
+}
+
+
+.status-dot.active {
+  background: #16a34a;
+}
+
+
+/* =====================================================
+   CEREMONY ARROW
+===================================================== */
+
+.ceremony-arrow {
+  position: absolute;
+
+  right: 12px;
+  bottom: 12px;
+
+  width: 16px;
+  height: 16px;
+
+  font-size: 16px;
+
+  color: #d1d5db;
+}
+
+
+/* =====================================================
+   STORIES SUMMARY
+===================================================== */
+
+.stories-summary {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 12px;
+
+  color: #6b7280;
+
+  font-size: 10px;
+}
+
+
+.summary-completed {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 4px;
+
+  color: #15803d;
+}
+
+
+.summary-completed mat-icon {
+  width: 14px;
+  height: 14px;
+
+  font-size: 14px;
+}
+
+
+/* =====================================================
+   STORIES GRID
+===================================================== */
+
+.stories-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 10px;
+}
+
+
+/* =====================================================
+   STORY CARD
+===================================================== */
+
+.story-card {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 13px;
+
+  border: 1px solid #e5e7eb;
+
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: inherit;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+
+  transition:
+    border-color .15s ease,
+    box-shadow .15s ease,
+    transform .15s ease;
+}
+
+
+.story-card:hover {
+  border-color: #d1d5db;
+
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, .04);
+
+  transform: translateY(-1px);
+}
+
+
+.story-card.story-completed {
+  border-left: 3px solid #15803d;
+}
+
+
+/* =====================================================
+   STORY TOP
+===================================================== */
+
+.story-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 8px;
+
+  margin-bottom: 9px;
+}
+
+
+.story-id {
+  color: #9ca3af;
+
+  font-size: 9px;
+
+  font-weight: 600;
+}
+
+
+.execution-badge {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 4px;
+
+  padding: 4px 7px;
+
+  border-radius: 5px;
+
+  background: #f3f4f6;
+
+  color: #6b7280;
+
+  font-size: 9px;
+
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+
+.execution-badge mat-icon {
+  width: 13px;
+  height: 13px;
+
+  font-size: 13px;
+}
+
+
+.execution-badge.todo {
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+
+.execution-badge.progress {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+
+.execution-badge.testing {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+
+.execution-badge.done {
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+
+.execution-badge.blocked {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+
+/* =====================================================
+   STORY BODY
+===================================================== */
+
+.story-card-body {
+  min-width: 0;
+
+  flex: 1;
+}
+
+
+.story-card-body h3 {
+  overflow: hidden;
+
+  margin: 0;
+
+  color: #374151;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  line-height: 1.4;
+
+  text-overflow: ellipsis;
+}
+
+
+.story-card-body p {
+  display: -webkit-box;
+
+  overflow: hidden;
+
+  margin: 5px 0 0;
+
+  color: #6b7280;
+
+  font-size: 10px;
+
+  line-height: 1.5;
+
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+
+/* =====================================================
+   STORY META
+===================================================== */
+
+.story-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 6px 12px;
+
+  margin-top: 12px;
+
+  padding-top: 9px;
+
+  border-top: 1px solid #f1f5f9;
+}
+
+
+.story-card-meta > span {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 4px;
+
+  color: #6b7280;
+
+  font-size: 9px;
+}
+
+
+.story-card-meta mat-icon {
+  width: 13px;
+  height: 13px;
+
+  font-size: 13px;
+
+  color: #9ca3af;
+}
+
+
+.story-card-meta strong {
+  color: #374151;
+
+  font-weight: 600;
+}
+
+
+.not-estimated {
+  color: #9ca3af !important;
+}
+
+
+/* =====================================================
+   STORY FOOTER
+===================================================== */
+
+.story-card-footer {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  margin-top: 10px;
+}
+
+
+.planning-status,
+.assignee,
+.unassigned {
+  min-width: 0;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: #9ca3af;
+
+  font-size: 9px;
+}
+
+
+.planning-status {
+  flex-shrink: 0;
+}
+
+
+.planning-status mat-icon,
+.unassigned mat-icon {
+  width: 13px;
+  height: 13px;
+
+  font-size: 13px;
+}
+
+
+.assignee {
+  overflow: hidden;
+
+  color: #6b7280;
+
+  text-overflow: ellipsis;
+}
+
+
+.mini-avatar {
+  width: 20px;
+  height: 20px;
+
+  flex: 0 0 20px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #f3f4f6;
+
+  color: #4b5563;
+
+  font-size: 8px;
+
+  font-weight: 600;
+}
+
+
+.story-arrow {
+  width: 15px;
+  height: 15px;
+
+  flex: 0 0 15px;
+
+  margin-left: auto;
+
+  font-size: 15px;
+
+  color: #d1d5db;
+}
+
+
+/* =====================================================
+   NO STORIES
+===================================================== */
+
+.no-stories,
+.empty-dashboard {
+  min-height: 160px;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 25px;
+
+  border: 1px dashed #e5e7eb;
+
+  border-radius: 8px;
+
+  background: #fafafa;
+
+  text-align: center;
+}
+
+
+.no-stories mat-icon,
+.empty-dashboard mat-icon {
+  width: 30px;
+  height: 30px;
+
+  margin-bottom: 8px;
+
+  font-size: 30px;
+
+  color: #9ca3af;
+}
+
+
+.no-stories strong,
+.empty-dashboard h2 {
+  margin: 0 0 4px;
+
+  color: #374151;
+
+  font-size: 13px;
+
+  font-weight: 600;
+}
+
+
+.no-stories span,
+.empty-dashboard p {
+  margin: 0;
+
+  color: #9ca3af;
+
+  font-size: 10px;
+}
+
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 900px) {
+
+  .sprint-header {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 18px;
+  }
+
+  .sprint-progress {
+    width: 100%;
+  }
+
+  .sprint-info-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .ceremonies-grid {
+    grid-template-columns:
+      1fr;
+  }
+
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+
+  .sprint-dashboard {
+    gap: 14px;
+  }
+
+  .sprint-header {
+    padding: 15px;
+  }
+
+  .sprint-header h1 {
+    font-size: 17px;
+  }
+
+  .sprint-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stories-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-header {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 7px;
+  }
+
+  .stories-summary {
+    width: 100%;
+
+    justify-content: space-between;
+  }
+
+}
+
+
+/* =====================================================
+   VERY SMALL
+===================================================== */
+
+@media (max-width: 400px) {
+
+  .sprint-header {
+    padding: 13px;
+  }
+
+  .info-card {
+    min-height: 58px;
+  }
+
+  .ceremony-card,
+  .story-card {
+    padding: 12px;
+  }
+
+  .ceremony-status {
+    font-size: 8px;
+  }
+
+}
+
+
+/* =====================================================
+   DARK MODE
+===================================================== */
+
+:host-context(html[data-theme='dark']) .sprint-dashboard {
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark']) .dashboard-state h2 {
+  color: #f3f4f6;
+}
+
+:host-context(html[data-theme='dark']) .dashboard-state p {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .dashboard-state mat-icon {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .error-state mat-icon {
+  color: #f87171;
+}
+
+:host-context(html[data-theme='dark']) .sprint-header {
+  border-color: #374151;
+  border-left-color: #fb7185;
+
+  background: #111827;
+}
+
+:host-context(html[data-theme='dark']) .sprint-eyebrow {
+  color: #fb7185;
+}
+
+:host-context(html[data-theme='dark']) .sprint-eyebrow mat-icon {
+  color: #fb7185;
+}
+
+:host-context(html[data-theme='dark']) .sprint-header h1 {
+  color: #f3f4f6;
+}
+
+:host-context(html[data-theme='dark']) .sprint-objective {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .progress-top {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .progress-top strong {
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark']) .progress-track {
+  background: #1f2937;
+}
+
+:host-context(html[data-theme='dark']) .progress-value {
+  background: #fb7185;
+}
+
+:host-context(html[data-theme='dark']) .progress-meta {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .info-card {
+  border-color: #374151;
+
+  background: #111827;
+}
+
+:host-context(html[data-theme='dark']) .info-icon {
+  background: #1f2937;
+}
+
+:host-context(html[data-theme='dark']) .info-icon mat-icon {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .info-content span {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .info-content strong {
+  color: #f3f4f6;
+}
+
+:host-context(html[data-theme='dark']) .empty-value {
+  color: #9ca3af !important;
+}
+
+:host-context(html[data-theme='dark']) .section-header h2 {
+  color: #f3f4f6;
+}
+
+:host-context(html[data-theme='dark']) .section-header h2 mat-icon {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .section-header p {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .ceremony-card {
+  border-color: #374151;
+
+  background: #111827;
+}
+
+:host-context(html[data-theme='dark']) .ceremony-card:hover {
+  border-color: #4b5563;
+
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, .25);
+}
+
+:host-context(html[data-theme='dark']) .ceremony-not-done {
+  border-color: #374151;
+
+  background: #0f172a;
+}
+
+:host-context(html[data-theme='dark']) .ceremony-icon {
+  background: #1f2937;
+}
+
+:host-context(html[data-theme='dark']) .ceremony-icon mat-icon {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .ceremony-status {
+  background: rgba(34, 197, 94, .16);
+
+  color: #86efac;
+}
+
+:host-context(html[data-theme='dark']) .ceremony-status.pending {
+  background: #1f2937;
+
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .ceremony-type {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .ceremony-body h3 {
+  color: #f3f4f6;
+}
+
+:host-context(html[data-theme='dark']) .not-done-text {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .ceremony-meta span {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .ceremony-meta mat-icon {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .daily-session {
+  background: #0f172a;
+}
+
+:host-context(html[data-theme='dark']) .daily-session-status {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .daily-session-date {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .status-dot.active {
+  background: #4ade80;
+}
+
+:host-context(html[data-theme='dark']) .ceremony-arrow {
+  color: #4b5563;
+}
+
+:host-context(html[data-theme='dark']) .stories-summary {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .summary-completed {
+  color: #86efac;
+}
+
+:host-context(html[data-theme='dark']) .summary-completed mat-icon {
+  color: #86efac;
+}
+
+:host-context(html[data-theme='dark']) .story-card {
+  border-color: #374151;
+
+  background: #111827;
+}
+
+:host-context(html[data-theme='dark']) .story-card:hover {
+  border-color: #4b5563;
+
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, .25);
+}
+
+:host-context(html[data-theme='dark']) .story-card.story-completed {
+  border-left-color: #4ade80;
+}
+
+:host-context(html[data-theme='dark']) .story-id {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .execution-badge {
+  background: #1f2937;
+
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .execution-badge.todo {
+  background: rgba(99, 102, 241, .16);
+
+  color: #a5b4fc;
+}
+
+:host-context(html[data-theme='dark']) .execution-badge.progress {
+  background: rgba(249, 115, 22, .16);
+
+  color: #fdba74;
+}
+
+:host-context(html[data-theme='dark']) .execution-badge.testing {
+  background: rgba(14, 165, 233, .16);
+
+  color: #7dd3fc;
+}
+
+:host-context(html[data-theme='dark']) .execution-badge.done {
+  background: rgba(34, 197, 94, .16);
+
+  color: #86efac;
+}
+
+:host-context(html[data-theme='dark']) .execution-badge.blocked {
+  background: rgba(239, 68, 68, .16);
+
+  color: #fca5a5;
+}
+
+:host-context(html[data-theme='dark']) .story-card-body h3 {
+  color: #f3f4f6;
+}
+
+:host-context(html[data-theme='dark']) .story-card-body p {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .story-card-meta {
+  border-top-color: #1f2937;
+}
+
+:host-context(html[data-theme='dark']) .story-card-meta > span {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .story-card-meta mat-icon {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .story-card-meta strong {
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark']) .not-estimated {
+  color: #9ca3af !important;
+}
+
+:host-context(html[data-theme='dark']) .planning-status,
+:host-context(html[data-theme='dark']) .unassigned {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .assignee {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .mini-avatar {
+  background: #1f2937;
+
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .story-arrow {
+  color: #4b5563;
+}
+
+:host-context(html[data-theme='dark']) .no-stories {
+  border-color: #374151;
+
+  background: #0f172a;
+}
+
+:host-context(html[data-theme='dark']) .no-stories mat-icon {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .no-stories strong {
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark']) .no-stories span {
+  color: #9ca3af;
+}

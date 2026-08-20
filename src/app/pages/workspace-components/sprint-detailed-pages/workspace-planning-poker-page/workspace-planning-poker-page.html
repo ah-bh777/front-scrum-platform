@@ -1,1 +1,956 @@
-<p>workspace-planning-poker-page works!</p>
+<section class="poker-page">
+
+  <!-- =====================================================
+       LOADING
+  ====================================================== -->
+
+  @if (loading()) {
+
+    <div class="loading-state">
+
+      <mat-icon>
+        hourglass_top
+      </mat-icon>
+
+      <span>
+        Chargement du Planning Poker...
+      </span>
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       ERROR
+  ====================================================== -->
+
+  @else if (error()) {
+
+    <mat-card class="error-card">
+
+      <mat-icon>
+        error_outline
+      </mat-icon>
+
+      <div>
+
+        <strong>
+          Impossible de charger la session
+        </strong>
+
+        <p>
+          {{ error() }}
+        </p>
+
+      </div>
+
+    </mat-card>
+
+  }
+
+
+  <!-- =====================================================
+       POKER
+  ====================================================== -->
+
+  @else if (poker(); as session) {
+
+
+    <!-- ===================================================
+         SESSION CARD
+    ==================================================== -->
+
+    <mat-card class="session-card">
+
+      <div class="session-header">
+
+        <div class="session-title">
+
+          <span class="eyebrow">
+
+            <mat-icon>
+              style
+            </mat-icon>
+
+            Planning Poker
+
+          </span>
+
+          <h1>
+            {{ session.sprintTitre }}
+          </h1>
+
+          <p>
+            Session #{{ session.sessionId }}
+          </p>
+
+        </div>
+
+
+        <span
+          class="status"
+          [class.status-active]="session.statut === 'ACTIVE'"
+          [class.status-finished]="session.statut !== 'ACTIVE'"
+        >
+
+          <mat-icon>
+
+            @if (session.statut === 'ACTIVE') {
+              play_circle
+            } @else {
+              check_circle
+            }
+
+          </mat-icon>
+
+          {{ getStatusLabel(session.statut) }}
+
+        </span>
+
+      </div>
+
+
+      <mat-divider></mat-divider>
+
+
+      <!-- =================================================
+           SESSION INFORMATION
+      ================================================== -->
+
+      <div class="session-info">
+
+        <!-- START -->
+
+        <div class="info-item">
+
+          <span>
+
+            <mat-icon>
+              event
+            </mat-icon>
+
+            Début
+
+          </span>
+
+          <strong>
+            {{ session.commenceA | date:'dd MMM yyyy, HH:mm' }}
+          </strong>
+
+        </div>
+
+
+        <!-- END -->
+
+        <div class="info-item">
+
+          <span>
+
+            <mat-icon>
+              event_available
+            </mat-icon>
+
+            Fin
+
+          </span>
+
+          <strong>
+
+            @if (session.termineA) {
+
+              {{ session.termineA | date:'dd MMM yyyy, HH:mm' }}
+
+            } @else {
+
+              En cours
+
+            }
+
+          </strong>
+
+        </div>
+
+
+        <!-- OPTIONS -->
+
+        @for (
+          option of session.options;
+          track option.fonctionnaliteId
+        ) {
+
+          <div class="info-item">
+
+            <span>
+
+              <mat-icon>
+
+                @if (option.code === 'TIMER') {
+                  timer
+                } @else {
+                  tune
+                }
+
+              </mat-icon>
+
+              {{ option.nom }}
+
+            </span>
+
+            <strong>
+
+              {{ option.valeur }}
+
+              @if (option.code === 'TIMER') {
+                s
+              }
+
+            </strong>
+
+          </div>
+
+        }
+
+      </div>
+
+    </mat-card>
+
+
+    <!-- ===================================================
+         FILTER TOOLBAR
+    ==================================================== -->
+
+    <section class="filter-toolbar">
+
+      <div class="filter-heading">
+
+        <div>
+
+          <h2>
+            User Stories
+          </h2>
+
+          <span>
+            {{ filteredSelections().length }}
+            résultat@if (filteredSelections().length !== 1) {s }
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <div class="filters">
+
+
+        <!-- SEARCH -->
+
+        <div class="filter-control search-control">
+
+          <mat-icon>
+            search
+          </mat-icon>
+
+          <input
+            type="text"
+            placeholder="Rechercher..."
+            [value]="searchTerm()"
+            (input)="setSearchTerm($event)"
+          >
+
+        </div>
+
+
+        <!-- PRIORITY -->
+
+        <select
+          class="filter-control select-control"
+          [value]="selectedPriority()"
+          (change)="setPriority($event)"
+        >
+
+          <option value="">
+            Toutes les priorités
+          </option>
+
+          @for (
+            priority of availablePriorities();
+            track priority
+          ) {
+
+            <option [value]="priority">
+              {{ priority }}
+            </option>
+
+          }
+
+        </select>
+
+
+        <!-- PLANNING -->
+
+        <select
+          class="filter-control select-control"
+          [value]="selectedPlanningStatus()"
+          (change)="setPlanningStatus($event)"
+        >
+
+          <option value="">
+            Tous les statuts
+          </option>
+
+          @for (
+            status of availablePlanningStatuses();
+            track status
+          ) {
+
+            <option [value]="status">
+
+              {{
+                getStoryStatusLabel(status)
+              }}
+
+            </option>
+
+          }
+
+        </select>
+
+
+        <!-- EXECUTION -->
+
+        @if (
+          availableExecutionStatuses().length > 0
+        ) {
+
+          <select
+            class="filter-control select-control"
+            [value]="selectedExecutionStatus()"
+            (change)="setExecutionStatus($event)"
+          >
+
+            <option value="">
+              Toutes les exécutions
+            </option>
+
+            @for (
+              status of availableExecutionStatuses();
+              track status
+            ) {
+
+              <option [value]="status">
+
+                {{
+                  getExecutionStatusLabel(status)
+                }}
+
+              </option>
+
+            }
+
+          </select>
+
+        }
+
+
+        <!-- RESET -->
+
+        <button
+          type="button"
+          class="reset-button"
+          title="Réinitialiser les filtres"
+          (click)="resetFilters()"
+        >
+
+          <mat-icon>
+            refresh
+          </mat-icon>
+
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         NO RESULTS
+    ==================================================== -->
+
+    @if (
+      filteredSelections().length === 0
+    ) {
+
+      <section class="empty-results">
+
+        <mat-icon>
+          search_off
+        </mat-icon>
+
+        <strong>
+          Aucune User Story
+        </strong>
+
+        <span>
+          Aucune User Story ne correspond aux filtres.
+        </span>
+
+        <button
+          type="button"
+          class="clear-filters-button"
+          (click)="resetFilters()"
+        >
+          Réinitialiser les filtres
+        </button>
+
+      </section>
+
+    }
+
+
+    <!-- ===================================================
+         STORIES
+    ==================================================== -->
+
+    @else {
+
+      <div class="stories-list">
+
+        @for (
+          selection of filteredSelections();
+          track selection.selectionId
+        ) {
+
+          <article class="story-card">
+
+
+            <!-- =========================================
+                 STORY MAIN
+            ========================================== -->
+
+            <div class="story-main">
+
+              <div class="story-icon">
+
+                <mat-icon>
+                  description
+                </mat-icon>
+
+              </div>
+
+
+              <div class="story-content">
+
+                <span class="story-label">
+                  User Story
+                </span>
+
+                <h3>
+                  {{ selection.sprintUserStory.titre }}
+                </h3>
+
+                <p>
+                  {{ selection.sprintUserStory.description }}
+                </p>
+
+              </div>
+
+
+              <!-- ESTIMATION -->
+
+              <div class="story-estimation">
+
+                @if (
+                  selection.sprintUserStory.estimationFinale !== null
+                ) {
+
+                  <strong>
+                    {{ selection.sprintUserStory.estimationFinale }}
+                  </strong>
+
+                  <span>
+                    pts
+                  </span>
+
+                } @else {
+
+                  <span class="not-estimated">
+                    Non estimée
+                  </span>
+
+                }
+
+              </div>
+
+            </div>
+
+
+            <!-- =========================================
+                 STORY META
+            ========================================== -->
+
+            <div class="story-meta">
+
+              <div class="meta-item">
+
+                <span>
+                  Priorité
+                </span>
+
+                <strong
+                  class="meta-badge"
+                  [class]="
+                    getPriorityClass(
+                      selection.sprintUserStory.priorite
+                    )
+                  "
+                >
+
+                  {{ selection.sprintUserStory.priorite }}
+
+                </strong>
+
+              </div>
+
+
+              <div class="meta-item">
+
+                <span>
+                  Planning
+                </span>
+
+                <strong
+                  class="meta-badge"
+                  [class]="
+                    getPlanningClass(
+                      selection.sprintUserStory.statut
+                    )
+                  "
+                >
+
+                  {{
+                    getStoryStatusLabel(
+                      selection.sprintUserStory.statut
+                    )
+                  }}
+
+                </strong>
+
+              </div>
+
+
+              @if (
+                getExecutionStatus(
+                  selection.sprintUserStory
+                )
+              ) {
+
+                <div class="meta-item">
+
+                  <span>
+                    Exécution
+                  </span>
+
+                  <strong
+                    class="meta-badge"
+                    [class]="
+                      getExecutionClass(
+                        getExecutionStatus(
+                          selection.sprintUserStory
+                        )
+                      )
+                    "
+                  >
+
+                    {{
+                      getExecutionStatusLabel(
+                        getExecutionStatus(
+                          selection.sprintUserStory
+                        )
+                      )
+                    }}
+
+                  </strong>
+
+                </div>
+
+              }
+
+
+              <div class="meta-item">
+
+                <span>
+                  Points
+                </span>
+
+                <strong class="plain-value">
+                  {{ selection.sprintUserStory.storyPoints }}
+                </strong>
+
+              </div>
+
+
+              <div class="meta-item">
+
+                <span>
+                  Tours
+                </span>
+
+                <strong class="plain-value">
+
+                  {{ selection.tours.length }}
+
+                </strong>
+
+              </div>
+
+
+              <div class="meta-item">
+
+                <span>
+                  Sélectionnée
+                </span>
+
+                <strong class="date-value">
+
+                  {{
+                    selection.selectionneA
+                      | date:'dd MMM yyyy, HH:mm'
+                  }}
+
+                </strong>
+
+              </div>
+
+            </div>
+
+
+            <!-- =========================================
+                 ROUNDS
+            ========================================== -->
+
+            @if (
+              selection.tours.length > 0
+            ) {
+
+              <div class="rounds-section">
+
+                <div class="rounds-title">
+
+                  <mat-icon>
+                    how_to_vote
+                  </mat-icon>
+
+                  <strong>
+                    Tours de vote
+                  </strong>
+
+                  <span>
+                    {{ selection.tours.length }}
+                  </span>
+
+                </div>
+
+
+                @for (
+                  tour of selection.tours;
+                  track tour.tourId
+                ) {
+
+                  <details class="round">
+
+                    <!-- ROUND SUMMARY -->
+
+                    <summary>
+
+                      <div class="round-summary">
+
+                        <div class="round-name">
+
+                          <strong>
+
+                            Tour {{ tour.numeroTour }}
+                            
+                          </strong>
+
+                          @if (tour.revele) {
+
+                            <span class="revealed">
+
+                              <span class="mini-dot"></span>
+
+                              Révélé
+
+                            </span>
+
+                          } @else {
+
+                            <span class="hidden">
+
+                              Non révélé
+
+                            </span>
+
+                          }
+
+                        </div>
+
+
+                        <div class="vote-count">
+
+                          <mat-icon>
+                            groups
+                          </mat-icon>
+
+                          <strong>
+                            {{ tour.votes.length }}
+                          </strong>
+
+                          <span>
+                            votant@if (tour.votes.length !== 1) {s}
+                          </span>
+
+                        </div>
+
+
+                        <div class="round-result">
+
+                          @if (
+                            tour.valeurFinale !== null
+                          ) {
+
+                            <span>
+                              Estimation finale
+                            </span>
+
+                            <strong>
+                              {{ tour.valeurFinale }} pts
+                            </strong>
+
+                          } @else {
+
+                            <span>
+                              En attente
+                            </span>
+
+                          }
+
+                        </div>
+
+
+                        <mat-icon class="expand-icon">
+                          expand_more
+                        </mat-icon>
+
+                      </div>
+
+                    </summary>
+
+
+                    <!-- ROUND DETAILS -->
+
+                    <div class="round-details">
+
+
+                      <div class="round-briefing">
+
+                        <div>
+
+                          <strong>
+                            {{ tour.votes.length }}
+                          </strong>
+
+                          <span>
+                            votes enregistrés
+                          </span>
+
+                        </div>
+
+
+                        <div>
+
+                          <strong>
+
+                            @if (
+                              tour.valeurFinale !== null
+                            ) {
+
+                              {{ tour.valeurFinale }} pts
+
+                            } @else {
+
+                              —
+
+                            }
+
+                          </strong>
+
+                          <span>
+                            estimation finale
+                          </span>
+
+                        </div>
+
+                      </div>
+
+
+                      @if (
+                        tour.votes.length === 0
+                      ) {
+
+                        <div class="no-votes">
+
+                          <mat-icon>
+                            person_off
+                          </mat-icon>
+
+                          Aucun vote enregistré.
+
+                        </div>
+
+                      }
+
+
+                      @else {
+
+                        <div class="votes-list">
+
+                          @for (
+                            vote of tour.votes;
+                            track vote.voteId
+                          ) {
+
+                            <div class="vote-row">
+
+
+                              <!-- PARTICIPANT -->
+
+                              <div class="participant">
+
+                                <div class="avatar">
+
+                                  {{
+                                    vote.pseudo
+                                      .charAt(0)
+                                      .toUpperCase()
+                                  }}
+
+                                </div>
+
+                                <div class="participant-info">
+
+                                  <strong>
+                                    {{ vote.pseudo }}
+                                  </strong>
+
+                                  <span>
+
+                                    {{ vote.prenom }}
+                                    {{ vote.nom }}
+
+                                  </span>
+
+                                </div>
+
+                              </div>
+
+
+                              <!-- ROLE -->
+
+                              <span class="vote-role">
+
+                                {{ vote.roleSession }}
+
+                              </span>
+
+
+                              <!-- VALUE -->
+
+                              <strong class="vote-value">
+
+                                @if (tour.revele) {
+
+                                  {{ vote.valeur }} pts
+
+                                } @else {
+
+                                  ?
+
+                                }
+
+                              </strong>
+
+
+                              <!-- STATUS -->
+
+                              @if (
+                                vote.statut === 'VOTE'
+                              ) {
+
+                                <span class="vote-done">
+                                  ✓ Voté
+                                </span>
+
+                              } @else {
+
+                                <span class="vote-pending">
+                                  En attente
+                                </span>
+
+                              }
+
+
+                              <!-- DATE -->
+
+                              <span class="vote-date">
+
+                                {{
+                                  vote.creeA
+                                    | date:'dd MMM, HH:mm'
+                                }}
+
+                              </span>
+
+                            </div>
+
+                          }
+
+                        </div>
+
+                      }
+
+                    </div>
+
+                  </details>
+
+                }
+
+              </div>
+
+            }
+
+            @else {
+
+              <div class="no-rounds">
+
+                <mat-icon>
+                  history
+                </mat-icon>
+
+                Aucun tour de vote.
+
+              </div>
+
+            }
+
+          </article>
+
+        }
+
+      </div>
+
+    }
+
+  }
+
+</section>

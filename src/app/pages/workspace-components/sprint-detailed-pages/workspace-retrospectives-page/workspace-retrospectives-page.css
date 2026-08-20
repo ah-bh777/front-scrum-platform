@@ -1,0 +1,1434 @@
+ /* =====================================
+    PAGE
+ ===================================== */
+
+.retro-page {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+
+  gap: 18px;
+
+  padding: 0;
+}
+
+
+/* =====================================
+   MAT ICON
+===================================== */
+
+.retro-page mat-icon {
+  flex-shrink: 0;
+}
+
+
+/* =====================================
+   SESSION CARD
+===================================== */
+
+.retro-page .session-card {
+  overflow: hidden;
+
+  padding: 0;
+
+  border: 1px solid #e5e7eb;
+  border-left: 3px solid #9f1239;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  box-shadow: none;
+}
+
+
+/* =====================================
+   SESSION HEADER
+===================================== */
+
+.retro-page .session-header {
+  min-height: 86px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 24px;
+
+  padding: 12px 16px;
+}
+
+
+/* =====================================
+   SESSION TITLE
+===================================== */
+
+.retro-page .session-title {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* =====================================
+   EYEBROW
+===================================== */
+
+.retro-page .eyebrow {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  color: #9f1239;
+
+  font-size: 11px;
+
+  font-weight: 600;
+
+  text-transform: uppercase;
+
+  letter-spacing: .04em;
+}
+
+.retro-page .eyebrow mat-icon {
+  width: 16px;
+  height: 16px;
+
+  font-size: 16px;
+}
+
+
+/* =====================================
+   SESSION TITLE TEXT
+===================================== */
+
+.retro-page .session-title h1 {
+  min-width: 0;
+
+  overflow: hidden;
+
+  margin: 4px 0 2px;
+
+  color: #1f2937;
+
+  font-size: 14px;
+
+  font-weight: 600;
+
+  line-height: 1.4;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+.retro-page .session-title p {
+  margin: 0;
+
+  color: #9ca3af;
+
+  font-size: 10px;
+}
+
+
+/* =====================================
+   STATUS
+===================================== */
+
+.retro-page .status {
+  flex-shrink: 0;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  padding: 5px 9px;
+
+  border-radius: 999px;
+
+  background: #f3f4f6;
+
+  color: #6b7280;
+
+  font-size: 11px;
+
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+.retro-page .status mat-icon {
+  width: 15px;
+  height: 15px;
+
+  font-size: 15px;
+}
+
+.retro-page .status-active {
+  background: #ecfdf3;
+
+  color: #15803d;
+}
+
+.retro-page .status-finished {
+  background: #f3f4f6;
+
+  color: #6b7280;
+}
+
+
+/* =====================================
+   SESSION INFO
+===================================== */
+
+.retro-page .session-info {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 0;
+
+  padding: 12px 16px;
+
+  background: #fafafa;
+
+  border-top: 1px solid #f0f0f0;
+}
+
+.retro-page .info-item {
+  min-height: 30px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  padding: 0 18px;
+
+  border-right: 1px solid #e5e7eb;
+}
+
+.retro-page .info-item:first-child {
+  padding-left: 0;
+}
+
+.retro-page .info-item:last-child {
+  border-right: none;
+}
+
+.retro-page .info-item > span {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: #9ca3af;
+
+  font-size: 10px;
+}
+
+.retro-page .info-item > span mat-icon {
+  width: 15px;
+  height: 15px;
+
+  font-size: 15px;
+
+  color: #9ca3af;
+}
+
+.retro-page .info-item > strong {
+  color: #374151;
+
+  font-size: 11px;
+
+  font-weight: 600;
+}
+
+
+/* =====================================
+   CONTENT HEADER
+===================================== */
+
+.retro-page .content-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 18px;
+}
+
+.retro-page .content-header > div {
+  min-width: 0;
+}
+
+.retro-page .content-header h2 {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  margin: 0 0 4px;
+
+  color: #111827;
+
+  font-size: 16px;
+
+  font-weight: 600;
+}
+
+.retro-page .content-header h2 mat-icon {
+  width: 19px;
+  height: 19px;
+
+  font-size: 19px;
+
+  color: #6b7280;
+}
+
+.retro-page .content-header p {
+  margin: 0;
+
+  color: #9ca3af;
+
+  font-size: 11px;
+
+  line-height: 1.5;
+}
+
+.retro-page .content-count {
+  flex-shrink: 0;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: #6b7280;
+
+  font-size: 11px;
+
+  white-space: nowrap;
+}
+
+.retro-page .content-count mat-icon {
+  width: 15px;
+  height: 15px;
+
+  font-size: 15px;
+}
+
+
+/* =====================================
+   EMPTY
+===================================== */
+
+.retro-page .empty-card {
+  min-height: 180px;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 28px;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  box-shadow: none;
+
+  text-align: center;
+}
+
+.retro-page .empty-card > mat-icon {
+  width: 36px;
+  height: 36px;
+
+  margin-bottom: 10px;
+
+  font-size: 36px;
+
+  color: #9ca3af;
+}
+
+.retro-page .empty-card h2,
+.retro-page .empty-card h3 {
+  margin: 0 0 5px;
+
+  color: #374151;
+
+  font-size: 14px;
+
+  font-weight: 600;
+}
+
+.retro-page .empty-card p {
+  max-width: 420px;
+
+  margin: 0;
+
+  color: #9ca3af;
+
+  font-size: 11px;
+
+  line-height: 1.5;
+}
+
+
+/* =====================================
+   MATERIAL DIVIDER
+===================================== */
+
+.retro-page mat-divider {
+  border-color: #f0f0f0;
+}
+
+
+/* =====================================
+   RESPONSIVE — SESSION
+===================================== */
+
+@media (max-width: 900px) {
+
+  .retro-page .session-header {
+    gap: 18px;
+  }
+
+  .retro-page .session-info {
+    gap: 7px 0;
+  }
+
+  .retro-page .info-item {
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 650px) {
+
+  .retro-page .session-header {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    padding: 14px 15px;
+  }
+
+  .retro-page .session-title h1 {
+    white-space: normal;
+  }
+
+  .retro-page .status {
+    align-self: flex-start;
+  }
+
+  .retro-page .session-info {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 8px;
+
+    padding: 11px 15px;
+  }
+
+  .retro-page .info-item {
+    width: 100%;
+
+    padding: 0;
+
+    border-right: none;
+  }
+
+  .retro-page .content-header {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 7px;
+  }
+
+  .retro-page .content-count {
+    margin-left: 27px;
+  }
+}
+
+@media (max-width: 400px) {
+
+  .retro-page .session-header {
+    padding: 13px;
+  }
+
+  .retro-page .session-title h1 {
+    font-size: 13px;
+  }
+
+  .retro-page .session-info {
+    padding: 10px 13px;
+  }
+
+  .retro-page .content-header h2 {
+    font-size: 15px;
+  }
+}
+
+
+/* =====================================
+   LOADING
+===================================== */
+
+.loading {
+  min-height: 120px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  color: #6b7280;
+
+  font-size: 13px;
+}
+
+.loading mat-icon {
+  width: 20px;
+  height: 20px;
+
+  font-size: 20px;
+}
+
+
+/* =====================================
+   ERROR
+===================================== */
+
+.error-card {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 12px;
+
+  padding: 16px 18px;
+
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+
+  background: #fff7f7;
+
+  box-shadow: none;
+}
+
+.error-card > mat-icon {
+  width: 20px;
+  height: 20px;
+
+  font-size: 20px;
+
+  color: #dc2626;
+}
+
+.error-card > div {
+  min-width: 0;
+}
+
+.error-card strong {
+  display: block;
+
+  margin-bottom: 3px;
+
+  color: #374151;
+
+  font-size: 13px;
+
+  font-weight: 600;
+}
+
+.error-card p {
+  margin: 0;
+
+  color: #6b7280;
+
+  font-size: 12px;
+
+  line-height: 1.5;
+}
+
+
+/* =====================================
+   RETRO EMPTY
+===================================== */
+
+.retro-empty {
+  min-height: 190px;
+}
+
+
+/* =====================================
+   GROUPS
+===================================== */
+
+.groups {
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+}
+
+
+/* =====================================
+   GROUP CARD
+===================================== */
+
+.group-card {
+  overflow: hidden;
+
+  padding: 0;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  box-shadow: none;
+}
+
+
+/* =====================================
+   GROUP HEADER
+===================================== */
+
+.retro-page .group-header {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 14px;
+
+  padding: 14px 16px;
+
+  border: none;
+
+  background: #ffffff;
+
+  color: inherit;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  font: inherit;
+
+  transition:
+    background .15s ease;
+}
+
+.retro-page .group-header:hover {
+  background: #fafafa;
+}
+
+.retro-page .group-header:focus-visible {
+  outline: 2px solid #9f1239;
+  outline-offset: -2px;
+}
+
+
+/* =====================================
+   GROUP TITLE
+===================================== */
+
+.retro-page .group-title {
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+}
+
+.retro-page .group-title-text {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.retro-page .group-icon {
+  width: 32px;
+  height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 7px;
+
+  background: #f3f4f6;
+
+  color: #6b7280;
+}
+
+.retro-page .group-icon mat-icon {
+  width: 17px;
+  height: 17px;
+
+  font-size: 17px;
+}
+
+.retro-page .group-title h3 {
+  overflow: hidden;
+
+  margin: 0 0 2px;
+
+  color: #374151;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+.retro-page .group-title span {
+  color: #9ca3af;
+
+  font-size: 10px;
+}
+
+
+/* =====================================
+   GROUP TOGGLE
+===================================== */
+
+.retro-page .group-toggle {
+  width: 28px;
+  height: 28px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 6px;
+
+  color: #9ca3af;
+
+  transition:
+    background .15s ease,
+    color .15s ease;
+}
+
+.retro-page .group-header:hover .group-toggle {
+  background: #f3f4f6;
+
+  color: #6b7280;
+}
+
+.retro-page .group-toggle mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+/* =====================================
+   NOTES
+===================================== */
+
+.notes {
+  display: flex;
+  flex-direction: column;
+}
+
+
+/* =====================================
+   NOTE
+===================================== */
+
+.note {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(210px, 280px);
+
+  gap: 20px;
+
+  padding: 16px;
+}
+
+.note + .note {
+  border-top: 1px solid #f0f0f0;
+}
+
+
+/* =====================================
+   NOTE MAIN
+===================================== */
+
+.note-main {
+  min-width: 0;
+}
+
+
+/* =====================================
+   NOTE TYPE
+===================================== */
+
+.note-type {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  margin-bottom: 7px;
+
+  color: #9ca3af;
+
+  font-size: 10px;
+
+  font-weight: 600;
+
+  text-transform: uppercase;
+
+  letter-spacing: .04em;
+}
+
+.note-type mat-icon {
+  width: 14px;
+  height: 14px;
+
+  font-size: 14px;
+}
+
+
+/* =====================================
+   NOTE CONTENT
+===================================== */
+
+.note-content {
+  margin: 0;
+
+  color: #374151;
+
+  font-size: 12px;
+
+  line-height: 1.55;
+}
+
+
+/* =====================================
+   NOTE META
+===================================== */
+
+.note-meta {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  margin-top: 11px;
+}
+
+.note-meta span {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 4px;
+
+  color: #9ca3af;
+
+  font-size: 9px;
+}
+
+.note-meta mat-icon {
+  width: 13px;
+  height: 13px;
+
+  font-size: 13px;
+}
+
+
+/* =====================================
+   VOTES
+===================================== */
+
+.votes {
+  padding-left: 16px;
+
+  border-left: 1px solid #eeeeee;
+}
+
+.votes-title {
+  display: flex;
+  align-items: center;
+
+  gap: 5px;
+
+  margin-bottom: 10px;
+
+  color: #6b7280;
+
+  font-size: 10px;
+
+  font-weight: 600;
+}
+
+.votes-title mat-icon {
+  width: 14px;
+  height: 14px;
+
+  font-size: 14px;
+}
+
+
+/* =====================================
+   VOTERS
+===================================== */
+
+.voters {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+}
+
+.voter {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #f3f4f6;
+
+  color: #4b5563;
+
+  font-size: 10px;
+
+  font-weight: 600;
+}
+
+.voter > div:last-child {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 2px;
+}
+
+.voter strong {
+  color: #374151;
+
+  font-size: 11px;
+
+  font-weight: 600;
+}
+
+.voter span {
+  color: #9ca3af;
+
+  font-size: 9px;
+}
+
+
+/* =====================================
+   ACTION HEADER
+===================================== */
+
+.action-header {
+  margin-top: 2px;
+}
+
+
+/* =====================================
+   ACTIONS CARD
+===================================== */
+
+.actions-card {
+  overflow: hidden;
+
+  padding: 0;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  box-shadow: none;
+}
+
+
+/* =====================================
+   ACTION ITEM
+===================================== */
+
+.action-item {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 12px;
+
+  padding: 15px 16px;
+}
+
+
+/* =====================================
+   ACTION ICON
+===================================== */
+
+.action-icon {
+  width: 32px;
+  height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 7px;
+
+  background: #f3f4f6;
+
+  color: #6b7280;
+}
+
+.action-icon mat-icon {
+  width: 17px;
+  height: 17px;
+
+  font-size: 17px;
+}
+
+
+/* =====================================
+   ACTION CONTENT
+===================================== */
+
+.action-content {
+  min-width: 0;
+}
+
+.action-content h3 {
+  overflow: hidden;
+
+  margin: 0;
+
+  color: #374151;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  text-overflow: ellipsis;
+}
+
+.action-content p {
+  margin: 4px 0 9px;
+
+  color: #6b7280;
+
+  font-size: 11px;
+
+  line-height: 1.5;
+}
+
+
+/* =====================================
+   ACTION META
+===================================== */
+
+.action-meta {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+}
+
+.action-meta > span {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 4px;
+
+  color: #9ca3af;
+
+  font-size: 9px;
+}
+
+.action-meta mat-icon {
+  width: 13px;
+  height: 13px;
+
+  font-size: 13px;
+}
+
+.action-status {
+  padding: 4px 7px;
+
+  border-radius: 5px;
+
+  background: #f3f4f6;
+
+  color: #4b5563 !important;
+
+  font-size: 9px !important;
+
+  font-weight: 600;
+}
+
+
+/* =====================================
+   RESPONSIVE — TABLET
+===================================== */
+
+@media (max-width: 900px) {
+
+  .note {
+    grid-template-columns: 1fr;
+  }
+
+  .votes {
+    padding-left: 0;
+
+    padding-top: 13px;
+
+    border-left: none;
+
+    border-top: 1px solid #eeeeee;
+  }
+}
+
+
+/* =====================================
+   RESPONSIVE — MOBILE
+===================================== */
+
+@media (max-width: 650px) {
+
+  .retro-page {
+    gap: 14px;
+  }
+
+  /* GROUP */
+
+  .group-header {
+    padding: 13px 14px;
+  }
+
+  /* NOTE */
+
+  .note {
+    padding: 14px;
+  }
+
+  /* ACTION */
+
+  .action-item {
+    padding: 14px;
+  }
+
+  .action-meta {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 6px;
+  }
+}
+
+
+/* =====================================
+   RESPONSIVE — VERY SMALL
+===================================== */
+
+@media (max-width: 400px) {
+
+  .note {
+    padding: 12px;
+  }
+
+  .action-item {
+    padding: 12px;
+  }
+}
+
+
+/* =====================================================
+   DARK MODE
+===================================================== */
+
+:host-context(html[data-theme='dark']) .retro-page .session-card {
+  border-color: #374151;
+  border-left-color: #fb7185;
+
+  background: #0f172a;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .eyebrow {
+  color: #fb7185;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .session-title h1 {
+  color: #f3f4f6;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .session-title p {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .status {
+  background: #1f2937;
+
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .status-active {
+  background: rgba(34, 197, 94, .16);
+
+  color: #86efac;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .status-finished {
+  background: #1f2937;
+
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .session-info {
+  background: #0f172a;
+
+  border-top-color: #374151;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .info-item {
+  border-right-color: #374151;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .info-item > span {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .info-item > span mat-icon {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .info-item > strong {
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .content-header h2 {
+  color: #f3f4f6;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .content-header h2 mat-icon {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .content-header p {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .content-count {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .empty-card {
+  border-color: #374151;
+
+  background: #111827;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .empty-card > mat-icon {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .empty-card h2,
+:host-context(html[data-theme='dark']) .retro-page .empty-card h3 {
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .empty-card p {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .retro-page mat-divider {
+  border-color: #374151;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .loading {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .error-card {
+  border-color: rgba(248, 113, 113, .4);
+
+  background: rgba(239, 68, 68, .08);
+}
+
+:host-context(html[data-theme='dark']) .retro-page .error-card > mat-icon {
+  color: #f87171;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .error-card strong {
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .error-card p {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .group-card {
+  border-color: #374151;
+
+  background: #111827;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .group-header {
+  background: #111827;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .group-header:hover {
+  background: #1f2937;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .group-header:focus-visible {
+  outline-color: #fb7185;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .group-icon {
+  background: #1f2937;
+
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .group-title h3 {
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .group-title span {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .group-toggle {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .group-header:hover .group-toggle {
+  background: #1f2937;
+
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .retro-page .notes {
+  background: #0f172a;
+}
+
+:host-context(html[data-theme='dark']) .note + .note {
+  border-top-color: #374151;
+}
+
+:host-context(html[data-theme='dark']) .note-type {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .note-content {
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark']) .note-meta span {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .votes {
+  border-left-color: #374151;
+}
+
+:host-context(html[data-theme='dark']) .votes-title {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .avatar {
+  background: #1f2937;
+
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark']) .voter strong {
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark']) .voter span {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .actions-card {
+  border-color: #374151;
+
+  background: #111827;
+}
+
+:host-context(html[data-theme='dark']) .action-icon {
+  background: #1f2937;
+
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .action-content h3 {
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark']) .action-content p {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .action-meta > span {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .action-status {
+  background: #1f2937;
+
+  color: #e5e7eb !important;
+}
+
+@media (max-width: 900px) {
+
+  :host-context(html[data-theme='dark']) .votes {
+    border-top-color: #374151;
+  }
+
+}

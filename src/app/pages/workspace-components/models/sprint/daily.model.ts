@@ -4,3 +4,79 @@ export interface Daily {
   commenceA: string;
   termineA: string;
 }
+
+export interface DailyParticipant {
+  participantId: number;
+  pseudo: string;
+  roleSession: string;
+}
+
+export interface DailyUser {
+  utilisateurId: number;
+  nom: string;
+  prenom: string;
+  email: string;
+}
+
+export type EtatExecution =
+  | 'A_FAIRE'
+  | 'EN_COURS'
+  | 'A_TESTER'
+  | 'TERMINEE'
+  | 'BLOCKAGE';
+
+
+export interface DailyUserStory {
+
+  sprintUserStoryId: number;
+
+  titre: string;
+
+  description: string;
+
+  priorite: string;
+
+  storyPoints: number;
+
+  statut: string;
+
+  etatExecution: EtatExecution;
+
+  retenue: boolean | null;
+
+  estimationFinale: number | null;
+}
+
+export interface DailyContent {
+  dailyId: number;
+  contenu: string;
+  typeContenu: string;
+  creeA: string;
+
+  participant: DailyParticipant;
+
+  utilisateur: DailyUser;
+
+  userStory: DailyUserStory | null;
+}
+
+export interface DailyOption {
+  fonctionnaliteId: number;
+  code: string;
+  nom: string;
+  valeur: string;
+}
+
+export interface DailySession {
+  sessionId: number;
+  commenceA: string;
+  termineA: string;
+  statut: string;
+
+  sprintId: number;
+  sprintTitre: string;
+
+  options: DailyOption[];
+
+  dailyContents: DailyContent[];
+}

@@ -1,1 +1,313 @@
-<p>workspace-memebers works!</p>
+<section class="members-page">
+
+  <!-- =====================================================
+       HEADER
+  ====================================================== -->
+
+  <div class="content-header">
+
+    <div>
+
+      <h2>
+
+        <mat-icon>
+          groups
+        </mat-icon>
+
+        Membres
+
+      </h2>
+
+      <p>
+        Consultez les membres de cet espace et leurs rôles.
+      </p>
+
+    </div>
+
+
+    <span class="content-count">
+
+      <mat-icon>
+        people
+      </mat-icon>
+
+      <span>
+        {{ filteredMembers().length }}
+      </span>
+
+      <span>
+        {{
+          filteredMembers().length === 1
+            ? 'membre'
+            : 'membres'
+        }}
+      </span>
+
+    </span>
+
+  </div>
+
+
+  <!-- =====================================================
+       SEARCH
+  ====================================================== -->
+
+  <div class="search-row">
+
+    <div class="search-box">
+
+      <mat-icon>
+        search
+      </mat-icon>
+
+      <input
+        type="text"
+        placeholder="Rechercher un membre..."
+        [value]="searchTerm()"
+        (input)="setSearchTerm($event)"
+      />
+
+      @if (searchTerm()) {
+
+        <button
+          type="button"
+          class="clear-search"
+          title="Effacer la recherche"
+          (click)="resetFilters()"
+        >
+
+          <mat-icon>
+            close
+          </mat-icon>
+
+        </button>
+
+      }
+
+    </div>
+
+
+    <button
+      type="button"
+      class="reset-button"
+      (click)="resetFilters()"
+    >
+
+      <mat-icon>
+        refresh
+      </mat-icon>
+
+      <span>
+        Réinitialiser
+      </span>
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       LOADING
+  ====================================================== -->
+
+  @if (loading()) {
+
+    <div class="loading-state">
+
+      <mat-icon>
+        hourglass_top
+      </mat-icon>
+
+      <span>
+        Chargement des membres...
+      </span>
+
+    </div>
+
+  }
+
+
+  <!-- =====================================================
+       ERROR
+  ====================================================== -->
+
+  @else if (error()) {
+
+    <mat-card class="error-card">
+
+      <mat-icon>
+        error_outline
+      </mat-icon>
+
+      <div>
+
+        <strong>
+          Impossible de charger les membres
+        </strong>
+
+        <p>
+          {{ error() }}
+        </p>
+
+      </div>
+
+    </mat-card>
+
+  }
+
+
+  <!-- =====================================================
+       EMPTY SEARCH RESULT
+  ====================================================== -->
+
+  @else if (filteredMembers().length === 0) {
+
+    <mat-card class="empty-card">
+
+      <mat-icon>
+        person_search
+      </mat-icon>
+
+      <h3>
+        Aucun membre trouvé
+      </h3>
+
+      <p>
+
+        Aucun membre ne correspond à
+        « {{ searchTerm() }} ».
+
+      </p>
+
+      <button
+        type="button"
+        class="clear-filters-button"
+        (click)="resetFilters()"
+      >
+
+        Réinitialiser la recherche
+
+      </button>
+
+    </mat-card>
+
+  }
+
+
+  <!-- =====================================================
+       MEMBERS
+  ====================================================== -->
+
+  @else {
+
+    <div class="members-list">
+
+      @for (
+        member of filteredMembers();
+        track member.utilisateurId
+      ) {
+
+        <mat-card class="member-card">
+
+          <div class="member-header">
+
+
+            <!-- =================================================
+                 AVATAR
+            ================================================== -->
+
+            <div class="member-identity">
+
+              <div class="avatar">
+
+                {{ getInitials(member) }}
+
+              </div>
+
+
+              <div class="member-info">
+
+                <strong>
+
+                  {{ member.prenom }}
+                  {{ member.nom }}
+
+                </strong>
+
+                <span>
+                  {{ member.email }}
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 META
+            ================================================== -->
+
+            <div class="member-meta">
+
+
+              <!-- ROLE -->
+
+              <span class="role-badge">
+
+                <mat-icon>
+                  {{ getRoleIcon(member.role) }}
+                </mat-icon>
+
+                <span>
+                  {{ getRoleLabel(member.role) }}
+                </span>
+
+              </span>
+
+
+              <!-- JOIN DATE -->
+
+              <span class="member-date">
+
+                <mat-icon>
+                  event
+                </mat-icon>
+
+                <span>
+
+                  Rejoint le
+                  {{ member.rejointA | date:'dd MMM yyyy' }}
+
+                </span>
+
+              </span>
+
+
+              <!-- STATUS -->
+
+              <span
+                class="status"
+                [class.status-active]="
+                  member.status === 'ACTIVE'
+                "
+              >
+
+                <span class="status-dot"></span>
+
+                {{ getStatusLabel(member.status) }}
+
+              </span>
+
+            </div>
+
+          </div>
+
+        </mat-card>
+
+      }
+
+    </div>
+
+  }
+
+</section>

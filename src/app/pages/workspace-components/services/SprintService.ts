@@ -14,9 +14,6 @@ export class SprintService {
     private http: HttpClient
   ) {}
 
-  // ==========================
-  // State
-  // ==========================
 
   readonly sprint = signal<SprintDetails | null>(null);
 
@@ -24,9 +21,7 @@ export class SprintService {
 
   readonly error = signal<string | null>(null);
 
-  // ==========================
-  // Actions
-  // ==========================
+
 
   loadSprint(sprintId: number): void {
 
