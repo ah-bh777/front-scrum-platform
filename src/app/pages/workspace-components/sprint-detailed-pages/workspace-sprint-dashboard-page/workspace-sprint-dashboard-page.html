@@ -10,7 +10,9 @@
 
       <mat-icon>sync</mat-icon>
 
-      <h2>Chargement du sprint...</h2>
+      <h2>
+        Chargement du sprint...
+      </h2>
 
       <p>
         Récupération des informations du sprint.
@@ -31,7 +33,9 @@
 
       <mat-icon>error_outline</mat-icon>
 
-      <h2>Impossible de charger le sprint</h2>
+      <h2>
+        Impossible de charger le sprint
+      </h2>
 
       <p>
         {{ error() }}
@@ -48,9 +52,8 @@
 
   @else if (sprint(); as currentSprint) {
 
-
     <!-- ===================================================
-         HEADER
+         SPRINT HEADER
     ==================================================== -->
 
     <header class="sprint-header">
@@ -59,7 +62,9 @@
 
         <div class="sprint-eyebrow">
 
-          <mat-icon>flag</mat-icon>
+          <mat-icon>
+            flag
+          </mat-icon>
 
           <span>
             Sprint
@@ -67,11 +72,9 @@
 
         </div>
 
-
         <h1>
           {{ currentSprint.titre }}
         </h1>
-
 
         @if (currentSprint.objectif) {
 
@@ -100,7 +103,6 @@
 
         </div>
 
-
         <div class="progress-track">
 
           <div
@@ -110,33 +112,72 @@
 
         </div>
 
+      </div>
 
-        <div class="progress-meta">
 
-          <span>
+      <!-- KPIS -->
+
+      <div class="sprint-kpis">
+
+        <div class="sprint-kpi">
+
+          <span class="kpi-label">
+            Stories
+          </span>
+
+          <strong>
 
             {{ currentSprint.completedStories }}
 
-            /
+            <small>
+              / {{ currentSprint.totalStories }}
+            </small>
 
-            {{ currentSprint.totalStories }}
+          </strong>
 
-            User Stories
+        </div>
 
+
+        <div class="kpi-divider"></div>
+
+
+        <div class="sprint-kpi">
+
+          <span class="kpi-label">
+            Points
           </span>
 
-
-          <span>
+          <strong>
 
             {{ currentSprint.completedStoryPoints }}
 
-            /
+            <small>
+              / {{ currentSprint.totalStoryPoints }}
+            </small>
 
-            {{ currentSprint.totalStoryPoints }}
+          </strong>
 
-            pts
+        </div>
 
+
+        <div class="kpi-divider"></div>
+
+
+        <div class="sprint-kpi">
+
+          <span class="kpi-label">
+            Capacité
           </span>
+
+          <strong>
+
+            {{ currentSprint.capaciteMax }}
+
+            <small>
+              pts
+            </small>
+
+          </strong>
 
         </div>
 
@@ -157,7 +198,11 @@
       <article class="info-card">
 
         <div class="info-icon">
-          <mat-icon>event</mat-icon>
+
+          <mat-icon>
+            event
+          </mat-icon>
+
         </div>
 
         <div class="info-content">
@@ -169,10 +214,7 @@
           @if (currentSprint.commenceDe) {
 
             <strong>
-              {{
-                currentSprint.commenceDe
-                  | date:'dd MMM yyyy, HH:mm'
-              }}
+              {{ currentSprint.commenceDe | date:'dd MMM yyyy, HH:mm' }}
             </strong>
 
           } @else {
@@ -193,7 +235,11 @@
       <article class="info-card">
 
         <div class="info-icon">
-          <mat-icon>event_available</mat-icon>
+
+          <mat-icon>
+            event_available
+          </mat-icon>
+
         </div>
 
         <div class="info-content">
@@ -205,10 +251,7 @@
           @if (currentSprint.termineA) {
 
             <strong>
-              {{
-                currentSprint.termineA
-                  | date:'dd MMM yyyy, HH:mm'
-              }}
+              {{ currentSprint.termineA | date:'dd MMM yyyy, HH:mm' }}
             </strong>
 
           } @else {
@@ -229,7 +272,11 @@
       <article class="info-card">
 
         <div class="info-icon">
-          <mat-icon>speed</mat-icon>
+
+          <mat-icon>
+            speed
+          </mat-icon>
+
         </div>
 
         <div class="info-content">
@@ -247,22 +294,30 @@
       </article>
 
 
-      <!-- STORIES -->
+      <!-- CEREMONIES -->
 
       <article class="info-card">
 
         <div class="info-icon">
-          <mat-icon>assignment</mat-icon>
+
+          <mat-icon>
+            groups
+          </mat-icon>
+
         </div>
 
         <div class="info-content">
 
           <span>
-            User Stories
+            Cérémonies
           </span>
 
           <strong>
-            {{ currentSprint.totalStories }}
+            {{
+              currentSprint.dailies.length +
+              (currentSprint.poker ? 1 : 0)
+            }}
+            réalisées
           </strong>
 
         </div>
@@ -308,10 +363,7 @@
              PLANNING POKER
         ================================================== -->
 
-        <button
-          type="button"
-          class="ceremony-card ceremony-poker"
-        >
+        <div class="ceremony-card ceremony-poker">
 
           <div class="ceremony-top">
 
@@ -374,9 +426,9 @@
 
             @if (currentSprint.poker) {
 
-              <div class="ceremony-meta">
+              @if (currentSprint.poker.commenceA) {
 
-                @if (currentSprint.poker.commenceA) {
+                <div class="ceremony-meta">
 
                   <span>
 
@@ -391,9 +443,9 @@
 
                   </span>
 
-                }
+                </div>
 
-              </div>
+              }
 
             } @else {
 
@@ -405,22 +457,14 @@
 
           </div>
 
-
-          <mat-icon class="ceremony-arrow">
-            arrow_forward
-          </mat-icon>
-
-        </button>
+        </div>
 
 
         <!-- =================================================
-             DAILY SCRUM
+             DAILY
         ================================================== -->
 
-        <button
-          type="button"
-          class="ceremony-card ceremony-daily"
-        >
+        <div class="ceremony-card ceremony-daily">
 
           <div class="ceremony-top">
 
@@ -485,13 +529,11 @@
 
                   <div class="daily-session">
 
-                    <span>
+                    <span class="daily-session-status">
 
                       <span
                         class="status-dot"
-                        [class.active]="
-                          daily.statut === 'ACTIVE'
-                        ">
+                        [class.active]="daily.statut === 'ACTIVE'">
                       </span>
 
                       {{
@@ -505,7 +547,7 @@
 
                     @if (daily.commenceA) {
 
-                      <span>
+                      <span class="daily-session-date">
 
                         {{
                           daily.commenceA
@@ -532,22 +574,14 @@
 
           </div>
 
-
-          <mat-icon class="ceremony-arrow">
-            arrow_forward
-          </mat-icon>
-
-        </button>
+        </div>
 
 
         <!-- =================================================
              RETROSPECTIVE
         ================================================== -->
 
-        <button
-          type="button"
-          class="ceremony-card ceremony-retro"
-        >
+        <div class="ceremony-card ceremony-retro">
 
           <div class="ceremony-top">
 
@@ -610,9 +644,9 @@
 
             @if (currentSprint.retro) {
 
-              <div class="ceremony-meta">
+              @if (currentSprint.retro.commenceA) {
 
-                @if (currentSprint.retro.commenceA) {
+                <div class="ceremony-meta">
 
                   <span>
 
@@ -627,9 +661,9 @@
 
                   </span>
 
-                }
+                </div>
 
-              </div>
+              }
 
             } @else {
 
@@ -641,12 +675,7 @@
 
           </div>
 
-
-          <mat-icon class="ceremony-arrow">
-            arrow_forward
-          </mat-icon>
-
-        </button>
+        </div>
 
       </div>
 
@@ -674,11 +703,8 @@
           </h2>
 
           <p>
-
             {{ currentSprint.totalStories }}
-
             User Stories dans ce sprint.
-
           </p>
 
         </div>
@@ -699,10 +725,8 @@
 
 
           <span>
-
             {{ currentSprint.totalStoryPoints }}
             pts
-
           </span>
 
         </div>
@@ -710,238 +734,346 @@
       </div>
 
 
-      <!-- =================================================
-           STORIES
-      ================================================== -->
-
       @if (currentSprint.userStories.length > 0) {
 
-        <div class="stories-grid">
+        <div class="stories-table">
+
+
+          <!-- =================================================
+               TABLE HEADER
+          ================================================== -->
+
+          <div class="story-table-header">
+
+            <span class="story-title-column">
+              User Story
+            </span>
+
+            <span>
+              Priorité
+            </span>
+
+            <span>
+              Points
+            </span>
+
+            <span>
+              Poker
+            </span>
+
+            <span>
+              État
+            </span>
+
+            <span></span>
+
+          </div>
+
+
+          <!-- =================================================
+               STORIES
+          ================================================== -->
 
           @for (
             story of currentSprint.userStories;
             track story.sprintUserStoryId
           ) {
 
-            <button
-              type="button"
-              class="story-card"
-              [class.story-completed]="
-                getExecutionStatus(story) === 'TERMINEE'
-              "
-            >
+            <details class="story-row">
 
 
-              <!-- TOP -->
+              <!-- =================================================
+                   STORY SUMMARY
+              ================================================== -->
 
-              <div class="story-card-top">
-
-                <span class="story-id">
-
-                  #{{ story.sprintUserStoryId }}
-
-                </span>
+              <summary class="story-row-main">
 
 
-                <span
-                  class="execution-badge"
-                  [class.todo]="
-                    getExecutionStatus(story) === 'A_FAIRE'
-                  "
-                  [class.progress]="
-                    getExecutionStatus(story) === 'EN_COURS'
-                  "
-                  [class.testing]="
-                    getExecutionStatus(story) === 'A_TESTER'
-                  "
-                  [class.done]="
-                    getExecutionStatus(story) === 'TERMINEE'
-                  "
-                  [class.blocked]="
-                    getExecutionStatus(story) === 'BLOCKAGE'
-                  "
-                >
+                <!-- TITLE -->
 
-                  <mat-icon>
+                <span class="story-title">
 
-                    {{
-                      getExecutionStatusIcon(
-                        getExecutionStatus(story)
-                      )
-                    }}
-
-                  </mat-icon>
+                  <span
+                    class="story-status-indicator"
+                    [class.done]="
+                      getExecutionStatus(story) === 'TERMINEE'
+                    "
+                    [class.progress]="
+                      getExecutionStatus(story) === 'EN_COURS'
+                    "
+                    [class.blocked]="
+                      getExecutionStatus(story) === 'BLOCKAGE'
+                    ">
+                  </span>
 
 
-                  {{
-                    getExecutionStatusLabel(
-                      getExecutionStatus(story)
-                    )
-                  }}
+                  <span class="story-title-content">
 
-                </span>
+                    <strong>
+                      {{ story.titre }}
+                    </strong>
 
-              </div>
-
-
-              <!-- BODY -->
-
-              <div class="story-card-body">
-
-                <h3>
-                  {{ story.titre }}
-                </h3>
-
-
-                @if (story.description) {
-
-                  <p>
-                    {{ story.description }}
-                  </p>
-
-                }
-
-              </div>
-
-
-              <!-- META -->
-
-              <div class="story-card-meta">
-
-
-                <span>
-
-                  <mat-icon>
-                    star
-                  </mat-icon>
-
-                  <strong>
-                    {{ story.storyPoints }}
-                  </strong>
-
-                  pts
-
-                </span>
-
-
-                @if (story.estimationFinale !== null) {
-
-                  <span>
-
-                    <mat-icon>
-                      straighten
-                    </mat-icon>
-
-                    {{ story.estimationFinale }}
-                    pts
+                    <small>
+                      {{
+                        getPlanningStatusLabel(
+                          story.planningStatus
+                        )
+                      }}
+                    </small>
 
                   </span>
 
-                } @else {
-
-                  <span class="not-estimated">
-
-                    <mat-icon>
-                      help_outline
-                    </mat-icon>
-
-                    Non estimée
-
-                  </span>
-
-                }
+                </span>
 
 
-                <span>
+                <!-- PRIORITY -->
+
+                <span class="story-cell priority-cell">
 
                   <mat-icon>
                     {{ getPriorityIcon(story.priorite) }}
                   </mat-icon>
 
-                  {{ getPriorityLabel(story.priorite) }}
-
-                </span>
-
-              </div>
-
-
-              <!-- FOOTER -->
-
-              <div class="story-card-footer">
-
-
-                <span class="planning-status">
-
-                  <mat-icon>
-                    event_note
-                  </mat-icon>
-
-                  {{
-                    getPlanningStatusLabel(
-                      story.planningStatus
-                    )
-                  }}
-
-                </span>
-
-
-                @if (story.assigneeId !== null) {
-
-                  <span class="assignee">
-
-                    <span class="mini-avatar">
-
-                      {{
-                        story.assigneePrenom
-                          ?.charAt(0)
-                          ?.toUpperCase()
-                      }}{{
-                        story.assigneeNom
-                          ?.charAt(0)
-                          ?.toUpperCase()
-                      }}
-
-                    </span>
-
-
-                    <span>
-
-                      {{ story.assigneePrenom }}
-
-                      {{ story.assigneeNom }}
-
-                    </span>
-
+                  <span>
+                    {{ getPriorityLabel(story.priorite) }}
                   </span>
 
-                } @else {
+                </span>
 
-                  <span class="unassigned">
+
+                <!-- POINTS -->
+
+                <span class="story-cell points-cell">
+
+                  <strong>
+                    {{ story.storyPoints }}
+                  </strong>
+
+                  <small>
+                    pts
+                  </small>
+
+                </span>
+
+
+                <!-- POKER -->
+
+                <span class="story-cell poker-cell">
+
+                  @if (story.estimationFinale !== null) {
+
+                    <span class="poker-tag">
+
+                      <mat-icon>
+                        style
+                      </mat-icon>
+
+                      <strong>
+                        {{ story.estimationFinale }}
+                      </strong>
+
+                      <small>
+                        pts
+                      </small>
+
+                    </span>
+
+                  } @else {
+
+                    <span class="poker-empty">
+
+                      <mat-icon>
+                        help_outline
+                      </mat-icon>
+
+                      —
+
+                    </span>
+
+                  }
+
+                </span>
+
+
+                <!-- EXECUTION STATUS -->
+
+                <span class="story-cell">
+
+                  <span
+                    class="execution-badge"
+                    [class.todo]="
+                      getExecutionStatus(story) === 'A_FAIRE'
+                    "
+                    [class.progress]="
+                      getExecutionStatus(story) === 'EN_COURS'
+                    "
+                    [class.testing]="
+                      getExecutionStatus(story) === 'A_TESTER'
+                    "
+                    [class.done]="
+                      getExecutionStatus(story) === 'TERMINEE'
+                    "
+                    [class.blocked]="
+                      getExecutionStatus(story) === 'BLOCKAGE'
+                    ">
 
                     <mat-icon>
-                      person_off
+                      {{
+                        getExecutionStatusIcon(
+                          getExecutionStatus(story)
+                        )
+                      }}
                     </mat-icon>
 
-                    Non assignée
+                    {{
+                      getExecutionStatusLabel(
+                        getExecutionStatus(story)
+                      )
+                    }}
 
                   </span>
 
-                }
+                </span>
 
 
-                <mat-icon class="story-arrow">
-                  arrow_forward
-                </mat-icon>
+                <!-- CHEVRON -->
+
+                <span class="story-expand">
+
+                  <mat-icon>
+                    expand_more
+                  </mat-icon>
+
+                </span>
+
+              </summary>
+
+
+              <!-- =================================================
+                   EXPANDED DETAILS
+              ================================================== -->
+
+              <div class="story-detail">
+
+
+                <!-- DESCRIPTION -->
+
+                <div class="story-detail-description">
+
+                  <span class="detail-label">
+                    Description
+                  </span>
+
+
+                  @if (story.description) {
+
+                    <p>
+                      {{ story.description }}
+                    </p>
+
+                  } @else {
+
+                    <p class="detail-empty">
+                      Aucune description.
+                    </p>
+
+                  }
+
+                </div>
+
+
+                <!-- DATES -->
+
+                <div class="story-detail-meta">
+
+
+                  <!-- ADDED -->
+
+                  <div class="detail-item">
+
+                    <mat-icon>
+                      event_note
+                    </mat-icon>
+
+                    <div>
+
+                      <span>
+                        Ajoutée
+                      </span>
+
+                      <strong>
+
+                        @if (story.commitA) {
+
+                          {{
+                            story.commitA
+                              | date:'dd MMM yyyy, HH:mm'
+                          }}
+
+                        } @else {
+
+                          —
+
+                        }
+
+                      </strong>
+
+                    </div>
+
+                  </div>
+
+
+                  <!-- COMPLETED -->
+
+                  <div class="detail-item">
+
+                    <mat-icon>
+                      check_circle
+                    </mat-icon>
+
+                    <div>
+
+                      <span>
+                        Terminée
+                      </span>
+
+                      <strong>
+
+                        @if (story.termineA) {
+
+                          {{
+                            story.termineA
+                              | date:'dd MMM yyyy, HH:mm'
+                          }}
+
+                        } @else {
+
+                          —
+
+                        }
+
+                      </strong>
+
+                    </div>
+
+                  </div>
+
+                </div>
 
               </div>
 
-            </button>
+            </details>
 
           }
 
         </div>
 
       } @else {
+
+
+        <!-- =================================================
+             EMPTY STORIES
+        ================================================== -->
 
         <div class="no-stories">
 
@@ -963,11 +1095,14 @@
 
     </section>
 
-  } @else {
+  }
 
-    <!-- ===================================================
-         EMPTY
-    ==================================================== -->
+
+  <!-- =====================================================
+       EMPTY
+  ====================================================== -->
+
+  @else {
 
     <div class="dashboard-state empty-state">
 

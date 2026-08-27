@@ -7,33 +7,15 @@ import {
   signal
 } from '@angular/core';
 
-import {
-  ActivatedRoute
-} from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
+import { DatePipe } from '@angular/common';
 
-import {
-  DatePipe
-} from '@angular/common';
+import { MatCardModule } from '@angular/material/card';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
 
-import {
-  MatCardModule
-} from '@angular/material/card';
-
-import {
-  MatDividerModule
-} from '@angular/material/divider';
-
-import {
-  MatIconModule
-} from '@angular/material/icon';
-
-import {
-  PokerService
-} from '../../../workspace-components/services/poker-service';
-
-import {
-  SprintService
-} from '../../../workspace-components/services/SprintService';
+import { PokerService } from '../../../workspace-components/services/poker-service';
+import { SprintService } from '../../../workspace-components/services/SprintService';
 
 
 @Component({
@@ -48,14 +30,11 @@ import {
     MatIconModule
   ],
 
-  templateUrl:
-    './workspace-planning-poker-page.html',
+  templateUrl: './workspace-planning-poker-page.html',
 
-  styleUrl:
-    './workspace-planning-poker-page.css',
+  styleUrl: './workspace-planning-poker-page.css',
 
-  changeDetection:
-    ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class WorkspacePlanningPokerPage {
 
@@ -63,14 +42,11 @@ export class WorkspacePlanningPokerPage {
   // SERVICES
   // =====================================================
 
-  private readonly route =
-    inject(ActivatedRoute);
+  private readonly route = inject(ActivatedRoute);
 
-  readonly pokerService =
-    inject(PokerService);
+  readonly pokerService = inject(PokerService);
 
-  readonly sprintService =
-    inject(SprintService);
+  readonly sprintService = inject(SprintService);
 
 
   // =====================================================
@@ -99,16 +75,40 @@ export class WorkspacePlanningPokerPage {
 
 
   // =====================================================
-  // POKER
+  // POKERS
   // =====================================================
 
+  /**
+   * All Planning Poker sessions
+   * belonging to the current sprint.
+   */
+  readonly pokers = computed(() =>
+    this.sprint()?.pokers ?? []
+  );
+
+
+  /**
+   * Currently selected Poker session.
+   *
+   * null = show Poker selection page
+   * number = show Poker details
+   */
+  readonly selectedPokerId =
+    signal<number | null>(null);
+
+
+  /**
+   * Loaded Poker session details.
+   */
   readonly poker = computed(() =>
     this.pokerService.session()
   );
 
+
   readonly loading = computed(() =>
     this.pokerService.loading()
   );
+
 
   readonly error = computed(() =>
     this.pokerService.error()
@@ -119,17 +119,13 @@ export class WorkspacePlanningPokerPage {
   // FILTER STATE
   // =====================================================
 
-  readonly searchTerm =
-    signal('');
+  readonly searchTerm = signal('');
 
-  readonly selectedPriority =
-    signal('');
+  readonly selectedPriority = signal('');
 
-  readonly selectedPlanningStatus =
-    signal('');
+  readonly selectedPlanningStatus = signal('');
 
-  readonly selectedExecutionStatus =
-    signal('');
+  readonly selectedExecutionStatus = signal('');
 
 
   // =====================================================
@@ -184,13 +180,7 @@ export class WorkspacePlanningPokerPage {
 
 
   // =====================================================
-  // EXECUTION STATUS
-  //
-  // The current PokerUserStory model does not explicitly
-  // contain executionStatus.
-  //
-  // This method safely checks for it so the filter only
-  // appears when the backend actually sends it.
+  // AVAILABLE EXECUTION STATUSES
   // =====================================================
 
   readonly availableExecutionStatuses = computed(() => {
@@ -239,10 +229,6 @@ export class WorkspacePlanningPokerPage {
         selection.sprintUserStory;
 
 
-      // -----------------------------------------------
-      // SEARCH
-      // -----------------------------------------------
-
       const matchesSearch =
         !search ||
         story.titre
@@ -253,30 +239,19 @@ export class WorkspacePlanningPokerPage {
           .includes(search);
 
 
-      // -----------------------------------------------
-      // PRIORITY
-      // -----------------------------------------------
-
       const matchesPriority =
         !priority ||
         story.priorite === priority;
 
-
-      // -----------------------------------------------
-      // PLANNING STATUS
-      // -----------------------------------------------
 
       const matchesPlanning =
         !planning ||
         story.statut === planning;
 
 
-      // -----------------------------------------------
-      // EXECUTION STATUS
-      // -----------------------------------------------
-
       const executionStatus =
         this.getExecutionStatus(story);
+
 
       const matchesExecution =
         !execution ||
@@ -296,7 +271,7 @@ export class WorkspacePlanningPokerPage {
 
 
   // =====================================================
-  // LOAD
+  // LOAD SPRINT
   // =====================================================
 
   constructor() {
@@ -322,32 +297,54 @@ export class WorkspacePlanningPokerPage {
     });
 
 
+    // ===================================================
+    // LOAD SELECTED POKER
+    // ===================================================
+
     effect(() => {
 
-      const sprint =
-        this.sprint();
+      const selectedId =
+        this.selectedPokerId();
 
-      if (!sprint) {
-        return;
-      }
-
-      const sessionId =
-        sprint.poker?.sessionId;
-
-      if (!sessionId) {
-
-        console.warn(
-          'No Planning Poker session attached to this sprint.'
-        );
-
+      if (!selectedId) {
         return;
       }
 
       this.pokerService.loadSession(
-        sessionId
+        selectedId
       );
 
     });
+
+  }
+
+
+  // =====================================================
+  // POKER SELECTION
+  // =====================================================
+
+  selectPoker(
+    sessionId: number
+  ): void {
+
+    this.selectedPokerId.set(
+      sessionId
+    );
+
+    this.resetFilters();
+
+  }
+
+
+  // =====================================================
+  // BACK TO POKER SELECTION
+  // =====================================================
+
+  backToPokerSelection(): void {
+
+    this.selectedPokerId.set(null);
+
+    this.resetFilters();
 
   }
 
@@ -440,7 +437,7 @@ export class WorkspacePlanningPokerPage {
 
 
   // =====================================================
-  // LABELS
+  // SESSION STATUS
   // =====================================================
 
   getStatusLabel(
@@ -465,6 +462,33 @@ export class WorkspacePlanningPokerPage {
 
   }
 
+
+  getStatusIcon(
+    status: string
+  ): string {
+
+    switch (status) {
+
+      case 'ACTIVE':
+        return 'play_circle';
+
+      case 'TERMINEE':
+        return 'check_circle';
+
+      case 'CLOSED':
+        return 'lock';
+
+      default:
+        return 'event';
+
+    }
+
+  }
+
+
+  // =====================================================
+  // STORY LABELS
+  // =====================================================
 
   getStoryStatusLabel(
     status: string

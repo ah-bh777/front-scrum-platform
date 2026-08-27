@@ -1,99 +1,18 @@
 <section class="retro-page">
 
-  <!-- =====================================
-       LOADING
-  ====================================== -->
+  <!-- =====================================================
+       RETRO SESSION SELECTION
+       ===================================================== -->
 
-  @if (loading()) {
+  @if (!selectedRetroId()) {
 
-    <div class="loading">
+    <section class="retro-selection">
 
-      <mat-icon>
-        sync
-      </mat-icon>
+      <!-- HEADER -->
 
-      Chargement de la rétrospective...
+      <div class="selection-header">
 
-    </div>
-
-  }
-
-
-  <!-- =====================================
-       ERROR
-  ====================================== -->
-
-  @else if (error()) {
-
-    <mat-card class="error-card">
-
-      <mat-icon>
-        error_outline
-      </mat-icon>
-
-      <div>
-
-        <strong>
-          Impossible de charger la rétrospective
-        </strong>
-
-        <p>
-          {{ error() }}
-        </p>
-
-      </div>
-
-    </mat-card>
-
-  }
-
-
-  <!-- =====================================
-       NO RETROSPECTIVE
-  ====================================== -->
-
-  @else if (noRetro()) {
-
-    <mat-card class="empty-card retro-empty">
-
-      <div class="empty-icon">
-
-        <mat-icon>
-          forum
-        </mat-icon>
-
-      </div>
-
-      <h2>
-        Aucune rétrospective
-      </h2>
-
-      <p>
-        Aucune rétrospective n'a encore été créée
-        pour ce sprint.
-      </p>
-
-    </mat-card>
-
-  }
-
-
-  <!-- =====================================
-       RETROSPECTIVE EXISTS
-  ====================================== -->
-
-  @else if (retro(); as session) {
-
-
-    <!-- ===================================
-         SESSION CARD
-    ==================================== -->
-
-    <mat-card class="session-card">
-
-      <div class="session-header">
-
-        <div class="session-title">
+        <div class="selection-title">
 
           <span class="eyebrow">
 
@@ -106,476 +25,568 @@
           </span>
 
           <h1>
-            {{ session.sprintTitre }}
+            Sessions Rétrospective
           </h1>
 
           <p>
-            Session #{{ session.sessionId }}
+            Sélectionnez une session de rétrospective
+            pour consulter ses détails.
           </p>
 
         </div>
 
+      </div>
 
-        <span
-          class="status"
-          [class.status-active]="
-            session.statut === 'ACTIVE'
-          "
-          [class.status-finished]="
-            session.statut !== 'ACTIVE'
-          ">
+
+      <!-- =================================================
+           NO RETROS
+           ================================================= -->
+
+      @if (retros().length === 0) {
+
+        <section class="empty-results">
 
           <mat-icon>
-
-            @if (session.statut === 'ACTIVE') {
-              play_circle
-            } @else {
-              check_circle
-            }
-
+            forum
           </mat-icon>
 
-          {{ getStatusLabel(session.statut) }}
+          <strong>
+            Aucune session de rétrospective
+          </strong>
 
+          <span>
+            Ce sprint ne contient aucune session
+            de rétrospective.
+          </span>
+
+        </section>
+
+      }
+
+
+      <!-- =================================================
+           RETROS
+           ================================================= -->
+
+      @else {
+
+        <div class="retro-list">
+
+          @for (
+            retroSession of retros();
+            track retroSession.sessionId
+          ) {
+
+            <article
+              class="retro-selection-card"
+              (click)="selectRetro(
+                retroSession.sessionId
+              )"
+            >
+
+              <!-- ICON -->
+
+              <div class="retro-card-icon">
+
+                <mat-icon>
+                  forum
+                </mat-icon>
+
+              </div>
+
+
+              <!-- CONTENT -->
+
+              <div class="retro-card-content">
+
+                <span class="retro-card-label">
+                  Rétrospective
+                </span>
+
+                <h2>
+                  Session #{{ retroSession.sessionId }}
+                </h2>
+
+                <div class="retro-card-meta">
+
+                  <!-- START -->
+
+                  <span>
+
+                    <mat-icon>
+                      event
+                    </mat-icon>
+
+                    {{
+                      retroSession.commenceA
+                        | date:'dd MMM yyyy, HH:mm'
+                    }}
+
+                  </span>
+
+
+                  <!-- END -->
+
+                  @if (retroSession.termineA) {
+
+                    <span>
+
+                      <mat-icon>
+                        event_available
+                      </mat-icon>
+
+                      {{
+                        retroSession.termineA
+                          | date:'dd MMM yyyy, HH:mm'
+                      }}
+
+                    </span>
+
+                  }
+
+                </div>
+
+              </div>
+
+
+              <!-- STATUS -->
+
+              <span
+                class="status"
+                [class.status-active]="
+                  retroSession.statut === 'ACTIVE'
+                "
+                [class.status-finished]="
+                  retroSession.statut !== 'ACTIVE'
+                "
+              >
+
+                <mat-icon>
+                  {{
+                    getStatusIcon(
+                      retroSession.statut
+                    )
+                  }}
+                </mat-icon>
+
+                {{
+                  getStatusLabel(
+                    retroSession.statut
+                  )
+                }}
+
+              </span>
+
+
+              <!-- ARROW -->
+
+              <mat-icon class="open-icon">
+                arrow_forward
+              </mat-icon>
+
+            </article>
+
+          }
+
+        </div>
+
+      }
+
+    </section>
+
+  }
+
+
+  <!-- =====================================================
+       SELECTED RETRO
+       ===================================================== -->
+
+  @else {
+
+    <!-- ===================================================
+         BACK
+         =================================================== -->
+
+    <button
+      type="button"
+      class="back-button"
+      (click)="backToRetroSelection()"
+    >
+
+      <mat-icon>
+        arrow_back
+      </mat-icon>
+
+      Retour aux sessions Rétrospectives
+
+    </button>
+
+
+    <!-- ===================================================
+         LOADING
+         =================================================== -->
+
+    @if (loading()) {
+
+      <div class="loading-state">
+
+        <mat-icon>
+          hourglass_top
+        </mat-icon>
+
+        <span>
+          Chargement de la rétrospective...
         </span>
 
       </div>
 
+    }
 
-      <mat-divider></mat-divider>
 
+    <!-- ===================================================
+         ERROR
+         =================================================== -->
 
-      <!-- SESSION INFO -->
+    @else if (error()) {
 
-      <div class="session-info">
-
-        <div class="info-item">
-
-          <span>
-
-            <mat-icon>
-              schedule
-            </mat-icon>
-
-            Début
-
-          </span>
-
-          <strong>
-            {{ session.commenceA | date:'dd MMM yyyy, HH:mm' }}
-          </strong>
-
-        </div>
-
-
-        <div class="info-item">
-
-          <span>
-
-            <mat-icon>
-              event
-            </mat-icon>
-
-            Fin
-
-          </span>
-
-          <strong>
-
-            @if (session.termineA) {
-
-              {{ session.termineA | date:'dd MMM yyyy, HH:mm' }}
-
-            } @else {
-
-              En cours
-
-            }
-
-          </strong>
-
-        </div>
-
-
-        @if (session.etatRetro) {
-
-          <div class="info-item">
-
-            <span>
-
-              <mat-icon>
-                layers
-              </mat-icon>
-
-              Phase
-
-            </span>
-
-            <strong>
-
-              {{ getPhaseLabel(
-                session.etatRetro.phaseActuelle
-              ) }}
-
-            </strong>
-
-          </div>
-
-
-          <div class="info-item">
-
-            <span>
-
-              <mat-icon>
-                dashboard
-              </mat-icon>
-
-              Template
-
-            </span>
-
-            <strong>
-
-              {{ getTemplateLabel(
-                session.etatRetro.typeTemplate
-              ) }}
-
-            </strong>
-
-          </div>
-
-        }
-
-
-        @for (
-          option of session.options;
-          track option.fonctionnaliteId
-        ) {
-
-          <div class="info-item">
-
-            <span>
-
-              <mat-icon>
-                timer
-              </mat-icon>
-
-              {{ option.nom }}
-
-            </span>
-
-            <strong>
-
-              {{ option.valeur }}
-
-              @if (option.code === 'TIMER') {
-                secondes
-              }
-
-            </strong>
-
-          </div>
-
-        }
-
-      </div>
-
-    </mat-card>
-
-
-    <!-- ===================================
-         RETRO CONTENT HEADER
-    ==================================== -->
-
-    <div class="content-header">
-
-      <div>
-
-        <h2>
-
-          <mat-icon>
-            view_kanban
-          </mat-icon>
-
-          Notes de rétrospective
-
-        </h2>
-
-        <p>
-          Consultez les observations et les votes
-          recueillis pendant la session.
-        </p>
-
-      </div>
-
-
-      <span class="content-count">
+      <mat-card class="error-card">
 
         <mat-icon>
-          sticky_note_2
+          error_outline
         </mat-icon>
 
-        {{ groupes().length }}
+        <div>
 
-        groupes
+          <strong>
+            Impossible de charger la session
+          </strong>
 
-      </span>
+          <p>
+            {{ error() }}
+          </p>
 
-    </div>
-
-
-    <!-- ===================================
-         EMPTY GROUPS
-    ==================================== -->
-
-    @if (groupes().length === 0) {
-
-      <mat-card class="empty-card">
-
-        <mat-icon>
-          note_add
-        </mat-icon>
-
-        <h3>
-          Aucune note
-        </h3>
-
-        <p>
-          Aucune note n'a encore été ajoutée
-          à cette rétrospective.
-        </p>
+        </div>
 
       </mat-card>
 
     }
 
 
-    <!-- ===================================
-         GROUPS
-    ==================================== -->
+    <!-- ===================================================
+         RETRO DETAILS
+         =================================================== -->
 
-    @else {
+    @else if (retro(); as session) {
 
-      <div class="groups">
+      <!-- =================================================
+           SESSION CARD
+           ================================================= -->
+
+      <mat-card class="session-card">
+
+        <div class="session-header">
+
+          <div class="session-title">
+
+            <span class="eyebrow">
+
+              <mat-icon>
+                forum
+              </mat-icon>
+
+              Rétrospective
+
+            </span>
+
+            <h1>
+              {{ session.sprintTitre }}
+            </h1>
+
+            <p>
+              Session #{{ session.sessionId }}
+            </p>
+
+          </div>
+
+
+          <!-- STATUS -->
+
+          <span
+            class="status"
+            [class.status-active]="
+              session.statut === 'ACTIVE'
+            "
+            [class.status-finished]="
+              session.statut !== 'ACTIVE'
+            "
+          >
+
+            <mat-icon>
+              {{
+                getStatusIcon(
+                  session.statut
+                )
+              }}
+            </mat-icon>
+
+            {{
+              getStatusLabel(
+                session.statut
+              )
+            }}
+
+          </span>
+
+        </div>
+
+
+        <mat-divider></mat-divider>
+
+
+        <!-- =================================================
+             SESSION INFORMATION
+             ================================================= -->
+
+        <div class="session-info">
+
+          <!-- START -->
+
+          <div class="info-item">
+
+            <span>
+
+              <mat-icon>
+                event
+              </mat-icon>
+
+              Début
+
+            </span>
+
+            <strong>
+
+              {{
+                session.commenceA
+                  | date:'dd MMM yyyy, HH:mm'
+              }}
+
+            </strong>
+
+          </div>
+
+
+          <!-- END -->
+
+          <div class="info-item">
+
+            <span>
+
+              <mat-icon>
+                event_available
+              </mat-icon>
+
+              Fin
+
+            </span>
+
+            <strong>
+
+              @if (session.termineA) {
+
+                {{
+                  session.termineA
+                    | date:'dd MMM yyyy, HH:mm'
+                }}
+
+              } @else {
+
+                En cours
+
+              }
+
+            </strong>
+
+          </div>
+
+
+          <!-- SPRINT -->
+
+          <div class="info-item">
+
+            <span>
+
+              <mat-icon>
+                sprint
+              </mat-icon>
+
+              Sprint
+
+            </span>
+
+            <strong>
+              {{ session.sprintTitre }}
+            </strong>
+
+          </div>
+
+
+          <!-- TEMPLATE -->
+
+          @if (session.etatRetro) {
+
+            <div class="info-item">
+
+              <span>
+
+                <mat-icon>
+                  dashboard
+                </mat-icon>
+
+                Template
+
+              </span>
+
+              <strong>
+                {{ session.etatRetro.typeTemplate }}
+              </strong>
+
+            </div>
+
+
+            <!-- PHASE -->
+
+            <div class="info-item">
+
+              <span>
+
+                <mat-icon>
+                  flag
+                </mat-icon>
+
+                Phase
+
+              </span>
+
+              <strong>
+                {{ session.etatRetro.phaseActuelle }}
+              </strong>
+
+            </div>
+
+          }
+
+        </div>
+
+      </mat-card>
+
+
+      <!-- =================================================
+           RETRO CONTENT
+           ================================================= -->
+
+      <section class="retro-content">
+
+        <!-- GROUPS -->
 
         @for (
-          groupe of groupes();
+          groupe of session.groupes;
           track groupe.groupeId
         ) {
 
-          <mat-card
-            class="group-card"
-            [class.group-expanded]="
-              isGroupExpanded(groupe.groupeId)
-            ">
+          <mat-card class="retro-group-card">
 
+            <div class="retro-group-header">
 
-            <!-- ===========================
-                 GROUP HEADER
-            ============================ -->
+              <div>
 
-            <button
-              type="button"
-              class="group-header"
-              (click)="toggleGroup(groupe.groupeId)"
-              [attr.aria-expanded]="
-                isGroupExpanded(groupe.groupeId)
-              ">
+                <span class="eyebrow">
+                  Rétrospective
+                </span>
 
-              <div class="group-title">
-
-                <div class="group-icon">
-
-                  <mat-icon>
-                    forum
-                  </mat-icon>
-
-                </div>
-
-
-                <div class="group-title-text">
-
-                  <h3>
-                    {{ groupe.label }}
-                  </h3>
-
-                  <span>
-
-                    {{ groupe.notes.length }}
-
-                    @if (groupe.notes.length === 1) {
-                      note
-                    } @else {
-                      notes
-                    }
-
-                  </span>
-
-                </div>
+                <h2>
+                  {{ groupe.label }}
+                </h2>
 
               </div>
 
+              <span class="group-count">
+                {{ groupe.notes.length }}
+              </span>
 
-              <div class="group-toggle">
+            </div>
+
+
+            <mat-divider></mat-divider>
+
+
+            <!-- NOTES -->
+
+            @if (groupe.notes.length === 0) {
+
+              <div class="empty-group">
 
                 <mat-icon>
-
-                  @if (
-                    isGroupExpanded(groupe.groupeId)
-                  ) {
-                    expand_less
-                  } @else {
-                    expand_more
-                  }
-
+                  note_add
                 </mat-icon>
+
+                <span>
+                  Aucune note dans ce groupe.
+                </span>
 
               </div>
 
-            </button>
+            } @else {
 
-
-            <!-- ===========================
-                 GROUP CONTENT
-            ============================ -->
-
-            @if (
-              isGroupExpanded(groupe.groupeId)
-            ) {
-
-              <mat-divider></mat-divider>
-
-
-              <div class="notes">
+              <div class="notes-list">
 
                 @for (
                   note of groupe.notes;
                   track note.noteId
                 ) {
 
-                  <div class="note">
+                  <article class="note-card">
 
-                    <div class="note-main">
+                    <div class="note-content">
 
-                      <div class="note-type">
-
-                        <mat-icon>
-                          chat_bubble_outline
-                        </mat-icon>
-
-                        {{ getColumnLabel(
-                          note.typeColonne
-                        ) }}
-
-                      </div>
-
-
-                      <p class="note-content">
+                      <p>
                         {{ note.contenu }}
                       </p>
 
+                      <span class="note-author">
 
-                      <div class="note-meta">
+                        <mat-icon>
+                          person
+                        </mat-icon>
 
-                        <span>
+                        {{ note.auteur.prenom }}
+                        {{ note.auteur.nom }}
 
-                          <mat-icon>
-                            person
-                          </mat-icon>
-
-                          {{ note.auteur.prenom }}
-                          {{ note.auteur.nom }}
-
-                        </span>
-
-
-                        <span>
-
-                          <mat-icon>
-                            schedule
-                          </mat-icon>
-
-                          {{ note.creeA
-                            | date:'dd MMM yyyy, HH:mm'
-                          }}
-
-                        </span>
-
-
-                        <span>
-
-                          <mat-icon>
-                            thumb_up
-                          </mat-icon>
-
-                          {{ note.nombreVotes }}
-
-                          votes
-
-                        </span>
-
-                      </div>
+                      </span>
 
                     </div>
 
 
-                    @if (note.votes.length > 0) {
+                    <div class="note-votes">
 
-                      <div class="votes">
+                      <mat-icon>
+                        thumb_up
+                      </mat-icon>
 
-                        <div class="votes-title">
+                      <strong>
+                        {{ note.nombreVotes }}
+                      </strong>
 
-                          <mat-icon>
-                            how_to_vote
-                          </mat-icon>
+                      <span>
+                        vote@if (
+                          note.nombreVotes !== 1
+                        ) {
+                          s
+                        }
+                      </span>
 
-                          Participants ayant voté
+                    </div>
 
-                        </div>
-
-
-                        <div class="voters">
-
-                          @for (
-                            vote of note.votes;
-                            track vote.voteId
-                          ) {
-
-                            <div class="voter">
-
-                              <div class="avatar">
-
-                                {{ vote.pseudo
-                                  .charAt(0)
-                                  .toUpperCase()
-                                }}
-
-                              </div>
-
-
-                              <div>
-
-                                <strong>
-                                  {{ vote.pseudo }}
-                                </strong>
-
-                                <span>
-                                  {{ vote.roleSession }}
-                                </span>
-
-                              </div>
-
-                            </div>
-
-                          }
-
-                        </div>
-
-                      </div>
-
-                    }
-
-                  </div>
+                  </article>
 
                 }
 
@@ -587,7 +598,91 @@
 
         }
 
-      </div>
+
+        <!-- =================================================
+             ACTION ITEMS
+             ================================================= -->
+
+        @if (session.actionItems.length > 0) {
+
+          <mat-card class="retro-group-card">
+
+            <div class="retro-group-header">
+
+              <div>
+
+                <span class="eyebrow">
+                  Suivi
+                </span>
+
+                <h2>
+                  Actions à réaliser
+                </h2>
+
+              </div>
+
+              <span class="group-count">
+                {{ session.actionItems.length }}
+              </span>
+
+            </div>
+
+
+            <mat-divider></mat-divider>
+
+
+            <div class="action-items-list">
+
+              @for (
+                action of session.actionItems;
+                track action.actionItemId
+              ) {
+
+                <article class="action-item-row">
+
+                  <div class="action-icon">
+
+                    <mat-icon>
+                      task_alt
+                    </mat-icon>
+
+                  </div>
+
+
+                  <div class="action-content">
+
+                    <strong>
+                      {{ action.titre }}
+                    </strong>
+
+                    <p>
+                      {{ action.description }}
+                    </p>
+
+                    <span>
+                      Assignée à :
+                      {{ action.assigneAPrenom }}
+                      {{ action.assigneANom }}
+                    </span>
+
+                  </div>
+
+
+                  <span class="action-status">
+                    {{ action.statut }}
+                  </span>
+
+                </article>
+
+              }
+
+            </div>
+
+          </mat-card>
+
+        }
+
+      </section>
 
     }
 

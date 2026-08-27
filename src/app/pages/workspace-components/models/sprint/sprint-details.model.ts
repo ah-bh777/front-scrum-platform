@@ -47,9 +47,9 @@ export interface SprintDetails {
 
   creeA: string;
 
-  poker: Poker | null;
-
-  retro: Retro | null;
+  pokers: Poker[];
+  
+  retros: Retro[];
 
   dailies: Daily[];
 

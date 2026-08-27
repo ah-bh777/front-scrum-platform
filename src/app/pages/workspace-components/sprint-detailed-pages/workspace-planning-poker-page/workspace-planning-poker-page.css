@@ -6,17 +6,360 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-
   padding-bottom: 24px;
+}
+
+.poker-page mat-icon {
+  flex-shrink: 0;
 }
 
 
 /* =====================================================
-   MAT ICON
+   POKER SESSION SELECTION
 ===================================================== */
 
-.poker-page mat-icon {
+.poker-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+
+/* =====================================================
+   SELECTION HEADER
+===================================================== */
+
+.selection-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  padding: 16px 18px;
+
+  border: 1px solid #e5e7eb;
+  border-left: 3px solid #9f1239;
+  border-radius: 8px;
+
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.selection-title {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.selection-title .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  color: #9f1239;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+.selection-title .eyebrow mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.selection-title h1 {
+  margin: 5px 0 3px;
+
+  color: #1f2937;
+
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.selection-title p {
+  margin: 0;
+
+  color: #9ca3af;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+
+/* =====================================================
+   POKER LIST
+===================================================== */
+
+.poker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+
+/* =====================================================
+   POKER SELECTION CARD
+===================================================== */
+
+.poker-selection-card {
+  min-height: 68px;
+
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto 20px;
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 11px 14px;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  cursor: pointer;
+
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease,
+    transform 160ms ease;
+}
+
+.poker-selection-card:hover {
+  border-color: #d1d5db;
+  background: #ffffff;
+
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.045);
+}
+
+.poker-selection-card:active {
+  transform: translateY(1px);
+}
+
+
+/* =====================================================
+   POKER CARD ICON
+===================================================== */
+
+.poker-card-icon {
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 7px;
+
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+.poker-card-icon mat-icon {
+  width: 19px;
+  height: 19px;
+
+  font-size: 19px;
+}
+
+
+/* =====================================================
+   POKER CARD CONTENT
+===================================================== */
+
+.poker-card-content {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.poker-card-label {
+  display: block;
+
+  margin-bottom: 2px;
+
+  color: #9ca3af;
+
+  font-size: 9px;
+  font-weight: 700;
+
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.poker-card-content h2 {
+  overflow: hidden;
+
+  margin: 0;
+
+  color: #1f2937;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  line-height: 1.35;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* =====================================================
+   POKER CARD META
+===================================================== */
+
+.poker-card-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  margin-top: 4px;
+}
+
+.poker-card-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  color: #9ca3af;
+
+  font-size: 10px;
+}
+
+.poker-card-meta mat-icon {
+  width: 14px;
+  height: 14px;
+
+  color: #9ca3af;
+
+  font-size: 14px;
+}
+
+
+/* =====================================================
+   SELECTION STATUS
+===================================================== */
+
+.poker-selection-card .status {
   flex-shrink: 0;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  padding: 5px 9px;
+
+  border-radius: 999px;
+
+  background: #f3f4f6;
+  color: #6b7280;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+.poker-selection-card .status mat-icon {
+  width: 15px;
+  height: 15px;
+
+  font-size: 15px;
+}
+
+.poker-selection-card .status-active {
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+.poker-selection-card .status-finished {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+
+/* =====================================================
+   OPEN ARROW
+===================================================== */
+
+.open-icon {
+  width: 18px;
+  height: 18px;
+
+  color: #9ca3af;
+
+  font-size: 18px;
+
+  transition:
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.poker-selection-card:hover .open-icon {
+  color: #9f1239;
+  transform: translateX(2px);
+}
+
+
+/* =====================================================
+   BACK BUTTON
+===================================================== */
+
+.back-button {
+  min-height: 34px;
+
+  align-self: flex-start;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  padding: 6px 10px;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+
+  background: #ffffff;
+  color: #6b7280;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.back-button:hover {
+  border-color: #d1d5db;
+  background: #f9fafb;
+  color: #374151;
+}
+
+.back-button:active {
+  background: #f3f4f6;
+}
+
+.back-button mat-icon {
+  width: 16px;
+  height: 16px;
+
+  font-size: 16px;
 }
 
 
@@ -67,11 +410,6 @@
   flex-direction: column;
 }
 
-
-/* =====================================================
-   EYEBROW
-===================================================== */
-
 .poker-page .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -81,11 +419,9 @@
   color: #9f1239;
 
   font-size: 11px;
-
   font-weight: 600;
 
   text-transform: uppercase;
-
   letter-spacing: .04em;
 }
 
@@ -95,11 +431,6 @@
 
   font-size: 16px;
 }
-
-
-/* =====================================================
-   SESSION TITLE TEXT
-===================================================== */
 
 .poker-page .session-title h1 {
   min-width: 0;
@@ -111,13 +442,11 @@
   color: #1f2937;
 
   font-size: 14px;
-
   font-weight: 600;
 
   line-height: 1.4;
 
   text-overflow: ellipsis;
-
   white-space: nowrap;
 }
 
@@ -147,11 +476,9 @@
   border-radius: 999px;
 
   background: #f3f4f6;
-
   color: #6b7280;
 
   font-size: 11px;
-
   font-weight: 600;
 
   white-space: nowrap;
@@ -166,13 +493,11 @@
 
 .poker-page .status-active {
   background: #ecfdf3;
-
   color: #15803d;
 }
 
 .poker-page .status-finished {
   background: #f3f4f6;
-
   color: #6b7280;
 }
 
@@ -184,7 +509,6 @@
 .poker-page .session-info {
   display: flex;
   align-items: center;
-
   flex-wrap: wrap;
 
   gap: 0;
@@ -232,16 +556,15 @@
   width: 15px;
   height: 15px;
 
-  font-size: 15px;
-
   color: #9ca3af;
+
+  font-size: 15px;
 }
 
 .poker-page .info-item > strong {
   color: #374151;
 
   font-size: 11px;
-
   font-weight: 600;
 }
 
@@ -256,80 +579,6 @@
 
 
 /* =====================================================
-   RESPONSIVE — SESSION
-===================================================== */
-
-@media (max-width: 900px) {
-
-  .poker-page .session-header {
-    gap: 18px;
-  }
-
-  .poker-page .session-info {
-    gap: 7px 0;
-  }
-
-  .poker-page .info-item {
-    padding: 0 12px;
-  }
-}
-
-@media (max-width: 650px) {
-
-  .poker-page .session-header {
-    align-items: flex-start;
-
-    flex-direction: column;
-
-    gap: 10px;
-
-    padding: 14px 15px;
-  }
-
-  .poker-page .session-title h1 {
-    white-space: normal;
-  }
-
-  .poker-page .status {
-    align-self: flex-start;
-  }
-
-  .poker-page .session-info {
-    align-items: flex-start;
-
-    flex-direction: column;
-
-    gap: 8px;
-
-    padding: 11px 15px;
-  }
-
-  .poker-page .info-item {
-    width: 100%;
-
-    padding: 0;
-
-    border-right: none;
-  }
-}
-
-@media (max-width: 400px) {
-
-  .poker-page .session-header {
-    padding: 13px;
-  }
-
-  .poker-page .session-title h1 {
-    font-size: 13px;
-  }
-
-  .poker-page .session-info {
-    padding: 10px 13px;
-  }
-}
-
-
-/* =====================================================
    LOADING
 ===================================================== */
 
@@ -339,10 +588,19 @@
   display: flex;
   align-items: center;
   justify-content: center;
+
   gap: 8px;
 
   color: #6b7280;
+
   font-size: 13px;
+}
+
+.loading-state mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
 }
 
 
@@ -353,6 +611,7 @@
 .error-card {
   display: flex;
   align-items: center;
+
   gap: 10px;
 
   padding: 14px 16px;
@@ -371,7 +630,10 @@
 
 .error-card strong {
   display: block;
+
   margin-bottom: 3px;
+
+  color: #374151;
 
   font-size: 13px;
 }
@@ -380,6 +642,7 @@
   margin: 0;
 
   color: #6b7280;
+
   font-size: 12px;
 }
 
@@ -469,7 +732,6 @@
   border-radius: 6px;
 
   background: #ffffff;
-
   color: #374151;
 
   font-family: inherit;
@@ -525,7 +787,6 @@
   outline: none;
 
   background: transparent;
-
   color: #1f2937;
 
   font-family: inherit;
@@ -574,7 +835,6 @@
   border-radius: 6px;
 
   background: #ffffff;
-
   color: #6b7280;
 
   cursor: pointer;
@@ -602,7 +862,7 @@
 
 
 /* =====================================================
-   EMPTY
+   EMPTY RESULTS
 ===================================================== */
 
 .empty-results {
@@ -649,18 +909,15 @@
   font-size: 11px;
 }
 
-.empty-results .clear-filters-button {
-  margin-top: 14px;
-}
-
 .clear-filters-button {
+  margin-top: 14px;
+
   padding: 5px 9px;
 
   border: 1px solid #d1d5db;
   border-radius: 6px;
 
   background: #ffffff;
-
   color: #6b7280;
 
   font-family: inherit;
@@ -709,7 +966,8 @@
 .story-card:hover {
   border-color: #d1d5db;
 
-  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.04);
+  box-shadow:
+    0 2px 7px rgba(0, 0, 0, 0.04);
 }
 
 
@@ -743,7 +1001,6 @@
   border-radius: 6px;
 
   background: #f3f4f6;
-
   color: #6b7280;
 }
 
@@ -851,6 +1108,7 @@
 .story-meta {
   display: flex;
   align-items: center;
+
   flex-wrap: wrap;
 
   gap: 10px 18px;
@@ -943,11 +1201,7 @@
   color: #15803d;
 }
 
-.badge-removed {
-  background: #f3f4f6;
-  color: #6b7280;
-}
-
+.badge-removed,
 .badge-default {
   background: #f3f4f6;
   color: #6b7280;
@@ -958,7 +1212,8 @@
    EXECUTION
 ===================================================== */
 
-.execution-todo {
+.execution-todo,
+.execution-default {
   background: #f3f4f6;
   color: #4b5563;
 }
@@ -976,11 +1231,6 @@
 .execution-blocked {
   background: #fee2e2;
   color: #b91c1c;
-}
-
-.execution-default {
-  background: #f3f4f6;
-  color: #6b7280;
 }
 
 
@@ -1031,7 +1281,6 @@
   border-radius: 50%;
 
   background: #fff1f2;
-
   color: #9f1239;
 
   font-size: 9px;
@@ -1049,7 +1298,6 @@
 
 .round summary {
   list-style: none;
-
   cursor: pointer;
 }
 
@@ -1323,7 +1571,6 @@
   border-radius: 50%;
 
   background: #f3f4f6;
-
   color: #4b5563;
 
   font-size: 10px;
@@ -1441,7 +1688,149 @@
 
 
 /* =====================================================
-   RESPONSIVE
+   RESPONSIVE — SELECTION
+===================================================== */
+
+@media (max-width: 800px) {
+
+  .poker-selection-card {
+    grid-template-columns:
+      34px
+      minmax(0, 1fr)
+      auto
+      18px;
+
+    gap: 10px;
+  }
+
+  .poker-card-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .poker-selection-card .status {
+    padding: 4px 8px;
+  }
+}
+
+
+@media (max-width: 650px) {
+
+  .selection-header {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 8px;
+
+    padding: 14px 15px;
+  }
+
+  .selection-title h1 {
+    font-size: 16px;
+  }
+
+  .poker-selection-card {
+    grid-template-columns:
+      32px
+      minmax(0, 1fr)
+      18px;
+
+    padding: 11px 12px;
+  }
+
+  .poker-selection-card .status {
+    grid-column: 2;
+    justify-self: start;
+
+    margin-top: 3px;
+  }
+
+  .open-icon {
+    grid-column: 3;
+    grid-row: 1;
+
+    align-self: center;
+  }
+
+  .poker-card-meta {
+    gap: 6px 12px;
+  }
+}
+
+
+/* =====================================================
+   RESPONSIVE — SESSION
+===================================================== */
+
+@media (max-width: 900px) {
+
+  .poker-page .session-header {
+    gap: 18px;
+  }
+
+  .poker-page .session-info {
+    gap: 7px 0;
+  }
+
+  .poker-page .info-item {
+    padding: 0 12px;
+  }
+}
+
+
+@media (max-width: 650px) {
+
+  .poker-page {
+    gap: 14px;
+  }
+
+  .poker-page .session-header {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 10px;
+
+    padding: 14px 15px;
+  }
+
+  .poker-page .session-title h1 {
+    white-space: normal;
+  }
+
+  .poker-page .status {
+    align-self: flex-start;
+  }
+
+  .poker-page .session-info {
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 8px;
+
+    padding: 11px 15px;
+  }
+
+  .poker-page .info-item {
+    width: 100%;
+
+    padding: 0;
+
+    border-right: none;
+  }
+
+  .back-button {
+    width: 100%;
+
+    justify-content: flex-start;
+  }
+}
+
+
+/* =====================================================
+   RESPONSIVE — FILTERS
 ===================================================== */
 
 @media (max-width: 1050px) {
@@ -1602,7 +1991,8 @@
     grid-row: 1;
   }
 
-  .vote-status {
+  .vote-done,
+  .vote-pending {
     grid-column: 2;
     grid-row: 2;
   }
@@ -1631,11 +2021,138 @@
 
     gap: 5px;
   }
+
+  .poker-selection-card {
+    grid-template-columns:
+      30px
+      minmax(0, 1fr)
+      17px;
+  }
+
+  .poker-card-meta {
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 3px;
+  }
 }
 
 
 /* =====================================================
-   DARK MODE
+   DARK MODE — SELECTION
+===================================================== */
+
+:host-context(html[data-theme='dark']) .poker-selection .selection-header {
+  border-color: #374151;
+  border-left-color: #fb7185;
+
+  background: #0f172a;
+}
+
+:host-context(html[data-theme='dark']) .selection-title .eyebrow {
+  color: #fb7185;
+}
+
+:host-context(html[data-theme='dark']) .selection-title h1 {
+  color: #f3f4f6;
+}
+
+:host-context(html[data-theme='dark']) .selection-title p {
+  color: #6b7280;
+}
+
+
+/* =====================================================
+   DARK MODE — SELECTION CARDS
+===================================================== */
+
+:host-context(html[data-theme='dark']) .poker-selection-card {
+  border-color: #374151;
+
+  background: #111827;
+}
+
+:host-context(html[data-theme='dark']) .poker-selection-card:hover {
+  border-color: #4b5563;
+
+  background: #111827;
+
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+:host-context(html[data-theme='dark']) .poker-card-icon {
+  background: rgba(251, 113, 133, .12);
+
+  color: #fb7185;
+}
+
+:host-context(html[data-theme='dark']) .poker-card-label {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .poker-card-content h2 {
+  color: #f3f4f6;
+}
+
+:host-context(html[data-theme='dark']) .poker-card-meta > span {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .poker-card-meta mat-icon {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .poker-selection-card .status {
+  background: #1f2937;
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .poker-selection-card .status-active {
+  background: rgba(34, 197, 94, .16);
+  color: #86efac;
+}
+
+:host-context(html[data-theme='dark']) .poker-selection-card .status-finished {
+  background: #1f2937;
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .open-icon {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .poker-selection-card:hover .open-icon {
+  color: #fb7185;
+}
+
+
+/* =====================================================
+   DARK MODE — BACK BUTTON
+===================================================== */
+
+:host-context(html[data-theme='dark']) .back-button {
+  border-color: #374151;
+
+  background: #111827;
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .back-button:hover {
+  border-color: #4b5563;
+
+  background: #1f2937;
+
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark']) .back-button:active {
+  background: #1f2937;
+}
+
+
+/* =====================================================
+   DARK MODE — SESSION
 ===================================================== */
 
 :host-context(html[data-theme='dark']) .poker-page .session-card {
@@ -1659,19 +2176,16 @@
 
 :host-context(html[data-theme='dark']) .poker-page .status {
   background: #1f2937;
-
   color: #9ca3af;
 }
 
 :host-context(html[data-theme='dark']) .poker-page .status-active {
   background: rgba(34, 197, 94, .16);
-
   color: #86efac;
 }
 
 :host-context(html[data-theme='dark']) .poker-page .status-finished {
   background: #1f2937;
-
   color: #9ca3af;
 }
 
@@ -1701,6 +2215,11 @@
   border-color: #374151;
 }
 
+
+/* =====================================================
+   DARK MODE — LOADING / ERROR
+===================================================== */
+
 :host-context(html[data-theme='dark']) .loading-state {
   color: #9ca3af;
 }
@@ -1723,6 +2242,11 @@
   color: #9ca3af;
 }
 
+
+/* =====================================================
+   DARK MODE — FILTERS
+===================================================== */
+
 :host-context(html[data-theme='dark']) .filter-toolbar {
   border-color: #374151;
 
@@ -1741,7 +2265,6 @@
   border-color: #374151;
 
   background: #111827;
-
   color: #e5e7eb;
 }
 
@@ -1765,7 +2288,6 @@
   border-color: #374151;
 
   background: #111827;
-
   color: #9ca3af;
 }
 
@@ -1776,6 +2298,11 @@
 
   color: #e5e7eb;
 }
+
+
+/* =====================================================
+   DARK MODE — EMPTY
+===================================================== */
 
 :host-context(html[data-theme='dark']) .empty-results {
   border-color: #374151;
@@ -1799,15 +2326,18 @@
   border-color: #4b5563;
 
   background: #111827;
-
   color: #9ca3af;
 }
 
 :host-context(html[data-theme='dark']) .clear-filters-button:hover {
   background: #1f2937;
-
   color: #e5e7eb;
 }
+
+
+/* =====================================================
+   DARK MODE — STORIES
+===================================================== */
 
 :host-context(html[data-theme='dark']) .story-card {
   border-color: #374151;
@@ -1821,7 +2351,6 @@
 
 :host-context(html[data-theme='dark']) .story-icon {
   background: #1f2937;
-
   color: #9ca3af;
 }
 
@@ -1871,73 +2400,72 @@
   color: #9ca3af;
 }
 
+
+/* =====================================================
+   DARK MODE — BADGES
+===================================================== */
+
 :host-context(html[data-theme='dark']) .priority-high {
   background: rgba(239, 68, 68, .16);
-
   color: #fca5a5;
 }
 
 :host-context(html[data-theme='dark']) .priority-medium {
   background: rgba(249, 115, 22, .16);
-
   color: #fdba74;
 }
 
 :host-context(html[data-theme='dark']) .priority-low {
   background: rgba(34, 197, 94, .16);
-
   color: #86efac;
 }
 
 :host-context(html[data-theme='dark']) .priority-default {
   background: #1f2937;
-
   color: #9ca3af;
 }
 
 :host-context(html[data-theme='dark']) .badge-selected {
   background: rgba(59, 130, 246, .16);
-
   color: #93c5fd;
 }
 
 :host-context(html[data-theme='dark']) .badge-estimated {
   background: rgba(34, 197, 94, .16);
-
   color: #86efac;
 }
 
 :host-context(html[data-theme='dark']) .badge-removed,
 :host-context(html[data-theme='dark']) .badge-default {
   background: #1f2937;
-
   color: #9ca3af;
 }
 
 :host-context(html[data-theme='dark']) .execution-todo,
 :host-context(html[data-theme='dark']) .execution-default {
   background: #1f2937;
-
   color: #9ca3af;
 }
 
 :host-context(html[data-theme='dark']) .execution-progress {
   background: rgba(249, 115, 22, .16);
-
   color: #fdba74;
 }
 
 :host-context(html[data-theme='dark']) .execution-done {
   background: rgba(34, 197, 94, .16);
-
   color: #86efac;
 }
 
 :host-context(html[data-theme='dark']) .execution-blocked {
   background: rgba(239, 68, 68, .16);
-
   color: #fca5a5;
 }
+
+
+/* =====================================================
+   DARK MODE — ROUNDS
+===================================================== */
 
 :host-context(html[data-theme='dark']) .rounds-section {
   border-top-color: #374151;
@@ -1955,7 +2483,6 @@
 
 :host-context(html[data-theme='dark']) .rounds-title span {
   background: rgba(251, 113, 133, .16);
-
   color: #fb7185;
 }
 
@@ -2025,6 +2552,11 @@
   color: #6b7280;
 }
 
+
+/* =====================================================
+   DARK MODE — VOTES
+===================================================== */
+
 :host-context(html[data-theme='dark']) .votes-list {
   border-color: #374151;
 
@@ -2037,7 +2569,6 @@
 
 :host-context(html[data-theme='dark']) .avatar {
   background: #1f2937;
-
   color: #e5e7eb;
 }
 
@@ -2076,4 +2607,36 @@
 
 :host-context(html[data-theme='dark']) .no-rounds {
   border-top-color: #374151;
+}
+
+
+/* =====================================================
+   FINAL MOBILE ADJUSTMENTS
+===================================================== */
+
+@media (max-width: 400px) {
+
+  .poker-page .session-header {
+    padding: 13px;
+  }
+
+  .poker-page .session-title h1 {
+    font-size: 13px;
+  }
+
+  .poker-page .session-info {
+    padding: 10px 13px;
+  }
+
+  .selection-header {
+    padding: 13px;
+  }
+
+  .selection-title h1 {
+    font-size: 15px;
+  }
+
+  .poker-selection-card {
+    padding: 10px;
+  }
 }

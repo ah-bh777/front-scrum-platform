@@ -13,15 +13,36 @@ import { MatCardModule } from '@angular/material/card';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 
-import { SprintService } from '../../../workspace-components/services/SprintService';
-import { DailyService } from '../../../workspace-components/services/daily-service';
+import {
+  Daily,
+  DailyContent,
+  DailyParticipant,
+  DailySession,
+  EtatExecution
+} from '../../models/sprint/daily.model';
+
+import { SprintService } from '../../services/SprintService';
+import { DailyService } from '../../services/daily-service';
+
+
+// =====================================================
+// PARTICIPANT VIEW MODEL
+// =====================================================
+
+interface ParticipantView extends DailyParticipant {
+  nom: string;
+  prenom: string;
+  email: string;
+  dernierUpdate: string | null;
+  contents: DailyContent[];
+}
 
 
 // =====================================================
 // DAILY CONTENT TYPE
 // =====================================================
 
-export type TypeDailyContent =
+type TypeDailyContent =
   | 'A_FAIRE'
   | 'EN_COURS'
   | 'TERMINEE'
@@ -30,110 +51,10 @@ export type TypeDailyContent =
 
 
 // =====================================================
-// USER STORY EXECUTION STATUS
+// COMPONENT
 // =====================================================
-
-export type EtatExecution =
-  | 'A_FAIRE'
-  | 'EN_COURS'
-  | 'A_TESTER'
-  | 'TERMINEE'
-  | 'BLOCKAGE';
-
-
-// =====================================================
-// FRONTEND USER STORY
-// =====================================================
-
-type DailyUserStoryView = {
-
-  sprintUserStoryId?: number;
-
-  titre?: string;
-
-  description?: string | null;
-
-  priorite?: string;
-
-  storyPoints?: number;
-
-  statut?: string;
-
-  etatExecution?: EtatExecution | null;
-
-  retenue?: boolean | null;
-
-  estimationFinale?: number | null;
-
-};
-
-
-// =====================================================
-// FRONTEND DAILY CONTENT
-// =====================================================
-
-type DailyContentView = {
-
-  dailyId?: number;
-
-  contenu?: string;
-
-  typeContenu?: TypeDailyContent | string | null;
-
-  creeA?: string | null;
-
-  participant?: {
-
-    participantId: number;
-
-    pseudo?: string | null;
-
-    roleSession?: string | null;
-
-  } | null;
-
-  utilisateur?: {
-
-    utilisateurId?: number;
-
-    nom?: string | null;
-
-    prenom?: string | null;
-
-    email?: string | null;
-
-  } | null;
-
-  userStory?: DailyUserStoryView | null;
-
-};
-
-
-// =====================================================
-// PARTICIPANT VIEW
-// =====================================================
-
-type ParticipantView = {
-
-  participantId: number;
-
-  pseudo: string;
-
-  prenom: string;
-
-  nom: string;
-
-  roleSession: string;
-
-  dernierUpdate: string | null;
-
-  contents: DailyContentView[];
-
-};
-
 
 @Component({
-
   selector: 'app-workspace-daily-page',
 
   standalone: true,
@@ -150,24 +71,20 @@ type ParticipantView = {
   styleUrl: './workspace-daily-page.css',
 
   changeDetection: ChangeDetectionStrategy.OnPush
-
 })
 export class WorkspaceDailyPage {
-
 
   // =====================================================
   // SERVICES
   // =====================================================
 
-  readonly sprintService =
-    inject(SprintService);
+  readonly sprintService = inject(SprintService);
 
-  readonly dailyService =
-    inject(DailyService);
+  readonly dailyService = inject(DailyService);
 
 
   // =====================================================
-  // DAILY SESSION
+  // SPRINT
   // =====================================================
 
   readonly sprint = computed(() =>
@@ -175,27 +92,71 @@ export class WorkspaceDailyPage {
   );
 
 
-  readonly daily = computed(() =>
+  // =====================================================
+  // DAILY LIST
+  //
+  // IMPORTANT:
+  //
+  // These are the Dailies belonging to the Sprint.
+  //
+  // They are displayed FIRST.
+  //
+  // We do NOT automatically select one.
+  // =====================================================
+
+  readonly dailies = computed<Daily[]>(() => {
+
+    return this.sprint()?.dailies ?? [];
+
+  });
+
+
+  // =====================================================
+  // SELECTED DAILY ID
+  // =====================================================
+
+  readonly selectedDailyId =
+    signal<number | null>(null);
+
+
+  // =====================================================
+  // SELECTED DAILY SESSION
+  //
+  // This is populated only AFTER clicking a Daily card.
+  // =====================================================
+
+  readonly daily = computed<DailySession | null>(() =>
     this.dailyService.session()
   );
 
 
-  readonly contents =
-    computed<DailyContentView[]>(() => {
+  // =====================================================
+  // DAILY CONTENTS
+  // =====================================================
 
-      return (
-        this.daily()?.dailyContents ?? []
-      ) as DailyContentView[];
+  readonly contents = computed<DailyContent[]>(() => {
 
-    });
+    return this.daily()?.dailyContents ?? [];
 
+  });
+
+
+  // =====================================================
+  // LOADING
+  // =====================================================
 
   readonly loading = computed(() =>
+    this.sprintService.loading() ||
     this.dailyService.loading()
   );
 
 
-  readonly error = computed(() =>
+  // =====================================================
+  // ERROR
+  // =====================================================
+
+  readonly error = computed<string | null>(() =>
+    this.sprintService.error() ??
     this.dailyService.error()
   );
 
@@ -209,7 +170,7 @@ export class WorkspaceDailyPage {
 
 
   // =====================================================
-  // ACTIVE DAILY CONTENT FILTER
+  // ACTIVE CONTENT FILTER
   // =====================================================
 
   readonly activeFilter =
@@ -218,15 +179,8 @@ export class WorkspaceDailyPage {
 
   // =====================================================
   // OPEN PARTICIPANT
-  // =====================================================
   //
-  // null = no participant is open
-  //
-  // This guarantees that only ONE participant
-  // can be open at a time.
-  //
-  // Default value is null, therefore all cards
-  // are CLOSED when the page loads.
+  // Only one participant can be open at a time.
   // =====================================================
 
   readonly openParticipantId =
@@ -271,43 +225,50 @@ export class WorkspaceDailyPage {
           map.set(
             participantId,
             {
-
               participantId,
 
               pseudo:
                 participant.pseudo ?? '',
 
-              prenom:
-                content.utilisateur?.prenom ?? '',
+              roleSession:
+                participant.roleSession ?? '',
 
               nom:
                 content.utilisateur?.nom ?? '',
 
-              roleSession:
-                participant.roleSession ?? '',
+              prenom:
+                content.utilisateur?.prenom ?? '',
+
+              email:
+                content.utilisateur?.email ?? '',
 
               dernierUpdate:
                 content.creeA ?? null,
 
               contents: []
-
             }
           );
 
         }
 
 
+        // ===============================================
+        // GET PARTICIPANT
+        // ===============================================
+
         const current =
-          map.get(participantId)!;
+          map.get(participantId);
+
+        if (!current) {
+          continue;
+        }
 
 
         // ===============================================
         // ADD CONTENT
         // ===============================================
 
-        current.contents.push(
-          content
-        );
+        current.contents.push(content);
 
 
         // ===============================================
@@ -343,7 +304,7 @@ export class WorkspaceDailyPage {
   // =====================================================
 
   readonly filteredParticipants =
-    computed(() => {
+    computed<ParticipantView[]>(() => {
 
       const term =
         this.searchTerm()
@@ -351,19 +312,24 @@ export class WorkspaceDailyPage {
           .toLowerCase();
 
 
+      const participants =
+        this.participants();
+
+
       if (!term) {
-        return this.participants();
+        return participants;
       }
 
 
-      return this.participants()
-        .filter(participant => {
+      return participants.filter(
+        (participant: ParticipantView) => {
 
           const fullName = `
             ${participant.pseudo}
             ${participant.prenom}
             ${participant.nom}
             ${participant.roleSession}
+            ${participant.email}
           `
             .trim()
             .toLowerCase();
@@ -371,7 +337,8 @@ export class WorkspaceDailyPage {
 
           return fullName.includes(term);
 
-        });
+        }
+      );
 
     });
 
@@ -382,35 +349,205 @@ export class WorkspaceDailyPage {
 
   constructor() {
 
-    effect(() => {
-
-      const sprint =
-        this.sprint();
-
-
-      const sessionId =
-        sprint?.dailies?.[0]?.sessionId;
-
-
-      if (!sessionId) {
-        return;
-      }
-
-
-      if (
-        this.daily()?.sessionId ===
-        sessionId
-      ) {
-
-        return;
-
-      }
+    /*
+     * Load the Sprint details.
+     *
+     * The parent workspace route should provide
+     * the SprintService with the sprint.
+     *
+     * We intentionally DO NOT load a Daily here.
+     *
+     * The user must first see:
+     *
+     *   Daily 1
+     *   Daily 2
+     *
+     * and choose one.
+     */
+  }
 
 
-      this.dailyService
-        .loadSession(sessionId);
+  // =====================================================
+  // LOAD SPRINT
+  //
+  // This method can be called by the page when the
+  // sprint ID is available from the route.
+  // =====================================================
 
-    });
+  loadSprint(sprintId: number): void {
+
+    if (!sprintId || Number.isNaN(sprintId)) {
+
+      console.error(
+        'Invalid sprint ID:',
+        sprintId
+      );
+
+      return;
+
+    }
+
+
+    this.sprintService.loadSprint(
+      sprintId
+    );
+
+  }
+
+
+  // =====================================================
+  // SELECT DAILY
+  // =====================================================
+
+  selectDaily(
+    sessionId: number
+  ): void {
+
+    if (!sessionId) {
+      return;
+    }
+
+
+    // ===============================================
+    // Remember selected Daily
+    // ===============================================
+
+    this.selectedDailyId.set(
+      sessionId
+    );
+
+
+    // ===============================================
+    // Reset Daily UI
+    // ===============================================
+
+    this.searchTerm.set('');
+
+    this.activeFilter.set(
+      'A_FAIRE'
+    );
+
+    this.openParticipantId.set(
+      null
+    );
+
+
+    // ===============================================
+    // Load actual Daily session
+    // ===============================================
+
+    this.dailyService.loadSession(
+      sessionId
+    );
+
+  }
+
+
+  // =====================================================
+  // BACK TO DAILY SELECTION
+  // =====================================================
+
+  backToDailySelection(): void {
+
+    this.selectedDailyId.set(
+      null
+    );
+
+
+    this.dailyService.session.set(
+      null
+    );
+
+
+    this.searchTerm.set('');
+
+    this.activeFilter.set(
+      'A_FAIRE'
+    );
+
+    this.openParticipantId.set(
+      null
+    );
+
+  }
+
+
+  // =====================================================
+  // CHECK IF DAILY IS SELECTED
+  // =====================================================
+
+  isDailySelected(
+    sessionId: number
+  ): boolean {
+
+    return this.selectedDailyId() ===
+      sessionId;
+
+  }
+
+
+  // =====================================================
+  // DAILY STATUS LABEL
+  // =====================================================
+
+  getDailyStatusLabel(
+    status: string
+  ): string {
+
+    switch (status) {
+
+      case 'ACTIVE':
+        return 'Active';
+
+      case 'TERMINEE':
+        return 'Terminée';
+
+      case 'PLANNED':
+        return 'Planifiée';
+
+      case 'CANCELLED':
+        return 'Annulée';
+
+      case 'CLOSED':
+        return 'Fermée';
+
+      default:
+        return status;
+
+    }
+
+  }
+
+
+  // =====================================================
+  // DAILY STATUS ICON
+  // =====================================================
+
+  getDailyStatusIcon(
+    status: string
+  ): string {
+
+    switch (status) {
+
+      case 'ACTIVE':
+        return 'play_circle';
+
+      case 'TERMINEE':
+        return 'check_circle';
+
+      case 'PLANNED':
+        return 'schedule';
+
+      case 'CANCELLED':
+        return 'cancel';
+
+      case 'CLOSED':
+        return 'lock';
+
+      default:
+        return 'today';
+
+    }
 
   }
 
@@ -453,10 +590,8 @@ export class WorkspaceDailyPage {
     participantId: number
   ): boolean {
 
-    return (
-      this.openParticipantId() ===
-      participantId
-    );
+    return this.openParticipantId() ===
+      participantId;
 
   }
 
@@ -474,8 +609,7 @@ export class WorkspaceDailyPage {
 
 
     // ===============================================
-    // CLICKING THE CURRENTLY OPEN CARD
-    // → CLOSE IT
+    // CLOSE CURRENT
     // ===============================================
 
     if (
@@ -492,9 +626,7 @@ export class WorkspaceDailyPage {
 
 
     // ===============================================
-    // CLICKING ANOTHER CARD
-    // → CLOSE OLD ONE
-    // → OPEN NEW ONE
+    // OPEN NEW
     // ===============================================
 
     this.openParticipantId.set(
@@ -505,7 +637,7 @@ export class WorkspaceDailyPage {
 
 
   // =====================================================
-  // DAILY CONTENT FILTER
+  // SET CONTENT FILTER
   // =====================================================
 
   setFilter(
@@ -520,113 +652,45 @@ export class WorkspaceDailyPage {
 
 
   // =====================================================
-  // VALIDATE DAILY CONTENT TYPE
+  // VALIDATE CONTENT TYPE
   // =====================================================
 
   getContentType(
-    content: DailyContentView
+    content: DailyContent
   ): TypeDailyContent | null {
 
     const type =
-      content.typeContenu;
+      content.typeContenu
+        ?.trim()
+        .toUpperCase()
+        .replace(/-/g, '_')
+        .replace(/ /g, '_');
 
-
-    if (
-      type === 'A_FAIRE' ||
-      type === 'EN_COURS' ||
-      type === 'TERMINEE' ||
-      type === 'BLOCKAGE' ||
-      type === 'A_TESTER'
-    ) {
-
-      return type;
-
-    }
-
-
-    return null;
-
-  }
-
-
-  // =====================================================
-  // COUNT CONTENTS BY DAILY TYPE
-  // =====================================================
-
-  getStatusCount(
-    type: TypeDailyContent
-  ): number {
-
-    return this.contents()
-      .filter(content =>
-        this.getContentType(content) ===
-        type
-      )
-      .length;
-
-  }
-
-
-  // =====================================================
-  // GET SELECTED CONTENT
-  // =====================================================
-
-  getSelectedContent(
-    participant: ParticipantView
-  ): DailyContentView | null {
-
-    if (
-      !participant?.contents?.length
-    ) {
-
-      return null;
-
-    }
-
-
-    const selectedType =
-      this.activeFilter();
-
-
-    return (
-      participant.contents.find(
-        content =>
-          this.getContentType(content) ===
-          selectedType
-      )
-      ?? null
-    );
-
-  }
-
-
-  // =====================================================
-  // DAILY CONTENT TYPE LABEL
-  // =====================================================
-
-  getContentTypeLabel(
-    type: string | null | undefined
-  ): string {
 
     switch (type) {
 
       case 'A_FAIRE':
-        return 'À faire';
+      case 'TODO':
+        return 'A_FAIRE';
 
       case 'EN_COURS':
-        return 'En cours';
+      case 'IN_PROGRESS':
+        return 'EN_COURS';
 
       case 'TERMINEE':
-        return 'Terminée';
+      case 'DONE':
+        return 'TERMINEE';
 
       case 'BLOCKAGE':
-        return 'Bloquée';
+      case 'BLOCKED':
+        return 'BLOCKAGE';
 
       case 'A_TESTER':
-        return 'À tester';
+      case 'TESTING':
+        return 'A_TESTER';
 
       default:
-        return type ?? 'Non défini';
+        return null;
 
     }
 
@@ -634,44 +698,11 @@ export class WorkspaceDailyPage {
 
 
   // =====================================================
-  // DAILY CONTENT TYPE ICON
-  // =====================================================
-
-  getContentTypeIcon(
-    type: string | null | undefined
-  ): string {
-
-    switch (type) {
-
-      case 'A_FAIRE':
-        return 'radio_button_unchecked';
-
-      case 'EN_COURS':
-        return 'pending';
-
-      case 'TERMINEE':
-        return 'check_circle';
-
-      case 'BLOCKAGE':
-        return 'block';
-
-      case 'A_TESTER':
-        return 'science';
-
-      default:
-        return 'chat';
-
-    }
-
-  }
-
-
-  // =====================================================
-  // EXECUTION STATUS
+  // EXECUTION STATUS FROM USER STORY
   // =====================================================
 
   getExecutionState(
-    content: DailyContentView
+    content: DailyContent
   ): EtatExecution | null {
 
     const state =
@@ -697,14 +728,188 @@ export class WorkspaceDailyPage {
 
 
   // =====================================================
+  // GET EFFECTIVE EXECUTION STATUS
+  // =====================================================
+
+  getContentExecutionStatus(
+    content: DailyContent
+  ): EtatExecution | null {
+
+    return (
+      this.getExecutionState(content)
+      ??
+      this.getContentType(content)
+    );
+
+  }
+
+
+  // =====================================================
+  // COUNT CONTENTS BY STATUS
+  // =====================================================
+
+  getStatusCount(
+    type: TypeDailyContent
+  ): number {
+
+    return this.contents()
+      .filter(
+        (content: DailyContent) =>
+          this.getContentExecutionStatus(content) ===
+          type
+      )
+      .length;
+
+  }
+
+
+  // =====================================================
+  // GET PARTICIPANT CONTENTS
+  // =====================================================
+
+  getParticipantContents(
+    participantId: number
+  ): DailyContent[] {
+
+    return this.contents()
+      .filter(
+        (content: DailyContent) =>
+          content.participant?.participantId ===
+          participantId
+      );
+
+  }
+
+
+  // =====================================================
+  // GET SELECTED CONTENT
+  // =====================================================
+
+  getSelectedContent(
+    participant: ParticipantView
+  ): DailyContent | null {
+
+    if (
+      !participant.contents.length
+    ) {
+
+      return null;
+
+    }
+
+
+    const selectedType =
+      this.activeFilter();
+
+
+    return (
+      participant.contents.find(
+        (content: DailyContent) =>
+          this.getContentExecutionStatus(
+            content
+          ) === selectedType
+      )
+      ??
+      null
+    );
+
+  }
+
+
+  // =====================================================
+  // CONTENT TYPE LABEL
+  // =====================================================
+
+  getContentTypeLabel(
+    type: string | null | undefined
+  ): string {
+
+    switch (
+      type
+        ?.trim()
+        .toUpperCase()
+        .replace(/-/g, '_')
+        .replace(/ /g, '_')
+    ) {
+
+      case 'A_FAIRE':
+      case 'TODO':
+        return 'À faire';
+
+      case 'EN_COURS':
+      case 'IN_PROGRESS':
+        return 'En cours';
+
+      case 'TERMINEE':
+      case 'DONE':
+        return 'Terminée';
+
+      case 'BLOCKAGE':
+      case 'BLOCKED':
+        return 'Bloquée';
+
+      case 'A_TESTER':
+      case 'TESTING':
+        return 'À tester';
+
+      default:
+        return type ?? 'Non défini';
+
+    }
+
+  }
+
+
+  // =====================================================
+  // CONTENT TYPE ICON
+  // =====================================================
+
+  getContentTypeIcon(
+    type: string | null | undefined
+  ): string {
+
+    switch (
+      type
+        ?.trim()
+        .toUpperCase()
+        .replace(/-/g, '_')
+        .replace(/ /g, '_')
+    ) {
+
+      case 'A_FAIRE':
+      case 'TODO':
+        return 'radio_button_unchecked';
+
+      case 'EN_COURS':
+      case 'IN_PROGRESS':
+        return 'pending';
+
+      case 'TERMINEE':
+      case 'DONE':
+        return 'check_circle';
+
+      case 'BLOCKAGE':
+      case 'BLOCKED':
+        return 'block';
+
+      case 'A_TESTER':
+      case 'TESTING':
+        return 'science';
+
+      default:
+        return 'chat';
+
+    }
+
+  }
+
+
+  // =====================================================
   // EXECUTION STATUS LABEL
   // =====================================================
 
   getExecutionStatusLabel(
-    status:
-      EtatExecution |
-      null |
-      undefined
+    status: EtatExecution | null | undefined
   ): string {
 
     switch (status) {
@@ -733,34 +938,7 @@ export class WorkspaceDailyPage {
 
 
   // =====================================================
-  // SESSION STATUS
-  // =====================================================
-
-  getStatusLabel(
-    status: string
-  ): string {
-
-    switch (status) {
-
-      case 'ACTIVE':
-        return 'Active';
-
-      case 'TERMINEE':
-        return 'Terminée';
-
-      case 'CLOSED':
-        return 'Fermée';
-
-      default:
-        return status;
-
-    }
-
-  }
-
-
-  // =====================================================
-  // PLANNING STATUS
+  // STORY STATUS LABEL
   // =====================================================
 
   getStoryStatusLabel(
@@ -780,6 +958,39 @@ export class WorkspaceDailyPage {
 
       default:
         return status ?? '';
+
+    }
+
+  }
+
+
+  // =====================================================
+  // SESSION STATUS LABEL
+  // =====================================================
+
+  getStatusLabel(
+    status: string
+  ): string {
+
+    switch (status) {
+
+      case 'ACTIVE':
+        return 'Active';
+
+      case 'TERMINEE':
+        return 'Terminée';
+
+      case 'CLOSED':
+        return 'Fermée';
+
+      case 'PLANNED':
+        return 'Planifiée';
+
+      case 'CANCELLED':
+        return 'Annulée';
+
+      default:
+        return status;
 
     }
 
