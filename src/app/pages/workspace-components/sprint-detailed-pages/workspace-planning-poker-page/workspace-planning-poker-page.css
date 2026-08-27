@@ -96,9 +96,10 @@
 ===================================================== */
 
 .poker-list {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
 }
 
 
@@ -107,65 +108,114 @@
 ===================================================== */
 
 .poker-selection-card {
-  min-height: 68px;
-
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto 20px;
-  align-items: center;
-
-  gap: 12px;
-
-  padding: 11px 14px;
-
+  overflow: hidden;
+  padding: 0;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
-
   background: #ffffff;
-
+  box-shadow: none;
+  box-sizing: border-box;
   cursor: pointer;
-
   transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    background-color 160ms ease,
-    transform 160ms ease;
+    border-color .15s ease,
+    box-shadow .15s ease,
+    transform .15s ease;
 }
 
 .poker-selection-card:hover {
   border-color: #d1d5db;
-  background: #ffffff;
-
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.045);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .035);
+  transform: translateY(-1px);
 }
 
-.poker-selection-card:active {
-  transform: translateY(1px);
+.poker-card-active {
+  border-left: 3px solid #15803d;
+}
+
+.poker-card-completed {
+  border-left: 3px solid #9ca3af;
 }
 
 
 /* =====================================================
-   POKER CARD ICON
+   POKER CARD TOP
 ===================================================== */
 
-.poker-card-icon {
-  width: 36px;
-  height: 36px;
-
+.poker-card-top {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px 8px;
+}
+
+.poker-card-icon {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-
   border-radius: 7px;
-
-  background: #fff1f2;
-  color: #9f1239;
+  background: #f3f4f6;
+  color: #6b7280;
 }
 
 .poker-card-icon mat-icon {
-  width: 19px;
-  height: 19px;
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
 
-  font-size: 19px;
+.poker-card-icon.icon-active {
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+.poker-card-icon.icon-completed {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+
+/* =====================================================
+   STATUS BADGE
+===================================================== */
+
+.poker-card-status {
+  display: flex;
+  align-items: center;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #6b7280;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.status-badge.status-active {
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+.status-badge.status-completed {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.status-dot {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 
@@ -175,139 +225,88 @@
 
 .poker-card-content {
   min-width: 0;
-
-  display: flex;
-  flex-direction: column;
+  padding: 6px 14px 14px;
 }
 
 .poker-card-label {
   display: block;
-
-  margin-bottom: 2px;
-
-  color: #9ca3af;
-
+  margin-bottom: 4px;
+  color: #9f1239;
   font-size: 9px;
-  font-weight: 700;
-
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: .05em;
+  letter-spacing: .04em;
 }
 
 .poker-card-content h2 {
   overflow: hidden;
-
-  margin: 0;
-
-  color: #1f2937;
-
-  font-size: 14px;
+  margin: 0 0 12px;
+  color: #374151;
+  font-size: 13px;
   font-weight: 600;
-
-  line-height: 1.35;
-
+  line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 
 /* =====================================================
-   POKER CARD META
+   POKER DATE / TIME
 ===================================================== */
 
-.poker-card-meta {
+.poker-card-date,
+.poker-card-time {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-
-  gap: 12px;
-
-  margin-top: 4px;
+  gap: 6px;
+  color: #9ca3af;
+  font-size: 10px;
+  line-height: 1;
 }
 
-.poker-card-meta > span {
-  display: inline-flex;
+.poker-card-date {
+  margin-bottom: 7px;
+}
+
+.poker-card-date mat-icon,
+.poker-card-time mat-icon {
+  width: 14px;
+  height: 14px;
+  font-size: 14px;
+  line-height: 14px;
+}
+
+.time-separator {
+  margin: 0 4px;
+  color: #d1d5db;
+}
+
+
+/* =====================================================
+   POKER CARD FOOTER
+===================================================== */
+
+.poker-card-footer {
+  display: flex;
   align-items: center;
-  gap: 4px;
-
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid #f0f0f0;
+  background: #fafafa;
   color: #9ca3af;
-
   font-size: 10px;
 }
 
-.poker-card-meta mat-icon {
-  width: 14px;
-  height: 14px;
-
-  color: #9ca3af;
-
-  font-size: 14px;
-}
-
-
-/* =====================================================
-   SELECTION STATUS
-===================================================== */
-
-.poker-selection-card .status {
-  flex-shrink: 0;
-
-  display: inline-flex;
-  align-items: center;
-
-  gap: 5px;
-
-  padding: 5px 9px;
-
-  border-radius: 999px;
-
-  background: #f3f4f6;
-  color: #6b7280;
-
-  font-size: 11px;
-  font-weight: 600;
-
-  white-space: nowrap;
-}
-
-.poker-selection-card .status mat-icon {
+.poker-card-footer mat-icon {
   width: 15px;
   height: 15px;
-
   font-size: 15px;
+  line-height: 15px;
 }
 
-.poker-selection-card .status-active {
-  background: #ecfdf3;
-  color: #15803d;
-}
-
-.poker-selection-card .status-finished {
-  background: #f3f4f6;
+.poker-selection-card:hover .poker-card-footer {
   color: #6b7280;
-}
-
-
-/* =====================================================
-   OPEN ARROW
-===================================================== */
-
-.open-icon {
-  width: 18px;
-  height: 18px;
-
-  color: #9ca3af;
-
-  font-size: 18px;
-
-  transition:
-    color 160ms ease,
-    transform 160ms ease;
-}
-
-.poker-selection-card:hover .open-icon {
-  color: #9f1239;
-  transform: translateX(2px);
 }
 
 
@@ -1693,23 +1692,16 @@
 
 @media (max-width: 800px) {
 
-  .poker-selection-card {
-    grid-template-columns:
-      34px
-      minmax(0, 1fr)
-      auto
-      18px;
-
-    gap: 10px;
+  .poker-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  .poker-card-icon {
-    width: 34px;
-    height: 34px;
-  }
 
-  .poker-selection-card .status {
-    padding: 4px 8px;
+@media (max-width: 700px) {
+
+  .poker-list {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1728,33 +1720,6 @@
 
   .selection-title h1 {
     font-size: 16px;
-  }
-
-  .poker-selection-card {
-    grid-template-columns:
-      32px
-      minmax(0, 1fr)
-      18px;
-
-    padding: 11px 12px;
-  }
-
-  .poker-selection-card .status {
-    grid-column: 2;
-    justify-self: start;
-
-    margin-top: 3px;
-  }
-
-  .open-icon {
-    grid-column: 3;
-    grid-row: 1;
-
-    align-self: center;
-  }
-
-  .poker-card-meta {
-    gap: 6px 12px;
   }
 }
 
@@ -2021,20 +1986,6 @@
 
     gap: 5px;
   }
-
-  .poker-selection-card {
-    grid-template-columns:
-      30px
-      minmax(0, 1fr)
-      17px;
-  }
-
-  .poker-card-meta {
-    flex-direction: column;
-    align-items: flex-start;
-
-    gap: 3px;
-  }
 }
 
 
@@ -2074,56 +2025,58 @@
 
 :host-context(html[data-theme='dark']) .poker-selection-card:hover {
   border-color: #4b5563;
+}
 
-  background: #111827;
+:host-context(html[data-theme='dark']) .poker-card-active {
+  border-left-color: #86efac;
+}
 
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.18);
+:host-context(html[data-theme='dark']) .poker-card-completed {
+  border-left-color: #6b7280;
 }
 
 :host-context(html[data-theme='dark']) .poker-card-icon {
-  background: rgba(251, 113, 133, .12);
-
-  color: #fb7185;
-}
-
-:host-context(html[data-theme='dark']) .poker-card-label {
-  color: #6b7280;
-}
-
-:host-context(html[data-theme='dark']) .poker-card-content h2 {
-  color: #f3f4f6;
-}
-
-:host-context(html[data-theme='dark']) .poker-card-meta > span {
-  color: #6b7280;
-}
-
-:host-context(html[data-theme='dark']) .poker-card-meta mat-icon {
-  color: #6b7280;
-}
-
-:host-context(html[data-theme='dark']) .poker-selection-card .status {
   background: #1f2937;
   color: #9ca3af;
 }
 
-:host-context(html[data-theme='dark']) .poker-selection-card .status-active {
+:host-context(html[data-theme='dark']) .poker-card-icon.icon-active {
   background: rgba(34, 197, 94, .16);
   color: #86efac;
 }
 
-:host-context(html[data-theme='dark']) .poker-selection-card .status-finished {
+:host-context(html[data-theme='dark']) .poker-card-label {
+  color: #fb7185;
+}
+
+:host-context(html[data-theme='dark']) .poker-card-content h2 {
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark']) .poker-card-date,
+:host-context(html[data-theme='dark']) .poker-card-time {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .poker-card-date mat-icon,
+:host-context(html[data-theme='dark']) .poker-card-time mat-icon {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .status-badge {
   background: #1f2937;
   color: #9ca3af;
 }
 
-:host-context(html[data-theme='dark']) .open-icon {
-  color: #6b7280;
+:host-context(html[data-theme='dark']) .status-badge.status-active {
+  background: rgba(34, 197, 94, .16);
+  color: #86efac;
 }
 
-:host-context(html[data-theme='dark']) .poker-selection-card:hover .open-icon {
-  color: #fb7185;
+:host-context(html[data-theme='dark']) .poker-card-footer {
+  border-top-color: #374151;
+  background: #0f172a;
+  color: #6b7280;
 }
 
 
@@ -2634,9 +2587,5 @@
 
   .selection-title h1 {
     font-size: 15px;
-  }
-
-  .poker-selection-card {
-    padding: 10px;
   }
 }

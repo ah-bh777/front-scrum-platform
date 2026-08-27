@@ -28,6 +28,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 24px;
+  padding: 16px 18px;
+  border: 1px solid #e5e7eb;
+  border-left: 3px solid #9f1239;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: none;
 }
 
 .selection-title {
@@ -54,11 +61,11 @@
 }
 
 .selection-title h1 {
-  margin: 4px 0 3px;
+  margin: 5px 0 3px;
   color: #1f2937;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 .selection-title p {
@@ -73,9 +80,10 @@
 ===================================== */
 
 .retro-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
 }
 
 /* =====================================
@@ -83,23 +91,24 @@
 ===================================== */
 
 .retro-selection-card {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 14px 16px;
+  overflow: hidden;
+  padding: 0;
   border: 1px solid #e5e7eb;
-  border-left: 3px solid #9f1239;
   border-radius: 8px;
   background: #ffffff;
+  box-shadow: none;
+  box-sizing: border-box;
   cursor: pointer;
   transition:
-    background .15s ease,
-    border-color .15s ease;
+    border-color .15s ease,
+    box-shadow .15s ease,
+    transform .15s ease;
 }
 
 .retro-selection-card:hover {
-  background: #fafafa;
+  border-color: #d1d5db;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .035);
+  transform: translateY(-1px);
 }
 
 .retro-selection-card:focus-visible {
@@ -107,26 +116,92 @@
   outline-offset: -2px;
 }
 
+.retro-card-active {
+  border-left: 3px solid #15803d;
+}
+
+.retro-card-completed {
+  border-left: 3px solid #9ca3af;
+}
+
 /* =====================================
-   RETRO CARD ICON
+   RETRO CARD TOP
 ===================================== */
 
-.retro-card-icon {
-  width: 36px;
-  height: 36px;
+.retro-card-top {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px 8px;
+}
+
+.retro-card-icon {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  flex-shrink: 0;
   border-radius: 7px;
-  background: #fdf2f4;
-  color: #9f1239;
+  background: #f3f4f6;
+  color: #6b7280;
 }
 
 .retro-card-icon mat-icon {
-  width: 19px;
-  height: 19px;
-  font-size: 19px;
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
+
+.retro-card-icon.icon-active {
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+.retro-card-icon.icon-completed {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+/* =====================================
+   STATUS BADGE
+===================================== */
+
+.retro-card-status {
+  display: flex;
+  align-items: center;
+}
+
+.retro-card-status .status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #6b7280;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.retro-card-status .status-badge.status-active {
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+.retro-card-status .status-badge.status-completed {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.retro-card-status .status-dot {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 /* =====================================
@@ -135,13 +210,13 @@
 
 .retro-card-content {
   min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+  padding: 6px 14px 14px;
 }
 
 .retro-card-label {
-  color: #9ca3af;
+  display: block;
+  margin-bottom: 4px;
+  color: #9f1239;
   font-size: 9px;
   font-weight: 600;
   text-transform: uppercase;
@@ -150,33 +225,71 @@
 
 .retro-card-content h2 {
   overflow: hidden;
-  margin: 2px 0 5px;
+  margin: 0 0 12px;
   color: #374151;
   font-size: 13px;
   font-weight: 600;
+  line-height: 1.4;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.retro-card-meta {
+/* =====================================
+   RETRO DATE / TIME
+===================================== */
+
+.retro-card-date,
+.retro-card-time {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.retro-card-meta span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  gap: 6px;
   color: #9ca3af;
-  font-size: 9px;
+  font-size: 10px;
+  line-height: 1;
 }
 
-.retro-card-meta mat-icon {
-  width: 13px;
-  height: 13px;
-  font-size: 13px;
+.retro-card-date {
+  margin-bottom: 7px;
+}
+
+.retro-card-date mat-icon,
+.retro-card-time mat-icon {
+  width: 14px;
+  height: 14px;
+  font-size: 14px;
+  line-height: 14px;
+}
+
+.time-separator {
+  margin: 0 4px;
+  color: #d1d5db;
+}
+
+/* =====================================
+   RETRO CARD FOOTER
+===================================== */
+
+.retro-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid #f0f0f0;
+  background: #fafafa;
+  color: #9ca3af;
+  font-size: 10px;
+}
+
+.retro-card-footer mat-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+  line-height: 15px;
+}
+
+.retro-selection-card:hover .retro-card-footer {
+  color: #6b7280;
 }
 
 /* =====================================
@@ -211,26 +324,6 @@
 .retro-page .status-finished {
   background: #f3f4f6;
   color: #6b7280;
-}
-
-/* =====================================
-   OPEN ICON
-===================================== */
-
-.open-icon {
-  width: 19px;
-  height: 19px;
-  font-size: 19px;
-  flex-shrink: 0;
-  color: #d1d5db;
-  transition:
-    color .15s ease,
-    transform .15s ease;
-}
-
-.retro-selection-card:hover .open-icon {
-  color: #9f1239;
-  transform: translateX(2px);
 }
 
 /* =====================================
@@ -798,6 +891,25 @@
 }
 
 /* =====================================
+   RESPONSIVE — SELECTION
+===================================== */
+
+@media (max-width: 800px) {
+
+  .retro-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+@media (max-width: 700px) {
+
+  .retro-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =====================================
    RESPONSIVE — MOBILE
 ===================================== */
 
@@ -809,28 +921,6 @@
 
   .selection-title h1 {
     font-size: 16px;
-  }
-
-  .retro-selection-card {
-    gap: 10px;
-    padding: 13px 14px;
-  }
-
-  .retro-card-icon {
-    width: 32px;
-    height: 32px;
-  }
-
-  .retro-card-icon mat-icon {
-    width: 17px;
-    height: 17px;
-    font-size: 17px;
-  }
-
-  .retro-card-meta {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 5px;
   }
 
   .retro-page .session-header {
@@ -900,14 +990,6 @@
     font-size: 15px;
   }
 
-  .retro-selection-card {
-    padding: 12px;
-  }
-
-  .retro-card-meta span {
-    font-size: 8px;
-  }
-
   .retro-page .session-header {
     padding: 13px;
   }
@@ -949,34 +1031,79 @@
   color: #fb7185;
 }
 
-:host-context(html[data-theme='dark']) .retro-selection-card {
+:host-context(html[data-theme='dark']) .retro-page .selection-header {
   border-color: #374151;
   border-left-color: #fb7185;
+  background: #0f172a;
+}
+
+:host-context(html[data-theme='dark']) .retro-selection-card {
+  border-color: #374151;
   background: #111827;
 }
 
 :host-context(html[data-theme='dark']) .retro-selection-card:hover {
-  background: #1f2937;
+  border-color: #4b5563;
 }
 
 :host-context(html[data-theme='dark']) .retro-selection-card:focus-visible {
   outline-color: #fb7185;
 }
 
+:host-context(html[data-theme='dark']) .retro-card-active {
+  border-left-color: #86efac;
+}
+
+:host-context(html[data-theme='dark']) .retro-card-completed {
+  border-left-color: #6b7280;
+}
+
 :host-context(html[data-theme='dark']) .retro-card-icon {
   background: #1f2937;
-  color: #fb7185;
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .retro-card-icon.icon-active {
+  background: rgba(34, 197, 94, .16);
+  color: #86efac;
 }
 
 :host-context(html[data-theme='dark']) .retro-card-label {
-  color: #6b7280;
+  color: #fb7185;
 }
 
 :host-context(html[data-theme='dark']) .retro-card-content h2 {
   color: #e5e7eb;
 }
 
-:host-context(html[data-theme='dark']) .retro-card-meta span {
+:host-context(html[data-theme='dark']) .retro-card-date,
+:host-context(html[data-theme='dark']) .retro-card-time {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .retro-card-date mat-icon,
+:host-context(html[data-theme='dark']) .retro-card-time mat-icon {
+  color: #6b7280;
+}
+
+:host-context(html[data-theme='dark']) .retro-card-status .status-badge {
+  background: #1f2937;
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .retro-card-status .status-badge.status-active {
+  background: rgba(34, 197, 94, .16);
+  color: #86efac;
+}
+
+:host-context(html[data-theme='dark']) .retro-card-status .status-badge.status-completed {
+  background: #1f2937;
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark']) .retro-card-footer {
+  border-top-color: #374151;
+  background: #0f172a;
   color: #6b7280;
 }
 
@@ -993,14 +1120,6 @@
 :host-context(html[data-theme='dark']) .retro-page .status-finished {
   background: #1f2937;
   color: #9ca3af;
-}
-
-:host-context(html[data-theme='dark']) .open-icon {
-  color: #4b5563;
-}
-
-:host-context(html[data-theme='dark']) .retro-selection-card:hover .open-icon {
-  color: #fb7185;
 }
 
 /* =====================================

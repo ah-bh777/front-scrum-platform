@@ -30,7 +30,7 @@
 
           <p>
             Sélectionnez une session de rétrospective
-            pour consulter ses détails.
+            pour consulter ses notes et ses votes.
           </p>
 
         </div>
@@ -77,25 +77,76 @@
             track retroSession.sessionId
           ) {
 
-            <article
+            <mat-card
               class="retro-selection-card"
+              [class.retro-card-active]="
+                retroSession.statut === 'ACTIVE'
+              "
+              [class.retro-card-completed]="
+                retroSession.statut === 'TERMINEE'
+              "
               (click)="selectRetro(
                 retroSession.sessionId
               )"
             >
 
-              <!-- ICON -->
+              <!-- ========================================= -->
+              <!-- CARD TOP -->
+              <!-- ========================================= -->
 
-              <div class="retro-card-icon">
+              <div class="retro-card-top">
 
-                <mat-icon>
-                  forum
-                </mat-icon>
+                <div
+                  class="retro-card-icon"
+                  [class.icon-active]="
+                    retroSession.statut === 'ACTIVE'
+                  "
+                  [class.icon-completed]="
+                    retroSession.statut === 'TERMINEE'
+                  "
+                >
+
+                  <mat-icon>
+                    {{
+                      getStatusIcon(
+                        retroSession.statut
+                      )
+                    }}
+                  </mat-icon>
+
+                </div>
+
+
+                <div class="retro-card-status">
+
+                  <span
+                    class="status-badge"
+                    [class.status-active]="
+                      retroSession.statut === 'ACTIVE'
+                    "
+                    [class.status-completed]="
+                      retroSession.statut === 'TERMINEE'
+                    "
+                  >
+
+                    <span class="status-dot"></span>
+
+                    {{
+                      getStatusLabel(
+                        retroSession.statut
+                      )
+                    }}
+
+                  </span>
+
+                </div>
 
               </div>
 
 
-              <!-- CONTENT -->
+              <!-- ========================================= -->
+              <!-- CARD CONTENT -->
+              <!-- ========================================= -->
 
               <div class="retro-card-content">
 
@@ -107,84 +158,66 @@
                   Session #{{ retroSession.sessionId }}
                 </h2>
 
-                <div class="retro-card-meta">
 
-                  <!-- START -->
+                <div class="retro-card-date">
+
+                  <mat-icon>
+                    schedule
+                  </mat-icon>
 
                   <span>
 
-                    <mat-icon>
-                      event
-                    </mat-icon>
-
-                    {{
-                      retroSession.commenceA
-                        | date:'dd MMM yyyy, HH:mm'
-                    }}
+                    {{ retroSession.commenceA | date:'dd MMM yyyy' }}
 
                   </span>
 
+                </div>
 
-                  <!-- END -->
 
-                  @if (retroSession.termineA) {
+                <div class="retro-card-time">
 
-                    <span>
+                  <mat-icon>
+                    access_time
+                  </mat-icon>
 
-                      <mat-icon>
-                        event_available
-                      </mat-icon>
+                  <span>
 
-                      {{
-                        retroSession.termineA
-                          | date:'dd MMM yyyy, HH:mm'
-                      }}
+                    {{ retroSession.commenceA | date:'HH:mm' }}
 
-                    </span>
+                    @if (retroSession.termineA) {
 
-                  }
+                      <span class="time-separator">
+                        →
+                      </span>
+
+                      {{ retroSession.termineA | date:'HH:mm' }}
+
+                    }
+
+                  </span>
 
                 </div>
 
               </div>
 
 
-              <!-- STATUS -->
+              <!-- ========================================= -->
+              <!-- CARD FOOTER -->
+              <!-- ========================================= -->
 
-              <span
-                class="status"
-                [class.status-active]="
-                  retroSession.statut === 'ACTIVE'
-                "
-                [class.status-finished]="
-                  retroSession.statut !== 'ACTIVE'
-                "
-              >
+              <div class="retro-card-footer">
+
+                <span>
+                  Ouvrir la session
+                </span>
 
                 <mat-icon>
-                  {{
-                    getStatusIcon(
-                      retroSession.statut
-                    )
-                  }}
+                  arrow_forward
                 </mat-icon>
 
-                {{
-                  getStatusLabel(
-                    retroSession.statut
-                  )
-                }}
+              </div>
 
-              </span>
-
-
-              <!-- ARROW -->
-
-              <mat-icon class="open-icon">
-                arrow_forward
-              </mat-icon>
-
-            </article>
+            </mat-card>
 
           }
 

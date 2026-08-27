@@ -101,49 +101,51 @@ mat-icon {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 24px;
+  padding: 16px 18px;
+  border: 1px solid #e5e7eb;
+  border-left: 3px solid #9f1239;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: none;
 }
 
 .selection-title {
   min-width: 0;
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
 }
 
-.title-icon {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
+.selection-title .eyebrow {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  border: 1px solid #fecdd3;
-  border-radius: 7px;
-  background: #fff1f2;
+  gap: 6px;
   color: #9f1239;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .04em;
 }
 
-.title-icon mat-icon {
-  width: 18px;
-  height: 18px;
-  font-size: 18px;
-  line-height: 18px;
+.selection-title .eyebrow mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
 }
 
 .selection-title h1 {
-  margin: 0 0 3px;
-  color: #111827;
-  font-size: 16px;
+  margin: 5px 0 3px;
+  color: #1f2937;
+  font-size: 17px;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .selection-title p {
   margin: 0;
   color: #9ca3af;
   font-size: 11px;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 
 .daily-count {
@@ -1555,10 +1557,14 @@ mat-icon {
 
   .selection-header {
     align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    padding: 14px 15px;
   }
 
   .daily-count {
-    padding-top: 5px;
+    padding-top: 0;
+    align-self: flex-start;
   }
 
   .session-title {
@@ -1616,17 +1622,11 @@ mat-icon {
   }
 
   .selection-title {
-    gap: 8px;
-  }
-
-  .title-icon {
-    width: 30px;
-    height: 30px;
-    flex-basis: 30px;
+    gap: 2px;
   }
 
   .selection-title h1 {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .daily-count {
@@ -1740,10 +1740,19 @@ mat-icon {
    DARK - SELECTION
 ===================================================== */
 
-:host-context(html[data-theme='dark']) .title-icon,
+:host-context(html[data-theme='dark']) .selection-header {
+  border-color: #374151;
+  border-left-color: #fb7185;
+  background: #0f172a;
+}
+
 :host-context(html[data-theme='dark']) .session-title-icon {
   border-color: rgba(251, 113, 133, .25);
   background: rgba(244, 63, 94, .10);
+  color: #fb7185;
+}
+
+:host-context(html[data-theme='dark']) .selection-title .eyebrow {
   color: #fb7185;
 }
 

@@ -68,21 +68,75 @@
             track pokerSession.sessionId
           ) {
 
-            <article
+            <mat-card
               class="poker-selection-card"
+              [class.poker-card-active]="
+                pokerSession.statut === 'ACTIVE'
+              "
+              [class.poker-card-completed]="
+                pokerSession.statut === 'TERMINEE'
+              "
               (click)="selectPoker(pokerSession.sessionId)"
             >
 
-              <!-- ICON -->
-              <div class="poker-card-icon">
+              <!-- ========================================= -->
+              <!-- CARD TOP -->
+              <!-- ========================================= -->
 
-                <mat-icon>
-                  style
-                </mat-icon>
+              <div class="poker-card-top">
+
+                <div
+                  class="poker-card-icon"
+                  [class.icon-active]="
+                    pokerSession.statut === 'ACTIVE'
+                  "
+                  [class.icon-completed]="
+                    pokerSession.statut === 'TERMINEE'
+                  "
+                >
+
+                  <mat-icon>
+                    {{
+                      getStatusIcon(
+                        pokerSession.statut
+                      )
+                    }}
+                  </mat-icon>
+
+                </div>
+
+
+                <div class="poker-card-status">
+
+                  <span
+                    class="status-badge"
+                    [class.status-active]="
+                      pokerSession.statut === 'ACTIVE'
+                    "
+                    [class.status-completed]="
+                      pokerSession.statut === 'TERMINEE'
+                    "
+                  >
+
+                    <span class="status-dot"></span>
+
+                    {{
+                      getStatusLabel(
+                        pokerSession.statut
+                      )
+                    }}
+
+                  </span>
+
+                </div>
 
               </div>
 
-              <!-- CONTENT -->
+
+              <!-- ========================================= -->
+              <!-- CARD CONTENT -->
+              <!-- ========================================= -->
+
               <div class="poker-card-content">
 
                 <span class="poker-card-label">
@@ -93,69 +147,66 @@
                   Session #{{ pokerSession.sessionId }}
                 </h2>
 
-                <div class="poker-card-meta">
 
-                  <!-- START -->
+                <div class="poker-card-date">
+
+                  <mat-icon>
+                    schedule
+                  </mat-icon>
+
                   <span>
 
-                    <mat-icon>
-                      event
-                    </mat-icon>
-
-                    {{
-                      pokerSession.commenceA
-                        | date:'dd MMM yyyy, HH:mm'
-                    }}
+                    {{ pokerSession.commenceA | date:'dd MMM yyyy' }}
 
                   </span>
 
-                  <!-- END -->
-                  @if (pokerSession.termineA) {
+                </div>
 
-                    <span>
 
-                      <mat-icon>
-                        event_available
-                      </mat-icon>
+                <div class="poker-card-time">
 
-                      {{
-                        pokerSession.termineA
-                          | date:'dd MMM yyyy, HH:mm'
-                      }}
+                  <mat-icon>
+                    access_time
+                  </mat-icon>
 
-                    </span>
+                  <span>
 
-                  }
+                    {{ pokerSession.commenceA | date:'HH:mm' }}
+
+                    @if (pokerSession.termineA) {
+
+                      <span class="time-separator">
+                        →
+                      </span>
+
+                      {{ pokerSession.termineA | date:'HH:mm' }}
+
+                    }
+
+                  </span>
 
                 </div>
 
               </div>
 
-              <!-- STATUS -->
-              <span
-                class="status"
-                [class.status-active]="
-                  pokerSession.statut === 'ACTIVE'
-                "
-                [class.status-finished]="
-                  pokerSession.statut !== 'ACTIVE'
-                "
-              >
+
+              <!-- ========================================= -->
+              <!-- CARD FOOTER -->
+              <!-- ========================================= -->
+
+              <div class="poker-card-footer">
+
+                <span>
+                  Ouvrir la session
+                </span>
 
                 <mat-icon>
-                  {{ getStatusIcon(pokerSession.statut) }}
+                  arrow_forward
                 </mat-icon>
 
-                {{ getStatusLabel(pokerSession.statut) }}
+              </div>
 
-              </span>
-
-              <!-- ARROW -->
-              <mat-icon class="open-icon">
-                arrow_forward
-              </mat-icon>
-
-            </article>
+            </mat-card>
 
           }
 
