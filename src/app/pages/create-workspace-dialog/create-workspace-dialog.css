@@ -1,0 +1,52 @@
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+h2 {
+  font-weight: 650;
+}
+
+.description {
+  color: #777;
+  margin-bottom: 20px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+.role-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #9f1239;
+  margin: 8px 0;
+}
+
+.role-info mat-icon {
+  flex-shrink: 0;
+}
+
+.error-message {
+  color: #dc2626;
+  font-size: 13px;
+}
+
+.create-button {
+  background-color: #9f1239 !important;
+  color: white !important;
+}
+
+mat-dialog-actions {
+  padding: 16px 24px;
+}

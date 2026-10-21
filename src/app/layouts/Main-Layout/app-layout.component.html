@@ -1,107 +1,125 @@
+
 <div class="layout-shell" [class.dark-theme]="theme() === 'dark'">
   <div class="shell-frame">
+
+    <!-- ================= TOPBAR ================= -->
+
     <header class="topbar-surface">
+
       <div class="topbar-brand">
         <button
           type="button"
           class="topbar-brand-button"
           (click)="toggleDrawer()"
           [matTooltip]="drawerToggleLabel()"
+          aria-label="Toggle navigation"
         >
           <span class="topbar-brand-icon">
             <mat-icon>dashboard_customize</mat-icon>
           </span>
 
-          <div class="topbar-brand-text">
+          <span class="topbar-brand-text">
             <span class="brand-name">{{ workspaceName }}</span>
-            <span class="brand-subtitle">Enterprise Workspace</span>
-          </div>
+            <span class="brand-subtitle">Scrum Management Platform</span>
+          </span>
         </button>
       </div>
-      <label class="search-shell" aria-label="Search workspace">
+
+      <label class="search-shell">
         <mat-icon>search</mat-icon>
+
         <input
           #searchInput
           type="search"
           [value]="searchQuery()"
           (input)="updateSearch(searchInput.value)"
           placeholder="Search projects..."
+          aria-label="Search projects"
         />
       </label>
 
       <div class="topbar-actions">
-        <button
-          mat-icon-button
-          class="round-action"
-          type="button"
-          [matBadge]="notificationCount"
-          matBadgeColor="primary"
-          matBadgeSize="small"
-          matBadgeOverlap="false"
-          aria-label="Notifications"
-          matTooltip="Notifications"
-        >
-          <mat-icon>notifications</mat-icon>
-        </button>
+
+<app-notification-bell
+  [userId]="currentUserId()"
+  (workspaceChanged)="refreshWorkspaces()"
+></app-notification-bell>
 
         <button
           mat-icon-button
           class="theme-button"
           type="button"
           (click)="toggleTheme()"
-          [matTooltip]="theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
-          aria-label="Switch theme"
+          [matTooltip]="theme() === 'dark' ? 'Light mode' : 'Dark mode'"
+          aria-label="Toggle theme"
         >
-          <mat-icon>{{ theme() === 'dark' ? 'dark_mode' : 'light_mode' }}</mat-icon>
+          <mat-icon>
+            {{ theme() === 'dark' ? 'light_mode' : 'dark_mode' }}
+          </mat-icon>
         </button>
 
         <button
           mat-icon-button
           class="profile-button"
-          [matMenuTriggerFor]="profileMenu"
           type="button"
+          [matMenuTriggerFor]="profileMenu"
           aria-label="Open profile menu"
         >
-          <span class="profile-avatar" aria-hidden="true">
-            {{ userName.charAt(0) }}{{ userName.split(' ')[1]?.charAt(0) ?? '' }}
+          <span class="profile-avatar">
+            {{ userName().charAt(0) }}
           </span>
         </button>
 
-        <mat-menu #profileMenu="matMenu" xPosition="before" class="profile-menu-panel">
+        <mat-menu
+          #profileMenu="matMenu"
+          xPosition="before"
+          class="profile-menu-panel"
+        >
+
           <div class="profile-menu-header">
-            <div class="profile-menu-avatar" aria-hidden="true">
-              {{ userName.charAt(0) }}{{ userName.split(' ')[1]?.charAt(0) ?? '' }}
-            </div>
+            <span class="profile-menu-avatar">
+              {{ userName().charAt(0) }}
+            </span>
+
             <div class="profile-menu-copy">
-              <div class="profile-menu-name">{{ userName }}</div>
-              <div class="profile-menu-role">{{ userRole }}</div>
+              <span class="profile-menu-name">{{ userName() }}</span>
+              <span class="profile-menu-role">{{ userRole() }}</span>
             </div>
           </div>
 
           <mat-divider></mat-divider>
 
-          <button mat-menu-item type="button">
-            <mat-icon>person</mat-icon>
+          <button mat-menu-item type="button" routerLink="/dashboard/profile">
+            <mat-icon>person_outline</mat-icon>
             <span>Profile</span>
           </button>
+
           <button mat-menu-item type="button">
             <mat-icon>settings</mat-icon>
             <span>Account Settings</span>
           </button>
+
           <button mat-menu-item type="button">
             <mat-icon>tune</mat-icon>
             <span>Preferences</span>
           </button>
+
           <mat-divider></mat-divider>
+
           <button mat-menu-item type="button" (click)="signOut()">
             <mat-icon>logout</mat-icon>
             <span>Logout</span>
           </button>
+
         </mat-menu>
+
       </div>
     </header>
 
+    <!-- ================= MAIN SHELL ================= -->
+
     <mat-sidenav-container class="workspace-shell" autosize>
+
       <mat-sidenav
         class="sidebar-surface"
         [class.collapsed]="compactNavigation()"
@@ -110,134 +128,268 @@
         [style.width]="shellWidth()"
         (closedStart)="mobileDrawerOpen.set(false)"
       >
+
         <div class="sidebar-inner">
 
+          <!-- SIDEBAR HEADING -->
+
+          <div class="sidebar-heading">
+            <span class="sidebar-heading-icon">
+              <mat-icon>layers</mat-icon>
+            </span>
+
+            @if (!compactNavigation()) {
+              <div class="sidebar-heading-copy">
+                <strong>Scrum Space</strong>
+                <small>Team collaboration</small>
+              </div>
+            }
+          </div>
+
+          <!-- CREATE WORKSPACE -->
+
+          <button
+            type="button"
+            class="create-workspace-btn"
+            (click)="openCreateWorkspaceDialog()"
+            [disabled]="currentUserId() == null"
+            matTooltip="Créer un espace"
+          >
+            <mat-icon>add</mat-icon>
+
+            @if (!compactNavigation()) {
+              <span>Créer un espace</span>
+            }
+          </button>
+
+          <!-- NAVIGATION -->
 
           <nav class="nav-section" aria-label="Primary navigation">
-            <div class="nav-sections">
-              <a
-                class="nav-link nav-link-root"
-                routerLink="/dashboard"
-                routerLinkActive="is-active"
-                [routerLinkActiveOptions]="{ exact: true }"
-                (click)="closeDrawerOnMobile()"
-              >
-                <mat-icon>space_dashboard</mat-icon>
-                @if (!compactNavigation()) {
-                  <span>Dashboard</span>
-                }
-              </a>
+
+            @if (!compactNavigation()) {
+              <div class="nav-section-label">GENERAL</div>
+            }
+
+            <!-- GLOBAL DASHBOARD -->
+
+            <a
+              class="nav-link nav-link-root"
+              routerLink="/dashboard"
+              routerLinkActive="is-active"
+              [routerLinkActiveOptions]="{ exact: true }"
+              (click)="closeDrawerOnMobile()"
+              matTooltip="Dashboard"
+            >
+              <mat-icon>space_dashboard</mat-icon>
+
+              @if (!compactNavigation()) {
+                <span>Dashboard</span>
+              }
+            </a>
+
+            <!-- WORKSPACE SECTION -->
+
+            <div class="workspace-section">
+
+              @if (!compactNavigation()) {
+                <div class="nav-section-label workspace-section-label">
+                  <span>MY WORKSPACES</span>
+
+                  <span class="workspace-count">
+                    {{ workspaces().length }}
+                  </span>
+                </div>
+              }
 
               <section
-                class="nav-group"
+                class="nav-group workspace-group"
                 [class.expanded]="isGroupExpanded('workspace')"
-                style="--nav-index: 0"
               >
+
                 <button
                   type="button"
                   class="nav-link nav-group-button"
                   (click)="toggleGroup('workspace')"
+                  matTooltip="Workspaces"
                 >
-                  <mat-icon>workspaces</mat-icon>
+                  <mat-icon>folder_open</mat-icon>
+
                   @if (!compactNavigation()) {
-                    <span>Workspace</span>
-                  }
-                  @if (!compactNavigation()) {
+                    <span>Workspaces</span>
                     <mat-icon class="nav-chevron">expand_more</mat-icon>
                   }
                 </button>
 
                 <div class="nav-children-viewport">
                   <div class="nav-children">
+
                     @if (workspaceLoading()) {
-                      <div class="nav-placeholder" aria-live="polite">Loading workspaces...</div>
+                      <div class="nav-placeholder">
+                        Loading workspaces...
+                      </div>
                     } @else if (workspaceError()) {
-                      <div class="nav-placeholder nav-placeholder-error" aria-live="polite">
+                      <div class="nav-placeholder nav-placeholder-error">
                         {{ workspaceError() }}
                       </div>
                     } @else if (workspaceNavItems().length > 0) {
-                      @for (workspace of workspaceNavItems(); track workspace.id; let workspaceIndex = $index) {
+
+                      @for (
+                        workspace of workspaceNavItems();
+                        track workspace.id;
+                        let workspaceIndex = $index
+                      ) {
+
                         <a
-                          class="nav-link nav-child-link"
+                          class="nav-link nav-child-link workspace-item"
                           [style.--nav-index]="workspaceIndex"
                           [routerLink]="workspace.route"
                           routerLinkActive="is-active"
-                          [routerLinkActiveOptions]="{ exact: workspace.exact ?? false }"
+                          [routerLinkActiveOptions]="{
+                            exact: workspace.exact ?? false
+                          }"
                           (click)="closeDrawerOnMobile()"
+                          [matTooltip]="workspace.label"
                         >
                           <mat-icon>{{ workspace.icon }}</mat-icon>
+
                           @if (!compactNavigation()) {
-                            <span>{{ workspace.label }}</span>
+                            <span class="workspace-item-name">
+                              {{ workspace.label }}
+                            </span>
                           }
                         </a>
+
                       }
+
                     } @else {
-                      <div class="nav-placeholder">No workspaces available</div>
+                      <div class="nav-placeholder empty-workspaces">
+                        <mat-icon>folder_off</mat-icon>
+
+                        @if (!compactNavigation()) {
+                          <span>Aucun espace pour le moment</span>
+                        }
+                      </div>
                     }
+
                   </div>
                 </div>
+
+              </section>
+            </div>
+
+            <!-- OTHER NAVIGATION GROUPS -->
+
+            @if (!compactNavigation()) {
+              <div class="nav-section-label tools-section-label">
+                TOOLS & MANAGEMENT
+              </div>
+            }
+
+            @for (group of navItems; track group.id; let groupIndex = $index) {
+
+              <section
+                class="nav-group"
+                [class.expanded]="isGroupExpanded(group.id)"
+                [style.--nav-index]="groupIndex"
+              >
+
+                <button
+                  type="button"
+                  class="nav-link nav-group-button"
+                  (click)="toggleGroup(group.id)"
+                  [matTooltip]="group.label"
+                >
+                  <mat-icon>{{ group.icon }}</mat-icon>
+
+                  @if (!compactNavigation()) {
+                    <span>{{ group.label }}</span>
+                    <mat-icon class="nav-chevron">expand_more</mat-icon>
+                  }
+                </button>
+
+                <div class="nav-children-viewport">
+                  <div class="nav-children">
+
+                    @for (
+                      child of group.children;
+                      track child.id;
+                      let childIndex = $index
+                    ) {
+
+                      <a
+                        class="nav-link nav-child-link"
+                        [style.--nav-index]="childIndex"
+                        [routerLink]="child.route"
+                        routerLinkActive="is-active"
+                        [routerLinkActiveOptions]="{
+                          exact: child.exact ?? false
+                        }"
+                        (click)="closeDrawerOnMobile()"
+                        [matTooltip]="child.label"
+                      >
+                        <mat-icon>{{ child.icon }}</mat-icon>
+
+                        @if (!compactNavigation()) {
+                          <span>{{ child.label }}</span>
+                        }
+                      </a>
+
+                    }
+
+                  </div>
+                </div>
+
               </section>
 
-              @for (group of navItems; track group.id; let groupIndex = $index) {
-                <section
-                  class="nav-group"
-                  [class.expanded]="isGroupExpanded(group.id)"
-                  [style.--nav-index]="groupIndex"
-                >
-                  <button
-                    type="button"
-                    class="nav-link nav-group-button"
-                    (click)="toggleGroup(group.id)"
-                  >
-                    <mat-icon>{{ group.icon }}</mat-icon>
-                    @if (!compactNavigation()) {
-                      <span>{{ group.label }}</span>
-                    }
-                    @if (!compactNavigation()) {
-                      <mat-icon class="nav-chevron">expand_more</mat-icon>
-                    }
-                  </button>
+            }
 
-                  <div class="nav-children-viewport">
-                    <div class="nav-children">
-                      @for (child of group.children; track child.id; let childIndex = $index) {
-                        <a
-                          class="nav-link nav-child-link"
-                          [style.--nav-index]="childIndex"
-                          [routerLink]="child.route"
-                          routerLinkActive="is-active"
-                          [routerLinkActiveOptions]="{ exact: child.exact ?? false }"
-                          (click)="closeDrawerOnMobile()"
-                        >
-                          <mat-icon>{{ child.icon }}</mat-icon>
-                          @if (!compactNavigation()) {
-                            <span>{{ child.label }}</span>
-                          }
-                        </a>
-                      }
-                    </div>
-                  </div>
-                </section>
-              }
-            </div>
           </nav>
 
+          <!-- FOOTER -->
+
           <div class="sidebar-footer">
-            <button mat-stroked-button class="logout-button" type="button" (click)="signOut()">
+
+            @if (!compactNavigation()) {
+              <div class="sidebar-user">
+                <span class="sidebar-user-avatar">
+                  {{ userName().charAt(0) }}
+                </span>
+
+                <div class="sidebar-user-info">
+                  <strong>{{ userName() }}</strong>
+                  <small>{{ userRole() }}</small>
+                </div>
+              </div>
+            }
+
+            <button
+              type="button"
+              class="logout-button"
+              (click)="signOut()"
+              matTooltip="Logout"
+            >
               <mat-icon>logout</mat-icon>
+
               @if (!compactNavigation()) {
                 <span>Logout</span>
               }
             </button>
+
           </div>
+
         </div>
+
       </mat-sidenav>
+
+      <!-- ================= PAGE CONTENT ================= -->
 
       <mat-sidenav-content class="content-shell">
         <section class="content-surface">
           <router-outlet />
         </section>
       </mat-sidenav-content>
+
     </mat-sidenav-container>
+
   </div>
 </div>

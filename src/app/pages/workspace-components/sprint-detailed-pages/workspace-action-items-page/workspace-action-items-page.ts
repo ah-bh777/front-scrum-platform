@@ -1,13 +1,19 @@
+
 import {
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
   inject,
-  signal
+  signal,
+  afterNextRender,
+  Injector,
+  DestroyRef
 } from '@angular/core';
 
 import { DatePipe } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { MatCardModule } from '@angular/material/card';
 import { MatDividerModule } from '@angular/material/divider';
@@ -21,254 +27,188 @@ import {
   Blockage
 } from '../../../workspace-components/models/sprint/action-item';
 
-
 @Component({
   selector: 'app-workspace-action-items-page',
-
   standalone: true,
-
   imports: [
     DatePipe,
     MatCardModule,
     MatDividerModule,
     MatIconModule
   ],
-
   templateUrl: './workspace-action-items-page.html',
-
   styleUrl: './workspace-action-items-page.css',
-
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class WorkspaceActionItemsPage {
 
-  // =====================================================
-  // SERVICES
-  // =====================================================
+  private readonly route = inject(ActivatedRoute);
+  private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
 
-  readonly sprintService =
-    inject(SprintService);
+  readonly sprintService = inject(SprintService);
+  readonly actionItemService = inject(ActionItemService);
 
-  readonly actionItemService =
-    inject(ActionItemService);
+  readonly sprint = computed(() =>
+    this.sprintService.sprint()
+  );
 
+  readonly searchTerm = signal('');
 
-  // =====================================================
-  // SPRINT
-  // =====================================================
+  readonly selectedActionItemId = signal<number | null>(null);
 
-  readonly sprint =
-    computed(() =>
-      this.sprintService.sprint()
+  readonly loading = computed(() =>
+    this.actionItemService.loading()
+  );
+
+  readonly error = computed(() =>
+    this.actionItemService.error()
+  );
+
+  readonly actionItems = computed<ActionItem[]>(() =>
+    this.actionItemService.data()?.actionItems ?? []
+  );
+
+  readonly blockages = computed<Blockage[]>(() =>
+    this.actionItemService.data()?.blockages ?? []
+  );
+
+  readonly selectedActionItem = computed(() => {
+    const id = this.selectedActionItemId();
+
+    if (id === null) {
+      return null;
+    }
+
+    return this.actionItems().find(item => item.id === id) ?? null;
+  });
+
+  readonly actionItemNotFound = computed(() => {
+    const id = this.selectedActionItemId();
+
+    return (
+      id !== null &&
+      !this.loading() &&
+      !this.error() &&
+      this.actionItemService.data() !== null &&
+      this.selectedActionItem() === null
     );
+  });
 
+  readonly filteredActionItems = computed(() => {
+    const term = this.searchTerm().trim().toLowerCase();
 
-  // =====================================================
-  // SEARCH
-  // =====================================================
+    if (!term) {
+      return this.actionItems();
+    }
 
-  readonly searchTerm =
-    signal('');
+    return this.actionItems().filter(item => {
+      const title = item.titre ?? '';
+      const description = item.description ?? '';
+      const assignee = this.getUserFullName(item.assigneA);
+      const creator = this.getUserFullName(item.createur);
 
-
-  // =====================================================
-  // LOADING / ERROR
-  // =====================================================
-
-  readonly loading =
-    computed(() =>
-      this.actionItemService.loading()
-    );
-
-  readonly error =
-    computed(() =>
-      this.actionItemService.error()
-    );
-
-
-  // =====================================================
-  // ACTION ITEMS
-  // =====================================================
-
-  readonly actionItems =
-    computed<ActionItem[]>(() =>
-      this.actionItemService.data()?.actionItems ?? []
-    );
-
-
-  // =====================================================
-  // BLOCKAGES
-  // =====================================================
-
-  readonly blockages =
-    computed<Blockage[]>(() =>
-      this.actionItemService.data()?.blockages ?? []
-    );
-
-
-  // =====================================================
-  // FILTERED ACTION ITEMS
-  // =====================================================
-
-  readonly filteredActionItems =
-    computed(() => {
-
-      const term =
-        this.searchTerm()
-          .trim()
-          .toLowerCase();
-
-      if (!term) {
-        return this.actionItems();
-      }
-
-      return this.actionItems()
-        .filter(item => {
-
-          const title =
-            item.titre ?? '';
-
-          const description =
-            item.description ?? '';
-
-          const assignee =
-            this.getUserFullName(item.assigneA);
-
-          const creator =
-            this.getUserFullName(item.createur);
-
-          return (
-            title.toLowerCase().includes(term) ||
-            description.toLowerCase().includes(term) ||
-            assignee.toLowerCase().includes(term) ||
-            creator.toLowerCase().includes(term)
-          );
-
-        });
-
+      return (
+        title.toLowerCase().includes(term) ||
+        description.toLowerCase().includes(term) ||
+        assignee.toLowerCase().includes(term) ||
+        creator.toLowerCase().includes(term)
+      );
     });
+  });
 
+  readonly filteredBlockages = computed(() => {
+    const term = this.searchTerm().trim().toLowerCase();
 
-  // =====================================================
-  // FILTERED BLOCKAGES
-  // =====================================================
+    if (!term) {
+      return this.blockages();
+    }
 
-  readonly filteredBlockages =
-    computed(() => {
+    return this.blockages().filter(blockage => {
+      const content = blockage.contenu ?? '';
+      const participant = blockage.participant?.pseudo ?? '';
+      const userName = this.getUserFullName(blockage.utilisateur);
+      const storyTitle = blockage.userStory?.titre ?? '';
 
-      const term =
-        this.searchTerm()
-          .trim()
-          .toLowerCase();
-
-      if (!term) {
-        return this.blockages();
-      }
-
-      return this.blockages()
-        .filter(blockage => {
-
-          const content =
-            blockage.contenu ?? '';
-
-          const participant =
-            blockage.participant?.pseudo ?? '';
-
-          const userName =
-            this.getUserFullName(
-              blockage.utilisateur
-            );
-
-          const storyTitle =
-            blockage.userStory?.titre ?? '';
-
-          return (
-            content.toLowerCase().includes(term) ||
-            participant.toLowerCase().includes(term) ||
-            userName.toLowerCase().includes(term) ||
-            storyTitle.toLowerCase().includes(term)
-          );
-
-        });
-
+      return (
+        content.toLowerCase().includes(term) ||
+        participant.toLowerCase().includes(term) ||
+        userName.toLowerCase().includes(term) ||
+        storyTitle.toLowerCase().includes(term)
+      );
     });
+  });
 
+  readonly totalActionItems = computed(() =>
+    this.filteredActionItems().length
+  );
 
-  // =====================================================
-  // COUNTS
-  // =====================================================
+  readonly totalBlockages = computed(() =>
+    this.filteredBlockages().length
+  );
 
-  readonly totalActionItems =
-    computed(() =>
-      this.filteredActionItems().length
-    );
-
-  readonly totalBlockages =
-    computed(() =>
-      this.filteredBlockages().length
-    );
-
-  readonly totalItems =
-    computed(() =>
-      this.totalActionItems() +
-      this.totalBlockages()
-    );
-
-
-  // =====================================================
-  // LOAD DATA
-  // =====================================================
+  readonly totalItems = computed(() =>
+    this.totalActionItems() + this.totalBlockages()
+  );
 
   constructor() {
-
     effect(() => {
-
-      const sprint =
-        this.sprint();
-
-      const sprintId =
-        sprint?.sprintId;
+      const sprintId = this.sprint()?.sprintId;
 
       if (!sprintId) {
         return;
       }
 
-      this.actionItemService
-        .loadActionItems(sprintId);
-
+      this.actionItemService.loadActionItems(sprintId);
     });
 
+    this.route.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(params => {
+        const rawId = params.get('actionItemId');
+        const id = rawId === null ? null : Number(rawId);
+
+        this.selectedActionItemId.set(
+          id !== null && Number.isSafeInteger(id) && id > 0
+            ? id
+            : null
+        );
+
+        this.searchTerm.set('');
+      });
+
+    effect(() => {
+      const item = this.selectedActionItem();
+
+      if (!item || this.loading()) {
+        return;
+      }
+
+      afterNextRender(() => {
+        const element = document.getElementById(
+          `action-item-${item.id}`
+        );
+
+        if (element instanceof HTMLDetailsElement) {
+          element.open = true;
+
+          element.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+          });
+        }
+      }, { injector: this.injector });
+    });
   }
 
-
-  // =====================================================
-  // SEARCH
-  // =====================================================
-
-  setSearchTerm(
-    event: Event
-  ): void {
-
-    const input =
-      event.target as HTMLInputElement;
-
-    this.searchTerm.set(
-      input.value
-    );
-
+  setSearchTerm(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.searchTerm.set(input.value);
   }
-
 
   resetFilters(): void {
-
     this.searchTerm.set('');
-
   }
-
-
-  // =====================================================
-  // USER NAME
-  // =====================================================
 
   getUserFullName(
     user:
@@ -279,31 +219,19 @@ export class WorkspaceActionItemsPage {
       | null
       | undefined
   ): string {
-
     if (!user) {
       return '';
     }
 
-    return `
-      ${user.prenom ?? ''}
-      ${user.nom ?? ''}
-    `
+    return `${user.prenom ?? ''} ${user.nom ?? ''}`
       .trim()
       .replace(/\s+/g, ' ');
-
   }
-
-
-  // =====================================================
-  // ACTION ITEM STATUS LABEL
-  // =====================================================
 
   getActionItemStatusLabel(
     status: string | null | undefined
   ): string {
-
     switch (status) {
-
       case 'A_FAIRE':
       case 'TODO':
         return 'À faire';
@@ -322,22 +250,13 @@ export class WorkspaceActionItemsPage {
 
       default:
         return status ?? 'Non défini';
-
     }
-
   }
-
-
-  // =====================================================
-  // ACTION ITEM STATUS ICON
-  // =====================================================
 
   getActionItemStatusIcon(
     status: string | null | undefined
   ): string {
-
     switch (status) {
-
       case 'A_FAIRE':
       case 'TODO':
         return 'radio_button_unchecked';
@@ -356,22 +275,13 @@ export class WorkspaceActionItemsPage {
 
       default:
         return 'help_outline';
-
     }
-
   }
-
-
-  // =====================================================
-  // ACTION ITEM STATUS CLASS
-  // =====================================================
 
   getActionItemStatusClass(
     status: string | null | undefined
   ): string {
-
     switch (status) {
-
       case 'A_FAIRE':
       case 'TODO':
         return 'todo';
@@ -390,89 +300,42 @@ export class WorkspaceActionItemsPage {
 
       default:
         return 'unknown';
-
     }
-
   }
-
-
-  // =====================================================
-  // DEADLINE
-  // =====================================================
 
   isOverdue(
     echeance: string | null | undefined
   ): boolean {
-
     if (!echeance) {
       return false;
     }
 
-    const deadline =
-      new Date(echeance);
+    const deadline = new Date(echeance);
+    const today = new Date();
 
-    const today =
-      new Date();
-
-    today.setHours(
-      0,
-      0,
-      0,
-      0
-    );
+    today.setHours(0, 0, 0, 0);
 
     return deadline < today;
-
   }
 
-
-  // =====================================================
-  // BLOCKAGE PARTICIPANT
-  // =====================================================
-
-  getBlockageName(
-    blockage: Blockage
-  ): string {
-
+  getBlockageName(blockage: Blockage): string {
     if (blockage.participant?.pseudo) {
       return blockage.participant.pseudo;
     }
 
-    return this.getUserFullName(
-      blockage.utilisateur
-    );
-
+    return this.getUserFullName(blockage.utilisateur);
   }
 
+  getBlockageInitial(blockage: Blockage): string {
+    const name = this.getBlockageName(blockage);
 
-  // =====================================================
-  // BLOCKAGE INITIAL
-  // =====================================================
-
-  getBlockageInitial(
-    blockage: Blockage
-  ): string {
-
-    const name =
-      this.getBlockageName(blockage);
-
-    return name
-      .charAt(0)
-      .toUpperCase();
-
+    return name.charAt(0).toUpperCase();
   }
-
-
-  // =====================================================
-  // SESSION STATUS
-  // =====================================================
 
   getSessionStatusLabel(
     status: string | null | undefined
   ): string {
-
     switch (status) {
-
       case 'ACTIVE':
         return 'Active';
 
@@ -484,9 +347,6 @@ export class WorkspaceActionItemsPage {
 
       default:
         return status ?? '';
-
     }
-
   }
-
 }

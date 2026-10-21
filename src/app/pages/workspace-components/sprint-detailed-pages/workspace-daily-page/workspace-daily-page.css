@@ -2159,3 +2159,1230 @@ mat-icon {
 :host-context(html[data-theme='dark']) .daily-session-error p {
   color: #9ca3af;
 }
+
+/* ===================================================== */
+/* START DAILY MEETING */
+/* ===================================================== */
+
+.session-actions {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: stretch;
+
+  margin: 2px 0 4px;
+}
+
+.start-meeting-button {
+  width: 100%;
+  min-height: 58px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  padding: 0 24px;
+
+  border: none;
+  border-radius: 8px;
+
+  background: #9f1239;
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+
+  box-shadow:
+    0 3px 8px rgba(159, 18, 57, 0.18);
+
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.start-meeting-button mat-icon {
+  width: 22px;
+  height: 22px;
+
+  font-size: 22px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.start-meeting-button:hover {
+  background: #881337;
+
+  box-shadow:
+    0 5px 14px rgba(159, 18, 57, 0.25);
+
+  transform: translateY(-1px);
+}
+
+.start-meeting-button:active {
+  background: #881337;
+
+  box-shadow:
+    0 2px 5px rgba(159, 18, 57, 0.18);
+
+  transform: translateY(0);
+}
+
+.start-meeting-button:focus-visible {
+  outline: 2px solid #9f1239;
+  outline-offset: 3px;
+}
+
+
+/* ===================================================== */
+/* DARK MODE */
+/* ===================================================== */
+
+:host-context(html[data-theme='dark']) .start-meeting-button {
+  background: #9f1239;
+  color: #ffffff;
+
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+:host-context(html[data-theme='dark']) .start-meeting-button:hover {
+  background: #be123c;
+
+  box-shadow:
+    0 5px 14px rgba(190, 18, 60, 0.25);
+}
+
+
+/* ===================================================== */
+/* MOBILE */
+/* ===================================================== */
+
+@media (max-width: 600px) {
+
+  .session-actions {
+    margin: 0;
+  }
+
+  .start-meeting-button {
+    min-height: 54px;
+
+    font-size: 13px;
+
+    border-radius: 8px;
+  }
+
+  .start-meeting-button mat-icon {
+    width: 20px;
+    height: 20px;
+
+    font-size: 20px;
+  }
+
+}
+
+/* ===================================================== */
+/* NEW DAILY NOTIFICATION */
+/* ===================================================== */
+
+.new-daily-notification {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  box-sizing: border-box;
+
+  border: 1px solid #fecdd3;
+  border-left: 3px solid #9f1239;
+  border-radius: 8px;
+
+  background: #fff1f2;
+
+  box-shadow:
+    0 3px 10px rgba(159, 18, 57, 0.08);
+
+  animation: new-daily-slide-in 0.2s ease-out;
+}
+
+/* ===================================================== */
+/* NOTIFICATION ICON */
+/* ===================================================== */
+
+.new-daily-notification-icon {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 8px;
+
+  background: #9f1239;
+  color: #ffffff;
+}
+
+.new-daily-notification-icon mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+/* ===================================================== */
+/* NOTIFICATION CONTENT */
+/* ===================================================== */
+
+.new-daily-notification-content {
+  min-width: 0;
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.new-daily-notification-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.new-daily-notification-title strong {
+  color: #881337;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.new-daily-notification-content p {
+  margin: 0;
+
+  color: #6b7280;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ===================================================== */
+/* LIVE BADGE */
+/* ===================================================== */
+
+.new-daily-badge {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 4px 7px;
+
+  border-radius: 999px;
+
+  background: #9f1239;
+  color: #ffffff;
+
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+/* ===================================================== */
+/* DAILY TITLE */
+/* ===================================================== */
+
+.new-daily-title {
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-top: 2px;
+  padding: 8px 10px;
+
+  border: 1px solid #fecdd3;
+  border-radius: 6px;
+
+  background: #ffffff;
+  color: #374151;
+}
+
+.new-daily-title mat-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+
+  font-size: 16px;
+  color: #9f1239;
+}
+
+.new-daily-title span {
+  min-width: 0;
+
+  overflow: hidden;
+
+  color: #374151;
+  font-size: 11px;
+  font-weight: 600;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ===================================================== */
+/* ACTIONS */
+/* ===================================================== */
+
+.new-daily-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin-top: 3px;
+}
+
+/* ===================================================== */
+/* JOIN BUTTON */
+/* ===================================================== */
+
+.new-daily-join-button {
+  min-height: 32px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+
+  padding: 0 11px;
+
+  border: none;
+  border-radius: 6px;
+
+  background: #9f1239;
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.new-daily-join-button mat-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+}
+
+.new-daily-join-button:hover {
+  background: #881337;
+
+  box-shadow:
+    0 3px 8px rgba(159, 18, 57, 0.18);
+
+  transform: translateY(-1px);
+}
+
+.new-daily-join-button:active {
+  transform: translateY(0);
+}
+
+.new-daily-join-button:focus-visible {
+  outline: 2px solid #9f1239;
+  outline-offset: 2px;
+}
+
+/* ===================================================== */
+/* IGNORE BUTTON */
+/* ===================================================== */
+
+.new-daily-ignore-button {
+  min-height: 32px;
+
+  padding: 0 10px;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+
+  background: #ffffff;
+  color: #6b7280;
+
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.new-daily-ignore-button:hover {
+  border-color: #d1d5db;
+  background: #f9fafb;
+  color: #374151;
+}
+
+/* ===================================================== */
+/* CLOSE BUTTON */
+/* ===================================================== */
+
+.new-daily-close {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 5px;
+
+  background: transparent;
+  color: #9ca3af;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.new-daily-close mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.new-daily-close:hover {
+  background: #ffe4e6;
+  color: #881337;
+}
+
+/* ===================================================== */
+/* ANIMATION */
+/* ===================================================== */
+
+@keyframes new-daily-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ===================================================== */
+/* DARK MODE */
+/* ===================================================== */
+
+:host-context(html[data-theme='dark'])
+.new-daily-notification {
+  border-color: rgba(251, 113, 133, 0.25);
+  border-left-color: #fb7185;
+
+  background: rgba(159, 18, 57, 0.10);
+
+  box-shadow:
+    0 3px 12px rgba(0, 0, 0, 0.20);
+}
+
+:host-context(html[data-theme='dark'])
+.new-daily-notification-icon {
+  background: #9f1239;
+  color: #ffffff;
+}
+
+:host-context(html[data-theme='dark'])
+.new-daily-notification-title strong {
+  color: #fda4af;
+}
+
+:host-context(html[data-theme='dark'])
+.new-daily-notification-content p {
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark'])
+.new-daily-title {
+  border-color: #374151;
+  background: #111827;
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark'])
+.new-daily-title mat-icon {
+  color: #fb7185;
+}
+
+:host-context(html[data-theme='dark'])
+.new-daily-title span {
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark'])
+.new-daily-ignore-button {
+  border-color: #374151;
+  background: #111827;
+  color: #9ca3af;
+}
+
+:host-context(html[data-theme='dark'])
+.new-daily-ignore-button:hover {
+  border-color: #4b5563;
+  background: #1f2937;
+  color: #e5e7eb;
+}
+
+:host-context(html[data-theme='dark'])
+.new-daily-close:hover {
+  background: rgba(251, 113, 133, 0.12);
+  color: #fda4af;
+}
+
+/* ===================================================== */
+/* MOBILE */
+/* ===================================================== */
+
+@media (max-width: 600px) {
+  .new-daily-notification {
+    gap: 10px;
+    padding: 13px 14px;
+  }
+
+  .new-daily-notification-icon {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .new-daily-notification-icon mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+
+  .new-daily-notification-title strong {
+    font-size: 12px;
+  }
+
+  .new-daily-notification-content p {
+    font-size: 10px;
+  }
+
+  .new-daily-actions {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 400px) {
+  .new-daily-notification {
+    gap: 8px;
+    padding: 12px;
+  }
+
+  .new-daily-notification-icon {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+
+  .new-daily-notification-icon mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+
+  .new-daily-close {
+    width: 22px;
+    height: 22px;
+    flex-basis: 22px;
+  }
+
+  .new-daily-title {
+    padding: 7px 8px;
+  }
+}
+
+/* =========================================================
+   ACTIVE DAILY BANNER
+   ========================================================= */
+
+.active-daily-banner {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 18px 20px;
+  margin-bottom: 24px;
+
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  border-radius: 14px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(34, 197, 94, 0.08),
+    rgba(16, 185, 129, 0.04)
+  );
+
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.06);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.active-daily-banner:hover {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.09);
+}
+
+
+/* =========================================================
+   ICON
+   ========================================================= */
+
+.active-daily-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  border-radius: 12px;
+
+  background: rgba(34, 197, 94, 0.14);
+  color: #16a34a;
+}
+
+.active-daily-icon mat-icon {
+  font-size: 25px;
+  width: 25px;
+  height: 25px;
+}
+
+
+/* =========================================================
+   CONTENT
+   ========================================================= */
+
+.active-daily-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.active-daily-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-bottom: 6px;
+}
+
+.active-daily-title-row strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: #166534;
+}
+
+
+/* =========================================================
+   ACTIVE BADGE
+   ========================================================= */
+
+.active-daily-badge {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 3px 8px;
+
+  border-radius: 999px;
+
+  background: rgba(34, 197, 94, 0.14);
+
+  color: #15803d;
+
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   DAILY TITLE
+   ========================================================= */
+
+.active-daily-session-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  margin-bottom: 5px;
+
+  color: #374151;
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.active-daily-session-title mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+
+  color: #16a34a;
+}
+
+.active-daily-content p {
+  margin: 0;
+
+  color: #6b7280;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+
+/* =========================================================
+   JOIN BUTTON
+   ========================================================= */
+
+.active-daily-actions {
+  display: flex;
+  align-items: center;
+
+  flex-shrink: 0;
+}
+
+.active-daily-join-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 40px;
+  padding: 0 18px;
+
+  border: none;
+  border-radius: 9px;
+
+  background: #16a34a;
+  color: white;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.active-daily-join-button:hover {
+  background: #15803d;
+
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 4px 10px rgba(22, 163, 74, 0.25);
+}
+
+.active-daily-join-button:active {
+  transform: translateY(0);
+}
+
+.active-daily-join-button mat-icon {
+  width: 18px;
+  height: 18px;
+
+  font-size: 18px;
+}
+
+
+/* =========================================================
+   DARK MODE
+   ========================================================= */
+
+.dark-theme .active-daily-banner {
+  border-color: rgba(74, 222, 128, 0.25);
+
+  background: linear-gradient(
+    135deg,
+    rgba(34, 197, 94, 0.12),
+    rgba(16, 185, 129, 0.06)
+  );
+
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+.dark-theme .active-daily-icon {
+  background: rgba(74, 222, 128, 0.12);
+  color: #4ade80;
+}
+
+.dark-theme .active-daily-title-row strong {
+  color: #86efac;
+}
+
+.dark-theme .active-daily-badge {
+  background: rgba(74, 222, 128, 0.12);
+  color: #86efac;
+}
+
+.dark-theme .active-daily-session-title {
+  color: #e5e7eb;
+}
+
+.dark-theme .active-daily-session-title mat-icon {
+  color: #4ade80;
+}
+
+.dark-theme .active-daily-content p {
+  color: #9ca3af;
+}
+
+.dark-theme .active-daily-join-button {
+  background: #16a34a;
+}
+
+.dark-theme .active-daily-join-button:hover {
+  background: #15803d;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 768px) {
+  .active-daily-banner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+
+    gap: 14px;
+
+    padding: 16px;
+  }
+
+  .active-daily-content {
+    flex: 1;
+    min-width: 220px;
+  }
+
+  .active-daily-actions {
+    width: 100%;
+
+    margin-left: 62px;
+  }
+
+  .active-daily-join-button {
+    width: 100%;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .active-daily-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .active-daily-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .active-daily-title-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .active-daily-actions {
+    margin-left: 0;
+  }
+
+  .active-daily-join-button {
+    width: 100%;
+  }
+}
+
+.session-report-actions { display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 16px;border-top:1px solid #f0f0f0;background:#fafafa; }
+.session-report-button { display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:0 13px;border:1px solid #9f1239;border-radius:7px;background:#9f1239;color:#fff;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s; }
+.session-report-button:hover:not(:disabled) { background:#881337;border-color:#881337; }
+.session-report-button:disabled { opacity:.65;cursor:wait; }
+.session-report-button mat-icon { width:17px;height:17px;font-size:17px;line-height:17px; }
+.session-report-error { color:#be123c;font-size:11px; }
+@media(max-width:480px) { .session-report-button { width:100%; } }
+
+
+
+/* =========================================
+   SESSION HEADER — TITLE + PDF BUTTON
+   ========================================= */
+
+.session-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 14px 16px;
+}
+
+/* Override existing session-title padding */
+.session-heading .session-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+}
+
+.session-title-content {
+  min-width: 0;
+}
+
+/* PDF button aligned with Daily title */
+.session-heading .session-report-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+/* Preserve original rose button */
+.session-heading .session-report-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 15px;
+  border: none;
+  border-radius: 7px;
+  background: #9f1239;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s ease;
+}
+
+.session-heading .session-report-button:hover:not(:disabled) {
+  background: #881337;
+}
+
+.session-heading .session-report-button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.session-heading .session-report-button mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+/* Keep the dates readable */
+.session-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.session-info-item {
+  min-width: 180px;
+}
+
+.session-info-item .info-value {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Download error */
+.session-report-error {
+  display: block;
+  padding: 0 16px 12px;
+  color: #dc2626;
+  font-size: 12px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .session-heading {
+    align-items: flex-start;
+  }
+
+  .session-heading .session-report-actions {
+    width: 100%;
+  }
+
+  .session-heading .session-report-button {
+    width: 100%;
+  }
+
+  .session-info-item {
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+    border-right: none;
+  }
+}
+
+
+/* =========================================
+   DAILY HISTORY TOOLBAR
+   ========================================= */
+
+.daily-history-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 4px 0;
+}
+
+.daily-history-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.daily-history-heading h2 {
+  margin: 0;
+  color: #1f2937;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.daily-history-heading > span {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #6b7280;
+  font-size: 11px;
+}
+
+.daily-history-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 320px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.daily-history-search:focus-within {
+  border-color: #9f1239;
+}
+
+.daily-history-search > mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+  color: #9ca3af;
+}
+
+.daily-history-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #374151;
+  font: inherit;
+  font-size: 12px;
+}
+
+.daily-history-search button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: none;
+  background: transparent;
+  color: #9ca3af;
+  cursor: pointer;
+}
+
+.daily-history-search button mat-icon {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
+
+/* =========================================
+   PAGINATION
+   ========================================= */
+
+.daily-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 0 4px;
+}
+
+.daily-pagination-info {
+  color: #9ca3af;
+  font-size: 11px;
+}
+
+.daily-pagination-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.daily-page-number,
+.daily-page-arrow {
+  min-width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border: 1px solid #e5e7eb;
+  border-radius: 7px;
+  background: #fff;
+  color: #6b7280;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+
+.daily-page-number:hover:not(:disabled),
+.daily-page-arrow:hover:not(:disabled) {
+  border-color: #fecdd3;
+  background: #fff1f2;
+  color: #9f1239;
+}
+
+.daily-page-number.is-active {
+  border-color: #9f1239;
+  background: #9f1239;
+  color: #fff;
+  font-weight: 600;
+}
+
+.daily-page-arrow:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.daily-page-arrow mat-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+/* =========================================
+   NO RESULTS
+   ========================================= */
+
+.daily-history-no-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 16px;
+  border: 1px dashed #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #6b7280;
+  text-align: center;
+  font-size: 12px;
+}
+
+.daily-history-no-results > mat-icon {
+  color: #9ca3af;
+}
+
+.daily-history-no-results strong {
+  color: #374151;
+  font-size: 14px;
+}
+
+.daily-history-no-results button {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border: 1px solid #fecdd3;
+  border-radius: 6px;
+  background: #fff1f2;
+  color: #9f1239;
+  cursor: pointer;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 600px) {
+  .daily-history-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .daily-history-search {
+    max-width: none;
+  }
+
+  .daily-pagination {
+    justify-content: center;
+  }
+
+  .daily-pagination-info {
+    width: 100%;
+    text-align: center;
+  }
+}
+  

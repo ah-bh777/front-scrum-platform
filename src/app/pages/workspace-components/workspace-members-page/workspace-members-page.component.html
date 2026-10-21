@@ -1,313 +1,260 @@
 <section class="members-page">
+  <header class="members-header">
+    <div class="header-info">
+      <div class="header-icon">
+        <mat-icon>groups</mat-icon>
+      </div>
 
-  <!-- =====================================================
-       HEADER
-  ====================================================== -->
-
-  <div class="content-header">
-
-    <div>
-
-      <h2>
-
-        <mat-icon>
-          groups
-        </mat-icon>
-
-        Membres
-
-      </h2>
-
-      <p>
-        Consultez les membres de cet espace et leurs rôles.
-      </p>
-
+      <div>
+        <h2>Membres de l'espace</h2>
+        <p>Gérez les personnes qui collaborent dans cet espace.</p>
+      </div>
     </div>
 
-
-    <span class="content-count">
-
-      <mat-icon>
-        people
-      </mat-icon>
-
-      <span>
-        {{ filteredMembers().length }}
+    <div class="header-actions">
+      <span class="members-count">
+        {{ members().length }}
+        {{ members().length > 1 ? 'membres' : 'membre' }}
       </span>
 
-      <span>
-        {{
-          filteredMembers().length === 1
-            ? 'membre'
-            : 'membres'
-        }}
-      </span>
+      @if (isScrumMaster()) {
+        <button
+          type="button"
+          class="invite-button"
+          (click)="showInviteForm.set(!showInviteForm())"
+          [disabled]="actionLoading()"
+        >
+          <mat-icon>person_add</mat-icon>
+          Inviter un membre
+        </button>
+      }
 
-    </span>
+      @if (currentMember() && !isScrumMaster()) {
+        <button
+          type="button"
+          class="leave-button"
+          (click)="leaveWorkspace()"
+          [disabled]="actionLoading()"
+        >
+          <mat-icon>logout</mat-icon>
+          Quitter l'espace
+        </button>
+      }
+    </div>
+  </header>
 
-  </div>
-
-
-  <!-- =====================================================
-       SEARCH
-  ====================================================== -->
-
-  <div class="search-row">
-
-    <div class="search-box">
-
-      <mat-icon>
-        search
-      </mat-icon>
-
-      <input
-        type="text"
-        placeholder="Rechercher un membre..."
-        [value]="searchTerm()"
-        (input)="setSearchTerm($event)"
-      />
-
-      @if (searchTerm()) {
+  @if (isScrumMaster() && showInviteForm()) {
+    <section class="invite-panel">
+      <div class="invite-panel-header">
+        <div>
+          <h3>Inviter un collaborateur</h3>
+          <p>Invitez un utilisateur déjà inscrit sur la plateforme.</p>
+        </div>
 
         <button
           type="button"
-          class="clear-search"
-          title="Effacer la recherche"
-          (click)="resetFilters()"
+          class="icon-button"
+          (click)="showInviteForm.set(false)"
+          aria-label="Fermer"
         >
-
-          <mat-icon>
-            close
-          </mat-icon>
-
+          <mat-icon>close</mat-icon>
         </button>
-
-      }
-
-    </div>
-
-
-    <button
-      type="button"
-      class="reset-button"
-      (click)="resetFilters()"
-    >
-
-      <mat-icon>
-        refresh
-      </mat-icon>
-
-      <span>
-        Réinitialiser
-      </span>
-
-    </button>
-
-  </div>
-
-
-  <!-- =====================================================
-       LOADING
-  ====================================================== -->
-
-  @if (loading()) {
-
-    <div class="loading-state">
-
-      <mat-icon>
-        hourglass_top
-      </mat-icon>
-
-      <span>
-        Chargement des membres...
-      </span>
-
-    </div>
-
-  }
-
-
-  <!-- =====================================================
-       ERROR
-  ====================================================== -->
-
-  @else if (error()) {
-
-    <mat-card class="error-card">
-
-      <mat-icon>
-        error_outline
-      </mat-icon>
-
-      <div>
-
-        <strong>
-          Impossible de charger les membres
-        </strong>
-
-        <p>
-          {{ error() }}
-        </p>
-
       </div>
 
-    </mat-card>
-
-  }
-
-
-  <!-- =====================================================
-       EMPTY SEARCH RESULT
-  ====================================================== -->
-
-  @else if (filteredMembers().length === 0) {
-
-    <mat-card class="empty-card">
-
-      <mat-icon>
-        person_search
-      </mat-icon>
-
-      <h3>
-        Aucun membre trouvé
-      </h3>
-
-      <p>
-
-        Aucun membre ne correspond à
-        « {{ searchTerm() }} ».
-
-      </p>
-
-      <button
-        type="button"
-        class="clear-filters-button"
-        (click)="resetFilters()"
+      <form
+        class="invite-form"
+        (ngSubmit)="submitInvitation()"
       >
+        <div class="form-field">
+          <label for="invite-email">Adresse e-mail</label>
+          <input
+            id="invite-email"
+            name="inviteEmail"
+            type="email"
+            placeholder="collaborateur@exemple.com"
+            [ngModel]="inviteEmail()"
+            (ngModelChange)="inviteEmail.set($event)"
+            required
+          />
+        </div>
 
-        Réinitialiser la recherche
+        <div class="form-field">
+          <label for="invite-role">Rôle dans l'espace</label>
+          <select
+            id="invite-role"
+            name="inviteRole"
+            [ngModel]="inviteRole()"
+            (ngModelChange)="inviteRole.set($event)"
+          >
+            <option value="MEMBRE">Membre</option>
+            <option value="PRODUCT_OWNER">Product Owner</option>
+          </select>
+        </div>
 
-      </button>
-
-    </mat-card>
-
+        <button
+          type="submit"
+          class="submit-button"
+          [disabled]="actionLoading() || !inviteEmail().trim()"
+        >
+          <mat-icon>send</mat-icon>
+          {{ actionLoading() ? 'Envoi en cours...' : "Envoyer l'invitation" }}
+        </button>
+      </form>
+    </section>
   }
 
+  @if (actionError()) {
+    <div class="error-banner" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ actionError() }}</span>
+      <button type="button" (click)="actionError.set(null)">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  }
 
-  <!-- =====================================================
-       MEMBERS
-  ====================================================== -->
-
-  @else {
-
-    <div class="members-list">
-
-      @for (
-        member of filteredMembers();
-        track member.utilisateurId
-      ) {
-
-        <mat-card class="member-card">
-
-          <div class="member-header">
-
-
-            <!-- =================================================
-                 AVATAR
-            ================================================== -->
-
-            <div class="member-identity">
-
-              <div class="avatar">
-
-                {{ getInitials(member) }}
-
-              </div>
-
-
-              <div class="member-info">
-
-                <strong>
-
-                  {{ member.prenom }}
-                  {{ member.nom }}
-
-                </strong>
-
-                <span>
-                  {{ member.email }}
-                </span>
-
-              </div>
-
-            </div>
-
-
-            <!-- =================================================
-                 META
-            ================================================== -->
-
-            <div class="member-meta">
-
-
-              <!-- ROLE -->
-
-              <span class="role-badge">
-
-                <mat-icon>
-                  {{ getRoleIcon(member.role) }}
-                </mat-icon>
-
-                <span>
-                  {{ getRoleLabel(member.role) }}
-                </span>
-
-              </span>
-
-
-              <!-- JOIN DATE -->
-
-              <span class="member-date">
-
-                <mat-icon>
-                  event
-                </mat-icon>
-
-                <span>
-
-                  Rejoint le
-                  {{ member.rejointA | date:'dd MMM yyyy' }}
-
-                </span>
-
-              </span>
-
-
-              <!-- STATUS -->
-
-              <span
-                class="status"
-                [class.status-active]="
-                  member.status === 'ACTIVE'
-                "
-              >
-
-                <span class="status-dot"></span>
-
-                {{ getStatusLabel(member.status) }}
-
-              </span>
-
-            </div>
-
-          </div>
-
-        </mat-card>
-
-      }
-
+  <section class="members-toolbar">
+    <div class="search-box">
+      <mat-icon>search</mat-icon>
+      <input
+        type="search"
+        placeholder="Rechercher un membre..."
+        [value]="searchTerm()"
+        (input)="setSearchTerm($event)"
+        aria-label="Rechercher un membre"
+      />
     </div>
 
-  }
+    @if (searchTerm()) {
+      <button
+        type="button"
+        class="reset-button"
+        (click)="resetFilters()"
+      >
+        <mat-icon>close</mat-icon>
+        Effacer
+      </button>
+    }
+  </section>
 
+  @if (loading()) {
+    <div class="members-state">
+      <mat-icon>hourglass_empty</mat-icon>
+      <p>Chargement des membres...</p>
+    </div>
+  } @else if (error()) {
+    <div class="members-state error-state">
+      <mat-icon>error_outline</mat-icon>
+      <p>{{ error() }}</p>
+
+      <button type="button" (click)="loadMembers()">
+        Réessayer
+      </button>
+    </div>
+  } @else if (filteredMembers().length === 0) {
+    <div class="members-state">
+      <mat-icon>group_off</mat-icon>
+      <h3>Aucun membre trouvé</h3>
+      <p>
+        {{
+          searchTerm()
+            ? 'Essayez une autre recherche.'
+            : 'Aucun membre à afficher pour cet espace.'
+        }}
+      </p>
+    </div>
+  } @else {
+    <div class="members-grid">
+      @for (member of filteredMembers(); track member.utilisateurId) {
+        <mat-card class="member-card">
+          <div class="member-card-top">
+            <div class="member-avatar">
+              {{ getInitials(member) }}
+            </div>
+
+            <div class="member-identity">
+              <h3>{{ member.prenom }} {{ member.nom }}</h3>
+              <p>{{ member.email }}</p>
+            </div>
+
+            @if (member.utilisateurId === currentUserId()) {
+              <span class="you-badge">Vous</span>
+            }
+          </div>
+
+          <mat-divider />
+
+          <div class="member-details">
+            <div class="detail-row">
+              <span class="detail-label">Rôle</span>
+
+              <span
+                class="role-badge"
+                [class.scrum-master]="member.role === 'SCRUM_MASTER'"
+                [class.product-owner]="member.role === 'PRODUCT_OWNER'"
+                [class.member]="member.role === 'MEMBRE'"
+              >
+                <mat-icon>{{ getRoleIcon(member.role) }}</mat-icon>
+                {{ getRoleLabel(member.role) }}
+              </span>
+            </div>
+
+            <div class="detail-row">
+              <span class="detail-label">Statut</span>
+
+              <span class="status-badge">
+                <span class="status-dot"></span>
+                {{ getStatusLabel(member.status) }}
+              </span>
+            </div>
+
+            <div class="detail-row">
+              <span class="detail-label">Membre depuis</span>
+              <span class="detail-value">
+                {{
+                  member.rejointA
+                    ? (member.rejointA | date:'dd MMM yyyy')
+                    : 'Non renseigné'
+                }}
+              </span>
+            </div>
+          </div>
+
+          @if (
+            isScrumMaster() &&
+            member.role !== 'SCRUM_MASTER' &&
+            member.utilisateurId !== currentUserId()
+          ) {
+            <mat-divider />
+
+            <div class="member-actions">
+              <label [for]="'role-' + member.utilisateurId">
+                Modifier le rôle
+              </label>
+
+              <select
+                [id]="'role-' + member.utilisateurId"
+                [value]="member.role"
+                [disabled]="actionLoading()"
+                (change)="onRoleChange(member, $event)"
+              >
+                <option value="MEMBRE">Membre</option>
+                <option value="PRODUCT_OWNER">Product Owner</option>
+              </select>
+
+              <button
+                type="button"
+                class="remove-button"
+                [disabled]="actionLoading()"
+                (click)="removeMember(member)"
+              >
+                <mat-icon>person_remove</mat-icon>
+                Retirer
+              </button>
+            </div>
+          }
+        </mat-card>
+      }
+    </div>
+  }
 </section>

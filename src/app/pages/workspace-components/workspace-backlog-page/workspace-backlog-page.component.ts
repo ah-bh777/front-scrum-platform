@@ -4,8 +4,11 @@ import {
   Component,
   OnInit,
   computed,
+  inject,
   signal
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -67,7 +70,27 @@ interface ProductBacklog {
 export class WorkspaceBacklogPageComponent implements OnInit {
 
   private readonly API_URL =
-    'http://localhost:8080/api/product-backlogs/espace/1';
+    'http://localhost:8080/api/product-backlogs/espace';
+
+  private readonly http = inject(HttpClient);
+
+  private readonly route = inject(ActivatedRoute);
+
+  private readonly routeParams = toSignal(this.route.paramMap, {
+    initialValue: this.route.snapshot.paramMap
+  });
+
+  /**
+   * Id of the workspace (Espace) currently opened in the URL.
+   *
+   * The backlog is loaded from this id, never from a fixed one.
+   */
+  readonly espaceId = computed(() => {
+    const rawId = this.routeParams().get('espaceId');
+    const id = Number(rawId);
+
+    return rawId === null || Number.isNaN(id) ? null : id;
+  });
 
   backlog = signal<ProductBacklog | null>(null);
 
@@ -112,7 +135,6 @@ export class WorkspaceBacklogPageComponent implements OnInit {
   });
 
   constructor(
-    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
@@ -121,11 +143,19 @@ export class WorkspaceBacklogPageComponent implements OnInit {
 
   loadBacklog(): void {
 
+    const espaceId = this.espaceId();
+
+    if (espaceId === null) {
+      this.error.set(true);
+      this.loading.set(false);
+      return;
+    }
+
     this.loading.set(true);
     this.error.set(false);
 
     this.http
-      .get<ProductBacklog>(this.API_URL)
+      .get<ProductBacklog>(`${this.API_URL}/${espaceId}`)
       .subscribe({
         next: data => {
           this.backlog.set(data);

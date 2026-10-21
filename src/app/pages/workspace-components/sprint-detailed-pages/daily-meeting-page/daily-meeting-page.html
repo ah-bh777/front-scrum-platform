@@ -1,0 +1,1101 @@
+
+
+<div class="daily-page">
+  <!-- ====================================================== -->
+
+  <!-- TOP BAR -->
+
+  <!-- ====================================================== -->
+  <header class="topbar">
+    <div class="topbar-left">
+
+      <button
+
+        type="button"
+
+        class="icon-button"
+
+        aria-label="Retour"
+
+        (click)="backToDailySelection()"
+
+      >
+
+        <mat-icon>arrow_back</mat-icon>
+
+      </button>
+      <span class="topbar-brand">Daily Scrum</span>
+      @if (meeting(); as daily) {
+
+        <div class="team-avatars">
+
+          @for (p of daily.participants.slice(0, 4); track p.participantId) {
+
+            <span class="top-avatar" [title]="p.pseudo">
+
+              {{ p.pseudo.slice(0, 2).toUpperCase() }}
+
+            </span>
+
+          }
+          @if (daily.participants.length > 4) {
+
+            <span class="top-avatar avatar-more">
+
+              +{{ daily.participants.length - 4 }}
+
+            </span>
+
+          }
+
+        </div>
+
+      }
+
+    </div>
+    <div class="topbar-center">
+
+      @if (meeting(); as daily) {
+
+        <mat-icon>calendar_today</mat-icon>
+
+        <span>
+
+          {{ daily.session.dateDebut | date:'EEEE d MMMM yyyy':'':'fr' }}
+
+        </span>
+
+      }
+
+    </div>
+    <div class="topbar-right">
+
+      <span
+
+        class="connection-status"
+
+        [class.connected]="websocketConnected()"
+
+      >
+
+        <span class="connection-dot"></span>
+
+        {{ websocketConnected() ? 'En direct' : 'Hors ligne' }}
+
+      </span>
+      @if (
+
+        meeting()?.session?.statut === 'ACTIVE' &&
+
+        currentParticipant()
+
+      ) {
+
+        <button
+
+          type="button"
+
+          class="header-action"
+
+          [disabled]="
+
+            leaving() ||
+
+            submissionSaving() ||
+
+            reservationSaving() ||
+
+            editSaving() ||
+
+            deletingContentId() !== null
+
+          "
+
+          (click)="leaveMeeting()"
+
+        >
+
+          <mat-icon>logout</mat-icon>
+
+          <span>Quitter</span>
+
+        </button>
+
+      }
+      @if (
+
+        meeting()?.session?.statut === 'ACTIVE' &&
+
+        isScrumMaster()
+
+      ) {
+
+        <button
+
+          type="button"
+
+          class="header-action end-action"
+
+          [disabled]="
+
+            ending() ||
+
+            submissionSaving() ||
+
+            reservationSaving() ||
+
+            editSaving() ||
+
+            deletingContentId() !== null
+
+          "
+
+          (click)="endMeeting()"
+
+        >
+
+          <mat-icon>stop_circle</mat-icon>
+
+          <span>Terminer</span>
+
+        </button>
+
+      }
+
+    </div>
+  </header>
+  <!-- ====================================================== -->
+
+  <!-- PAGE STATES -->
+
+  <!-- ====================================================== -->
+  @if (loading() && !meeting()) {
+    <div class="page-state">
+
+      <div class="loading-spinner"></div>
+
+      <h2>Chargement de la réunion…</h2>
+
+    </div>
+  } @else if (error() && !meeting()) {
+    <div class="page-state">
+
+      <mat-icon>error_outline</mat-icon>
+
+      <h2>Impossible de charger la réunion</h2>
+
+      <p>{{ error() }}</p>
+
+    </div>
+  } @else if (meeting(); as daily) {
+    <div class="daily-layout">
+      <!-- ================================================== -->
+
+      <!-- PARTICIPANTS SIDEBAR -->
+
+      <!-- ================================================== -->
+      <aside class="members-sidebar">
+        <div class="sidebar-heading">
+
+          STATUT DE L'ÉQUIPE
+
+          <span class="total-members">
+
+            {{ daily.participants.length }}
+
+          </span>
+
+        </div>
+        <!-- Submitted participants -->
+        <div class="member-group">
+          <div class="group-heading submitted-heading">
+
+            <span>
+
+              <mat-icon>check_circle</mat-icon>
+
+              Ont contribué
+
+            </span>
+
+            <span>{{ submittedCount() }}</span>
+
+          </div>
+          @for (
+
+            p of submittedParticipants();
+
+            track p.participantId
+
+          ) {
+
+            <div
+
+              class="member-item"
+
+              [class.current-user]="p.utilisateurId === utilisateurId()"
+
+            >
+
+              <span class="member-avatar">
+
+                {{ p.pseudo.slice(0, 2).toUpperCase() }}
+
+              </span>
+              <span class="member-details">
+
+                <strong>{{ p.pseudo }}</strong>
+                @if (p.roleSession === 'ANIMATEUR') {
+
+                  <small>Scrum Master</small>
+
+                }
+
+              </span>
+              <mat-icon class="member-check">
+
+                check_circle
+
+              </mat-icon>
+
+            </div>
+
+          } @empty {
+
+            <p class="empty-members">
+
+              Aucune contribution pour le moment.
+
+            </p>
+
+          }
+        </div>
+        <div class="sidebar-separator"></div>
+        <!-- Pending participants -->
+        <div class="member-group">
+          <div class="group-heading pending-heading">
+
+            <span>
+
+              <mat-icon>schedule</mat-icon>
+
+              En attente
+
+            </span>
+
+            <span>{{ notSubmittedCount() }}</span>
+
+          </div>
+          @for (
+
+            p of pendingParticipants();
+
+            track p.participantId
+
+          ) {
+
+            <div
+
+              class="member-item"
+
+              [class.current-user]="p.utilisateurId === utilisateurId()"
+
+            >
+
+              <span class="member-avatar pending-avatar">
+
+                {{ p.pseudo.slice(0, 2).toUpperCase() }}
+
+              </span>
+              <span class="member-details">
+
+                <strong>{{ p.pseudo }}</strong>
+                @if (p.roleSession === 'ANIMATEUR') {
+
+                  <small>Scrum Master</small>
+
+                }
+
+              </span>
+
+            </div>
+
+          } @empty {
+
+            <p class="empty-members">
+
+              Tout le monde a contribué.
+
+            </p>
+
+          }
+        </div>
+        <div class="sidebar-footer">
+
+          <mat-icon>groups</mat-icon>
+          <span>
+
+            <strong>{{ daily.workspace.nom }}</strong>
+
+            <small>{{ daily.sprint.nom }}</small>
+
+          </span>
+
+        </div>
+      </aside>
+      <!-- ================================================== -->
+
+      <!-- MAIN CONTENT -->
+
+      <!-- ================================================== -->
+      <main class="daily-main">
+
+        <div class="main-container">
+          <div class="page-heading">
+            <span class="eyebrow">
+
+              <mat-icon>forum</mat-icon>
+
+              DAILY STANDUP
+
+            </span>
+            <h1>
+
+              {{ daily.session.dateDebut | date:'EEEE d MMMM yyyy':'':'fr' }}
+
+            </h1>
+            <p>
+
+              {{ submittedCount() }} sur
+
+              {{ daily.participants.length }} participants ont contribué
+
+              · {{ contents().length }} contribution(s)
+
+              ·
+
+              {{
+
+                daily.session.statut === 'ACTIVE'
+
+                  ? 'Réunion active'
+
+                  : 'Réunion terminée'
+
+              }}
+
+            </p>
+          </div>
+          <!-- ============================================== -->
+
+          <!-- CONTRIBUTION CTA -->
+
+          <!-- ============================================== -->
+          @if (canSubmitContent()) {
+            <section class="submission-cta">
+              <span class="cta-icon">
+
+                <mat-icon>add</mat-icon>
+
+              </span>
+              <div class="cta-content">
+                <h2>Partagez votre standup du jour</h2>
+                <p>
+
+                  Vos réalisations d'hier, vos tâches du jour
+
+                  et vos blocages.
+
+                </p>
+                @if (contributionDrafts().length > 0) {
+
+                  <small>
+
+                    {{ contributionDrafts().length }}
+
+                    brouillon(s) en préparation.
+
+                  </small>
+
+                }
+              </div>
+              <button
+
+                type="button"
+
+                class="primary-button"
+
+                [disabled]="submissionSaving()"
+
+                (click)="openSubmissionModal()"
+
+              >
+
+                <mat-icon>
+
+                  {{ contributionDrafts().length ? 'edit' : 'add' }}
+
+                </mat-icon>
+                {{
+
+                  contributionDrafts().length
+
+                    ? 'Continuer mes contributions'
+
+                    : 'Ajouter une contribution'
+
+                }}
+
+              </button>
+            </section>
+          } @else if (hasSubmitted()) {
+            <section class="submission-cta">
+              <span class="cta-icon">
+
+                <mat-icon>check_circle</mat-icon>
+
+              </span>
+              <div class="cta-content">
+                <h2>Vos contributions ont été publiées</h2>
+                <p>
+
+                  Votre Daily a été soumis.
+
+                  Vous pouvez suivre les contributions de votre équipe.
+
+                  @if (canManagePersistedContent()) {
+
+                    Vous pouvez également modifier vos contributions
+
+                    directement depuis le fil.
+
+                  }
+
+                </p>
+              </div>
+              @if (canResetSubmission()) {
+                <button type="button" class="reset-submission-button"
+                        (click)="requestSubmissionReset()">
+                  <mat-icon>restart_alt</mat-icon>
+                  Supprimer ma soumission et recommencer
+                </button>
+              }
+            </section>
+          }
+          @if (resetSubmissionError() && !resetConfirmationOpen()) {
+            <div class="standup-error" role="alert"><mat-icon>error_outline</mat-icon>{{ resetSubmissionError() }}</div>
+          }
+          <!-- ============================================== -->
+
+          <!-- DELETE ERROR -->
+
+          <!-- ============================================== -->
+          @if (deleteError()) {
+
+            <div class="standup-error" role="alert">
+
+              <mat-icon>error_outline</mat-icon>
+
+              {{ deleteError() }}
+
+            </div>
+
+          }
+          <!-- ============================================== -->
+
+          <!-- FEED TOOLBAR -->
+
+          <!-- ============================================== -->
+          <div class="feed-toolbar">
+            <div>
+
+              <h2>Fil des contributions</h2>
+
+              <p>Les mises à jour de votre équipe</p>
+
+            </div>
+            <div class="feed-controls">
+              <label class="search-field">
+
+                <mat-icon>search</mat-icon>
+                <input
+
+                  type="search"
+
+                  aria-label="Rechercher"
+
+                  placeholder="Rechercher..."
+
+                  [ngModel]="searchQuery()"
+
+                  (ngModelChange)="searchQuery.set($event)"
+
+                />
+
+              </label>
+              <select
+
+                class="filter-select"
+
+                aria-label="Filtrer les contributions"
+
+                [ngModel]="selectedFilter()"
+
+                (ngModelChange)="selectedFilter.set($event)"
+
+              >
+
+                <option value="TOUS">
+
+                  Tous les types
+
+                </option>
+                @for (t of contentTypes; track t.value) {
+
+                  <option [value]="t.value">
+
+                    {{ t.label }}
+
+                  </option>
+
+                }
+
+              </select>
+              <button
+
+                type="button"
+
+                class="icon-button"
+
+                [title]="
+
+                  sortNewestFirst()
+
+                    ? 'Plus anciennes en premier'
+
+                    : 'Plus récentes en premier'
+
+                "
+
+                (click)="toggleSort()"
+
+              >
+
+                <mat-icon>sort</mat-icon>
+
+              </button>
+            </div>
+          </div>
+          <!-- ============================================== -->
+
+          <!-- CONTRIBUTION FEED -->
+
+          <!-- ============================================== -->
+          <div class="submission-feed">
+            @for (
+
+              group of participantFeed();
+
+              track group.participant.participantId
+
+            ) {
+              <article class="standup-post">
+                <header class="standup-post-header">
+                  <span class="standup-author-avatar">
+
+                    {{
+
+                      group.participant.pseudo
+
+                        .slice(0, 2)
+
+                        .toUpperCase()
+
+                    }}
+
+                  </span>
+                  <div class="standup-author-info">
+
+                    <h3>{{ group.participant.pseudo }}</h3>
+                    <span>
+
+                      {{
+
+                        group.latestAt |
+
+                          date:'d MMMM yyyy à HH:mm':'':'fr'
+
+                      }}
+
+                    </span>
+
+                  </div>
+                  <span class="post-count">
+
+                    {{ group.contents.length }} contribution(s)
+
+                  </span>
+                </header>
+                <div class="standup-answers">
+                  @for (section of sections; track section.key) {
+                    @if (
+
+                      sectionContents(
+
+                        group.contents,
+
+                        section.key
+
+                      );
+
+                      as entries
+
+                    ) {
+                      @if (entries.length) {
+                        <div
+
+                          class="feed-section"
+
+                          [class.yesterday]="section.key === 'YESTERDAY'"
+
+                          [class.today]="section.key === 'TODAY'"
+
+                          [class.blockers]="section.key === 'BLOCKERS'"
+
+                        >
+                          <h4>{{ section.title }}</h4>
+                          @for (
+
+                            content of entries;
+
+                            track content.dailyContentId
+
+                          ) {
+                            <div
+
+                              class="answer-entry"
+
+                              [class.own-answer]="
+
+                                content.participantId ===
+
+                                currentParticipant()?.participantId
+
+                              "
+
+                            >
+                              <div class="answer-entry-head">
+                                <span class="type-badge">
+
+                                  {{ getTypeLabel(content.type) }}
+
+                                </span>
+                                <time>
+
+                                  {{
+
+                                    content.createdAt |
+
+                                      date:'HH:mm':'':'fr'
+
+                                  }}
+
+                                </time>
+                              </div>
+                              <p>{{ content.description }}</p>
+                              @if (content.userStoryTitre) {
+
+                                <span class="tagged-story">
+
+                                  <mat-icon>sell</mat-icon>
+
+                                  {{ content.userStoryTitre }}
+
+                                </span>
+
+                              }
+                              <!-- EDIT AND DELETE ACTIONS -->
+                              @if (canEditContribution(content)) {
+                                <div class="contribution-actions">
+                                  <button
+
+                                    type="button"
+
+                                    class="edit-contribution-button"
+
+                                    [disabled]="
+
+                                      editSaving() ||
+
+                                      deletingContentId() !== null
+
+                                    "
+
+                                    (click)="openEditContribution(content)"
+
+                                  >
+
+                                    <mat-icon>edit</mat-icon>
+
+                                    Modifier ma contribution
+
+                                  </button>
+                                  <button
+
+                                    type="button"
+
+                                    class="delete-contribution-button"
+
+                                    [disabled]="
+
+                                      editSaving() ||
+
+                                      deletingContentId() !== null
+
+                                    "
+
+                                    (click)="deleteContribution(content)"
+
+                                  >
+
+                                    <mat-icon>
+
+                                      {{
+
+                                        deletingContentId() ===
+
+                                        content.dailyContentId
+
+                                          ? 'hourglass_empty'
+
+                                          : 'delete_outline'
+
+                                      }}
+
+                                    </mat-icon>
+                                    {{
+
+                                      deletingContentId() ===
+
+                                      content.dailyContentId
+
+                                        ? 'Suppression…'
+
+                                        : 'Supprimer'
+
+                                    }}
+
+                                  </button>
+                                </div>
+                              }
+                            </div>
+                          }
+                        </div>
+                      }
+                    }
+                  }
+                </div>
+              </article>
+            } @empty {
+              <div class="empty-feed">
+
+                <mat-icon>chat_bubble_outline</mat-icon>
+
+                <h3>Aucune contribution trouvée</h3>
+                <p>
+
+                  Les contributions apparaîtront ici
+
+                  dès leur publication.
+
+                </p>
+
+              </div>
+            }
+          </div>
+        </div>
+
+      </main>
+    </div>
+  } @else {
+    <div class="page-state">
+
+      <h2>Réunion introuvable</h2>
+      <button
+
+        type="button"
+
+        class="primary-button"
+
+        (click)="backToDailySelection()"
+
+      >
+
+        Retour
+
+      </button>
+
+    </div>
+  }
+  <!-- ====================================================== -->
+
+  <!-- INITIAL SUBMISSION MODAL -->
+
+  <!-- ====================================================== -->
+  @if (submissionModalOpen()) {
+    <div class="modal-backdrop" (click)="closeSubmissionModal()">
+      <section class="standup-modal light-submission-modal" role="dialog" aria-modal="true"
+               aria-labelledby="submission-title" (click)="$event.stopPropagation()">
+        <header class="standup-modal-header light-modal-header">
+          <div>
+            <h2 id="submission-title">Ajouter ma contribution</h2>
+            <p>{{ meeting()?.session?.dateDebut | date:'EEEE d MMMM yyyy':'':'fr' }}</p>
+          </div>
+          <button type="button" class="icon-button" aria-label="Fermer"
+                  [disabled]="submissionSaving() || reservationSaving()"
+                  (click)="closeSubmissionModal()"><mat-icon>close</mat-icon></button>
+        </header>
+
+        @if (reservationsLoading()) {
+          <div class="standup-error" role="status"><mat-icon>sync</mat-icon>Actualisation des réservations…</div>
+        }
+        @if (reservationsError()) {
+          <div class="standup-error" role="alert"><mat-icon>error_outline</mat-icon>{{ reservationsError() }}</div>
+        }
+        @if (reservationError()) {
+          <div class="standup-error" role="alert"><mat-icon>error_outline</mat-icon>{{ reservationError() }}</div>
+        }
+        @if (reservationSaving()) {
+          <div class="standup-error" role="status"><mat-icon>sync</mat-icon>Réservation en cours…</div>
+        }
+
+        <form class="standup-form light-submission-form" (ngSubmit)="submitContent()">
+          @for (section of sections; track section.key) {
+            <section class="light-section"
+                     [class.yesterday]="section.key === 'YESTERDAY'"
+                     [class.today]="section.key === 'TODAY'"
+                     [class.blockers]="section.key === 'BLOCKERS'">
+              <div class="light-section-title">
+                <span class="light-section-stripe"></span>
+                <h3>{{ section.key === 'YESTERDAY' ? 'Qu’avez-vous terminé hier ?' : section.key === 'TODAY' ? 'Sur quoi travaillez-vous aujourd’hui ?' : 'Quels sont vos blocages ?' }}</h3>
+                <button type="button" class="light-add-icon" [attr.aria-label]="'Ajouter une contribution : ' + section.title"
+                        title="Ajouter une autre contribution"
+                        [disabled]="submissionSaving() || reservationSaving() || !canSubmitContent()"
+                        (click)="addContributionDraft(section.key)"><mat-icon>add_circle_outline</mat-icon></button>
+              </div>
+              @for (draft of sectionDrafts(section.key); track draft.localId) {
+                <div class="light-draft">
+                  @if (sectionDrafts(section.key).length > 1) {
+                    <button type="button" class="light-remove-icon" [attr.aria-label]="'Supprimer cette contribution'"
+                            [disabled]="submissionSaving() || reservationSaving()"
+                            (click)="removeContributionDraft(draft.localId)"><mat-icon>close</mat-icon></button>
+                  }
+                  <label class="sr-only" [for]="'desc-' + draft.localId">Description</label>
+                  <textarea class="light-description" [id]="'desc-' + draft.localId"
+                            [name]="'desc-' + draft.localId" rows="2"
+                            [disabled]="submissionSaving()"
+                            [ngModel]="draft.description"
+                            (ngModelChange)="updateContributionDraft(draft.localId, { description: $event })"
+                            [placeholder]="section.key === 'YESTERDAY' ? 'Décrivez votre travail terminé…' : section.key === 'TODAY' ? 'Décrivez votre tâche…' : 'Décrivez vos difficultés…'"></textarea>
+
+                  @if (section.key === 'TODAY') {
+                    <div class="light-field-title">STATUT DE LA TÂCHE</div>
+                    <div class="status-options" role="group" [attr.aria-label]="'Statut de la tâche ' + draft.localId">
+                      @for (status of todayTypes; track status.value) {
+                        <button type="button" class="status-option"
+                                [class.selected]="draft.type === status.value"
+                                [class.status-todo]="status.value === 'A_FAIRE'"
+                                [class.status-progress]="status.value === 'EN_COURS'"
+                                [class.status-test]="status.value === 'A_TESTER'"
+                                [attr.aria-pressed]="draft.type === status.value"
+                                [disabled]="submissionSaving()"
+                                (click)="updateContributionDraft(draft.localId, { type: status.value })">
+                          <mat-icon>{{ status.value === 'A_FAIRE' ? 'checklist' : status.value === 'EN_COURS' ? 'autorenew' : 'science' }}</mat-icon>
+                          {{ status.label }}
+                          @if (draft.type === status.value) { <mat-icon class="status-check">check</mat-icon> }
+                        </button>
+                      }
+                    </div>
+                  }
+
+                  <label class="light-field-title" [for]="'story-' + draft.localId">USER STORY ASSOCIÉE</label>
+                  <div class="story-selector">
+                    <mat-icon class="story-selector-icon">sell</mat-icon>
+                    <div class="story-selector-body">
+                      <span class="story-selector-heading">
+                        {{ draft.sprintUserStoryId === null ? 'Sélectionner une User Story' : 'User Story sélectionnée' }}
+                      </span>
+                      <span class="story-selector-help">Facultatif · Réservation vérifiée automatiquement</span>
+                      <select [id]="'story-' + draft.localId" [name]="'story-' + draft.localId"
+                              [disabled]="submissionSaving() || reservationSaving() || storiesLoading() || reservationsLoading() || !!reservationsError()"
+                              [ngModel]="draft.sprintUserStoryId"
+                              (ngModelChange)="changeDraftStory(draft.localId, $event)">
+                        <option [ngValue]="null">Aucune User Story</option>
+                        @for (story of stories(); track story.sprintUserStoryId) {
+                          <option [ngValue]="story.sprintUserStoryId"
+                                  [disabled]="isStoryReservedByOther(story.sprintUserStoryId)">
+                            {{ story.titre }}{{ isStoryReservedByOther(story.sprintUserStoryId) ? ' — Réservée par un autre participant' : isStoryReservedByMe(story.sprintUserStoryId) ? ' — Votre réservation' : '' }}
+                          </option>
+                        }
+                      </select>
+                    </div>
+                  </div>
+                  @if (reservingDraftId() === draft.localId) {
+                    <small class="story-feedback" role="status">Vérification et réservation de la User Story…</small>
+                  } @else if (draft.sprintUserStoryId !== null && isStoryReservedByMe(draft.sprintUserStoryId)) {
+                    <small class="story-feedback success" role="status"><mat-icon>lock</mat-icon>User Story réservée pour vous</small>
+                  } @else if (draft.sprintUserStoryId !== null && isStoryReservedByOther(draft.sprintUserStoryId)) {
+                    <small class="story-feedback warning" role="alert">Cette User Story n’est plus disponible.</small>
+                  }
+                </div>
+              }
+            </section>
+          }
+          @if (submissionError()) {
+            <div class="standup-error" role="alert"><mat-icon>error_outline</mat-icon>{{ submissionError() }}</div>
+          }
+          <footer class="standup-modal-footer light-modal-footer">
+            <span>{{ validDrafts().length }} contribution(s) prête(s)</span>
+            <button type="button" class="cancel-button" [disabled]="submissionSaving() || reservationSaving()"
+                    (click)="closeSubmissionModal()">Annuler</button>
+            <button type="submit" class="primary-button" [disabled]="!canSaveContributions()">
+              <mat-icon>{{ submissionSaving() ? 'hourglass_top' : 'send' }}</mat-icon>
+              {{ submissionSaving() ? 'Publication en cours…' : 'Soumettre mes contributions' }}
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+  @if (resetConfirmationOpen()) {
+    <div class="modal-backdrop" (click)="cancelSubmissionReset()">
+      <section class="standup-modal reset-confirmation-modal" role="alertdialog"
+               aria-modal="true" aria-labelledby="reset-submission-title"
+               aria-describedby="reset-submission-description"
+               (click)="$event.stopPropagation()">
+        <header class="standup-modal-header">
+          <div>
+            <h2 id="reset-submission-title">Supprimer votre soumission ?</h2>
+            <p id="reset-submission-description">Cette action supprimera toutes vos contributions publiées pour cette Daily et libérera vos réservations de User Stories. Vous pourrez ensuite créer une nouvelle soumission.</p>
+          </div>
+        </header>
+        @if (resetSubmissionError()) {
+          <div class="standup-error" role="alert"><mat-icon>error_outline</mat-icon>{{ resetSubmissionError() }}</div>
+        }
+        <footer class="standup-modal-footer light-modal-footer">
+          <button type="button" class="cancel-button" [disabled]="resettingSubmission()"
+                  (click)="cancelSubmissionReset()">Annuler</button>
+          <button type="button" class="reset-confirm-button" [disabled]="resettingSubmission()"
+                  (click)="confirmSubmissionReset()">
+            <mat-icon>{{ resettingSubmission() ? 'hourglass_top' : 'delete_sweep' }}</mat-icon>
+            {{ resettingSubmission() ? 'Suppression en cours…' : 'Supprimer et recommencer' }}
+          </button>
+        </footer>
+      </section>
+    </div>
+  }
+
+  @if (editModalOpen() && editDraft(); as draft) {
+    <div class="modal-backdrop" (click)="closeEditContribution()">
+      <section class="standup-modal light-submission-modal edit-contribution-modal"
+               role="dialog" aria-modal="true" aria-labelledby="edit-contribution-title"
+               (click)="$event.stopPropagation()">
+        <header class="standup-modal-header light-modal-header">
+          <div>
+            <h2 id="edit-contribution-title">Modifier ma contribution</h2>
+            <p>Modifiez votre tâche et sa User Story associée.</p>
+          </div>
+          <button type="button" class="icon-button" aria-label="Fermer"
+                  [disabled]="editSaving() || editReservationSaving()"
+                  (click)="closeEditContribution()"><mat-icon>close</mat-icon></button>
+        </header>
+        <form class="standup-form light-submission-form" (ngSubmit)="saveEditedContribution()">
+          <section class="light-section"
+                   [class.yesterday]="getSection(draft.type) === 'YESTERDAY'"
+                   [class.today]="getSection(draft.type) === 'TODAY'"
+                   [class.blockers]="getSection(draft.type) === 'BLOCKERS'">
+            <div class="light-section-title">
+              <span class="light-section-stripe"></span>
+              <h3>{{ getSection(draft.type) === 'YESTERDAY' ? 'Qu’avez-vous terminé hier ?' : getSection(draft.type) === 'TODAY' ? 'Sur quoi travaillez-vous aujourd’hui ?' : 'Quels sont vos blocages ?' }}</h3>
+            </div>
+            <div class="light-draft">
+              <label class="sr-only" for="edit-contribution-description">Description</label>
+              <textarea class="light-description" id="edit-contribution-description"
+                        name="editContributionDescription" rows="3" required
+                        [disabled]="editSaving()" [ngModel]="draft.description"
+                        (ngModelChange)="updateEditDraft({ description: $event })"
+                        placeholder="Décrivez votre contribution..."></textarea>
+
+              @if (getSection(draft.type) === 'TODAY') {
+                <div class="light-field-title">STATUT DE LA TÂCHE</div>
+                <div class="status-options" role="group" aria-label="Statut de la tâche">
+                  @for (status of todayTypes; track status.value) {
+                    <button type="button" class="status-option"
+                            [class.selected]="draft.type === status.value"
+                            [class.status-todo]="status.value === 'A_FAIRE'"
+                            [class.status-progress]="status.value === 'EN_COURS'"
+                            [class.status-test]="status.value === 'A_TESTER'"
+                            [attr.aria-pressed]="draft.type === status.value"
+                            [disabled]="editSaving() || editReservationSaving()"
+                            (click)="updateEditDraft({ type: status.value })">
+                      <mat-icon>{{ status.value === 'A_FAIRE' ? 'checklist' : status.value === 'EN_COURS' ? 'autorenew' : 'science' }}</mat-icon>
+                      {{ status.label }}
+                      @if (draft.type === status.value) { <mat-icon class="status-check">check</mat-icon> }
+                    </button>
+                  }
+                </div>
+              } @else {
+                <div class="light-field-title">STATUT DE LA CONTRIBUTION</div>
+                <div class="edit-status-chip">
+                  <mat-icon>{{ draft.type === 'TERMINEE' ? 'task_alt' : 'report_problem' }}</mat-icon>
+                  {{ draft.type === 'TERMINEE' ? 'Terminée' : 'Blocage' }}
+                </div>
+              }
+
+              <label class="light-field-title" for="edit-contribution-story">USER STORY ASSOCIÉE</label>
+              <div class="story-selector">
+                <mat-icon class="story-selector-icon">sell</mat-icon>
+                <div class="story-selector-body">
+                  <span class="story-selector-heading">{{ draft.sprintUserStoryId === null ? 'Sélectionner une User Story' : 'User Story sélectionnée' }}</span>
+                  <span class="story-selector-help">Facultatif · Réservation vérifiée automatiquement</span>
+                  <select id="edit-contribution-story" name="editContributionStory"
+                          [ngModel]="draft.sprintUserStoryId"
+                          [disabled]="editSaving() || editReservationSaving() || storiesLoading() || reservationsLoading() || !!reservationsError()"
+                          (ngModelChange)="updateEditDraft({ sprintUserStoryId: $event })">
+                    <option [ngValue]="null">Aucune User Story</option>
+                    @for (story of stories(); track story.sprintUserStoryId) {
+                      <option [ngValue]="story.sprintUserStoryId"
+                              [disabled]="isStoryReservedByOther(story.sprintUserStoryId) && draft.sprintUserStoryId !== story.sprintUserStoryId">
+                        {{ story.titre }}{{ isStoryReservedByOther(story.sprintUserStoryId) ? ' — Réservée par un autre participant' : isStoryReservedByMe(story.sprintUserStoryId) ? ' — Votre réservation' : '' }}
+                      </option>
+                    }
+                  </select>
+                </div>
+              </div>
+              @if (editReservationSaving()) {
+                <small class="story-feedback" role="status">Vérification de la réservation…</small>
+              }
+              @if (draft.sprintUserStoryId !== null && isStoryReservedByOther(draft.sprintUserStoryId)) {
+                <small class="story-feedback warning" role="alert">Cette User Story est réservée par un autre participant.</small>
+              }
+            </div>
+          </section>
+          @if (editError()) {
+            <div class="standup-error" role="alert"><mat-icon>error_outline</mat-icon>{{ editError() }}</div>
+          }
+          <footer class="standup-modal-footer light-modal-footer">
+            <span>Modification d’une contribution publiée</span>
+            <button type="button" class="cancel-button"
+                    [disabled]="editSaving() || editReservationSaving()"
+                    (click)="closeEditContribution()">Annuler</button>
+            <button type="submit" class="primary-button" [disabled]="!canSaveEdit()">
+              <mat-icon>{{ editSaving() ? 'hourglass_top' : 'save' }}</mat-icon>
+              {{ editSaving() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+
+</div>

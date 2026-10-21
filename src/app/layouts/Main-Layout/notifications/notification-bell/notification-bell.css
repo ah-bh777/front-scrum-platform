@@ -1,0 +1,357 @@
+
+:host {
+  display: inline-flex;
+  align-items: center;
+}
+
+.notification-trigger {
+  color: inherit;
+}
+
+.notification-panel {
+  width: 390px;
+  max-width: calc(100vw - 24px);
+  color: var(--text-primary, #25293a);
+  background: var(--surface, #ffffff);
+}
+
+.notification-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px 18px;
+  border-bottom: 1px solid var(--border-color, #eceef3);
+}
+
+.notification-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.notification-heading h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.unread-count {
+  color: #e65d87;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.refresh-button {
+  color: var(--text-secondary, #81879a);
+}
+
+.notification-panel-content {
+  max-height: 440px;
+  overflow-y: auto;
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 17px 18px;
+  border-bottom: 1px solid var(--border-color, #eceef3);
+  transition: background 0.2s ease;
+}
+
+.notification-item:last-child {
+  border-bottom: none;
+}
+
+.notification-item:hover {
+  background: rgba(230, 93, 135, 0.035);
+}
+
+.notification-unread {
+  background: rgba(230, 93, 135, 0.055);
+}
+
+.notification-item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #f1f3f8;
+  color: #778096;
+}
+
+.notification-item-icon mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.invitation-icon {
+  background: #fff0f5;
+  color: #e65d87;
+}
+
+.action-icon {
+  background: #edf3ff;
+  color: #5985cb;
+}
+
+.notification-item-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.notification-item-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.notification-type {
+  color: var(--text-primary, #25293a);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.unread-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e65d87;
+}
+
+.notification-description {
+  margin: 0 0 10px;
+  color: var(--text-secondary, #70778a);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.notification-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #a1a6b7;
+  font-size: 10px;
+}
+
+.notification-date mat-icon {
+  width: 13px;
+  height: 13px;
+  font-size: 13px;
+}
+
+.invitation-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.accept-button,
+.decline-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.accept-button {
+  border: 1px solid transparent;
+  background: #e65d87;
+  color: #ffffff;
+}
+
+.accept-button:hover:not(:disabled) {
+  background: #cf416e;
+}
+
+.decline-button {
+  border: 1px solid #f0d3dc;
+  background: #fff5f8;
+  color: #c74d72;
+}
+
+.decline-button:hover:not(:disabled) {
+  background: #ffe9f0;
+}
+
+.accept-button:disabled,
+.decline-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.accept-button mat-icon,
+.decline-button mat-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+}
+
+.notification-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 190px;
+  padding: 28px 20px;
+  text-align: center;
+}
+
+.notification-state > mat-icon {
+  width: 37px;
+  height: 37px;
+  margin-bottom: 12px;
+  color: #adb2c1;
+  font-size: 37px;
+}
+
+.notification-state h4 {
+  margin: 0 0 7px;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.notification-state p {
+  margin: 0;
+  color: var(--text-secondary, #81879a);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.notification-state button {
+  margin-top: 12px;
+}
+
+.notification-panel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 43px;
+  padding: 11px 18px;
+  border-top: 1px solid var(--border-color, #eceef3);
+  color: var(--text-secondary, #81879a);
+  font-size: 11px;
+}
+
+@media (max-width: 480px) {
+  .notification-panel {
+    width: calc(100vw - 24px);
+  }
+
+  .notification-panel-header {
+    padding: 15px;
+  }
+
+  .notification-item {
+    padding: 15px;
+  }
+}
+
+:host-context([data-theme='dark']) .notification-panel,
+:host-context(.dark-theme) .notification-panel {
+  --text-primary: #f1f2f7;
+  --text-secondary: #a0a5b8;
+  --border-color: #373b4b;
+  --surface: #242734;
+}
+
+:host-context([data-theme='dark']) .notification-item-icon,
+:host-context(.dark-theme) .notification-item-icon {
+  background: #343849;
+  color: #b5bdd0;
+}
+
+:host-context([data-theme='dark']) .invitation-icon,
+:host-context(.dark-theme) .invitation-icon {
+  background: #46283a;
+  color: #ff9abd;
+}
+
+:host-context([data-theme='dark']) .action-icon,
+:host-context(.dark-theme) .action-icon {
+  background: #26374c;
+  color: #9bc4ff;
+}
+
+:host-context([data-theme='dark']) .decline-button,
+:host-context(.dark-theme) .decline-button {
+  border-color: #623744;
+  background: #39262e;
+  color: #f49aab;
+}
+
+
+.notification-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mark-all-button {
+  font-size: 11px;
+  font-weight: 700;
+  color: #e65d87;
+}
+
+.mark-all-button mat-icon {
+  width: 17px;
+  height: 17px;
+  font-size: 17px;
+}
+
+.notification-read-action {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 10px;
+}
+
+.mark-read-button {
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #e65d87;
+}
+
+.mark-read-button mat-icon {
+  width: 15px;
+  height: 15px;
+  font-size: 15px;
+}
+
+.mark-all-button:disabled,
+.mark-read-button:disabled {
+  opacity: 0.5;
+}
+
+@media (max-width: 480px) {
+  .notification-panel-header {
+    align-items: flex-start;
+  }
+
+  .notification-header-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .mark-all-button {
+    font-size: 10px;
+  }
+}

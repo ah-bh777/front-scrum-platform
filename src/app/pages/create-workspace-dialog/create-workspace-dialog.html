@@ -1,0 +1,90 @@
+
+<h2 mat-dialog-title>Créer un espace</h2>
+
+<mat-dialog-content>
+
+  <p class="description">
+    Créez un espace pour organiser votre équipe Scrum.
+  </p>
+
+  <form [formGroup]="form" (ngSubmit)="createWorkspace()" id="workspace-form">
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nom de l'espace</mat-label>
+
+      <input
+        matInput
+        formControlName="nom"
+        placeholder="Ex : Projet Scrum"
+      />
+
+      @if (form.controls.nom.hasError('required')) {
+        <mat-error>Le nom est obligatoire.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Nom de l'équipe (facultatif)</mat-label>
+
+      <input
+        matInput
+        formControlName="nomEquipe"
+        placeholder="Ex : Équipe Alpha"
+      />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Capacité</mat-label>
+
+      <input
+        matInput
+        type="number"
+        min="1"
+        step="1"
+        formControlName="capacite"
+      />
+
+      @if (form.controls.capacite.invalid) {
+        <mat-error>Entrez un nombre entier supérieur à zéro.</mat-error>
+      }
+    </mat-form-field>
+
+    <p class="role-info">
+      <mat-icon>verified_user</mat-icon>
+      Vous serez automatiquement Scrum Master de cet espace.
+    </p>
+
+    @if (error()) {
+      <p class="error-message">{{ error() }}</p>
+    }
+
+  </form>
+
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+
+  <button
+    mat-button
+    type="button"
+    (click)="close()"
+    [disabled]="loading()">
+    Annuler
+  </button>
+
+  <button
+    mat-flat-button
+    class="create-button"
+    type="submit"
+    form="workspace-form"
+    [disabled]="loading()">
+
+    @if (loading()) {
+      Création...
+    } @else {
+      Créer l'espace
+    }
+
+  </button>
+
+</mat-dialog-actions>

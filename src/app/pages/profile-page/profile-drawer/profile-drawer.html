@@ -1,0 +1,729 @@
+<div class="drawer-overlay" (click)="closeDrawer()"></div>
+
+<aside class="profile-drawer">
+
+  <!-- HEADER -->
+  <header class="drawer-header">
+
+    <div class="drawer-title">
+
+      <div class="drawer-title-icon">
+        <mat-icon>person</mat-icon>
+      </div>
+
+      <div class="drawer-title-text">
+        <h2>Détails du profil</h2>
+        <p>Informations et activité de votre compte</p>
+      </div>
+
+    </div>
+
+    <button
+      type="button"
+      class="close-button"
+      aria-label="Fermer"
+      (click)="closeDrawer()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+
+  </header>
+
+
+  <!-- CONTENT -->
+  <div class="drawer-content">
+
+    <!-- =====================================================
+         INFORMATIONS PERSONNELLES
+         ===================================================== -->
+
+    <section class="drawer-section">
+
+      <button
+        type="button"
+        class="section-header"
+        [attr.aria-expanded]="isOpen('user')"
+        (click)="toggle('user')"
+      >
+
+        <div class="section-icon">
+          <mat-icon>person</mat-icon>
+        </div>
+
+        <span class="section-title">
+          Informations personnelles
+        </span>
+
+        <mat-icon class="section-chevron">
+          {{ isOpen('user') ? 'expand_less' : 'expand_more' }}
+        </mat-icon>
+
+      </button>
+
+
+      @if (isOpen('user')) {
+
+        <div class="section-content">
+
+          <div class="user-profile">
+
+            <div class="user-avatar">
+              {{ profile.utilisateur.prenom.charAt(0) }}
+              {{ profile.utilisateur.nom.charAt(0) }}
+            </div>
+
+            <div class="user-profile-info">
+
+              <h3>
+                {{ profile.utilisateur.prenom }}
+                {{ profile.utilisateur.nom }}
+              </h3>
+
+              <p>
+                {{ profile.utilisateur.email }}
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <div class="info-list">
+
+            <div class="info-row">
+              <span class="info-label">Prénom</span>
+
+              <span class="info-value">
+                {{ profile.utilisateur.prenom }}
+              </span>
+            </div>
+
+            <div class="info-row">
+              <span class="info-label">Nom</span>
+
+              <span class="info-value">
+                {{ profile.utilisateur.nom }}
+              </span>
+            </div>
+
+            <div class="info-row">
+              <span class="info-label">Adresse e-mail</span>
+
+              <span class="info-value">
+                {{ profile.utilisateur.email }}
+              </span>
+            </div>
+
+            <div class="info-row">
+              <span class="info-label">Identifiant</span>
+
+              <span class="info-value">
+                #{{ profile.utilisateur.utilisateurId }}
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+
+    </section>
+
+
+    <!-- =====================================================
+         ESPACES DE TRAVAIL
+         ===================================================== -->
+
+    <section class="drawer-section">
+
+      <button
+        type="button"
+        class="section-header"
+        [attr.aria-expanded]="isOpen('workspaces')"
+        (click)="toggle('workspaces')"
+      >
+
+        <div class="section-icon">
+          <mat-icon>business</mat-icon>
+        </div>
+
+        <span class="section-title">
+          Espaces de travail
+        </span>
+
+        <span class="section-count">
+          {{ profile.appartenances.length }}
+        </span>
+
+        <mat-icon class="section-chevron">
+          {{ isOpen('workspaces') ? 'expand_less' : 'expand_more' }}
+        </mat-icon>
+
+      </button>
+
+
+      @if (isOpen('workspaces')) {
+
+        <div class="section-content">
+
+          @if (profile.appartenances.length > 0) {
+
+            <div class="item-list">
+
+              @for (
+                workspace of profile.appartenances;
+                track workspace.espaceId
+              ) {
+
+                <div class="list-item workspace-item">
+
+                  <div class="workspace-icon">
+                    <mat-icon>business</mat-icon>
+                  </div>
+
+                  <div class="workspace-info">
+
+                    <div class="workspace-name">
+                      {{ workspace.workspaceName }}
+                    </div>
+
+                    <div class="workspace-role">
+                      Membre depuis
+                      {{ workspace.rejointA | date:'dd/MM/yyyy' }}
+                    </div>
+
+                  </div>
+
+                  <span class="badge badge-primary">
+                    {{ workspace.role }}
+                  </span>
+
+                </div>
+
+              }
+
+            </div>
+
+          } @else {
+
+            <div class="empty-state">
+
+              <div class="empty-icon">
+                <mat-icon>business</mat-icon>
+              </div>
+
+              <p>
+                Aucun espace de travail
+              </p>
+
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+    </section>
+
+
+    <!-- =====================================================
+         INVITATIONS
+         ===================================================== -->
+
+    <section class="drawer-section">
+
+      <button
+        type="button"
+        class="section-header"
+        [attr.aria-expanded]="isOpen('invitations')"
+        (click)="toggle('invitations')"
+      >
+
+        <div class="section-icon">
+          <mat-icon>mail</mat-icon>
+        </div>
+
+        <span class="section-title">
+          Invitations
+        </span>
+
+        <span class="section-count">
+          {{ profile.invitations.length }}
+        </span>
+
+        <mat-icon class="section-chevron">
+          {{ isOpen('invitations') ? 'expand_less' : 'expand_more' }}
+        </mat-icon>
+
+      </button>
+
+
+      @if (isOpen('invitations')) {
+
+        <div class="section-content">
+
+          @if (profile.invitations.length > 0) {
+
+            <div class="item-list">
+
+              @for (
+                invitation of profile.invitations;
+                track invitation.invitationId
+              ) {
+
+                <div class="list-item">
+
+                  <div class="list-item-header">
+
+                    <div class="list-item-title">
+                      {{ invitation.workspaceName }}
+                    </div>
+
+                    <span
+                      class="badge"
+                      [class.badge-success]="invitation.estValide"
+                      [class.badge-danger]="!invitation.estValide"
+                    >
+                      {{ invitation.estValide ? 'Valide' : 'Expirée' }}
+                    </span>
+
+                  </div>
+
+                  <p class="list-item-subtitle">
+                    Rôle proposé :
+                    <strong>{{ invitation.role }}</strong>
+                  </p>
+
+                  <div class="action-meta">
+
+                    <span class="badge badge-neutral">
+                      {{ invitation.statut }}
+                    </span>
+
+                  </div>
+
+                </div>
+
+              }
+
+            </div>
+
+          } @else {
+
+            <div class="empty-state">
+
+              <div class="empty-icon">
+                <mat-icon>mail_outline</mat-icon>
+              </div>
+
+              <p>
+                Aucune invitation
+              </p>
+
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+    </section>
+
+
+    <!-- =====================================================
+         ACTIONS À RÉALISER
+         ===================================================== -->
+
+    <section class="drawer-section">
+
+      <button
+        type="button"
+        class="section-header"
+        [attr.aria-expanded]="isOpen('actions')"
+        (click)="toggle('actions')"
+      >
+
+        <div class="section-icon">
+          <mat-icon>task_alt</mat-icon>
+        </div>
+
+        <span class="section-title">
+          Actions à réaliser
+        </span>
+
+        <span class="section-count">
+          {{ profile.actionItems.length }}
+        </span>
+
+        <mat-icon class="section-chevron">
+          {{ isOpen('actions') ? 'expand_less' : 'expand_more' }}
+        </mat-icon>
+
+      </button>
+
+
+      @if (isOpen('actions')) {
+
+        <div class="section-content">
+
+          @if (profile.actionItems.length > 0) {
+
+            <div class="item-list">
+
+              @for (
+                action of profile.actionItems;
+                track action.actionItemId
+              ) {
+
+                <div class="list-item">
+
+                  <div class="list-item-header">
+
+                    <div class="action-item-title">
+                      {{ action.titre }}
+                    </div>
+
+                    <span class="badge badge-primary">
+                      {{ action.statut }}
+                    </span>
+
+                  </div>
+
+                  @if (action.description) {
+
+                    <p class="action-item-description">
+                      {{ action.description }}
+                    </p>
+
+                  }
+
+                  <div class="action-meta">
+
+                    @if (action.workspaceName) {
+                      <span class="badge badge-neutral">
+                        {{ action.workspaceName }}
+                      </span>
+                    }
+
+                    @if (action.sprintTitre) {
+                      <span class="badge badge-neutral">
+                        {{ action.sprintTitre }}
+                      </span>
+                    }
+
+                  </div>
+
+                </div>
+
+              }
+
+            </div>
+
+          } @else {
+
+            <div class="empty-state">
+
+              <div class="empty-icon">
+                <mat-icon>task_alt</mat-icon>
+              </div>
+
+              <p>
+                Aucune action à réaliser
+              </p>
+
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+    </section>
+
+
+    <!-- =====================================================
+         SESSIONS
+         ===================================================== -->
+
+    <section class="drawer-section">
+
+      <button
+        type="button"
+        class="section-header"
+        [attr.aria-expanded]="isOpen('sessions')"
+        (click)="toggle('sessions')"
+      >
+
+        <div class="section-icon">
+          <mat-icon>groups</mat-icon>
+        </div>
+
+        <span class="section-title">
+          Sessions
+        </span>
+
+        <span class="section-count">
+          {{ profile.sessions.length }}
+        </span>
+
+        <mat-icon class="section-chevron">
+          {{ isOpen('sessions') ? 'expand_less' : 'expand_more' }}
+        </mat-icon>
+
+      </button>
+
+
+      @if (isOpen('sessions')) {
+
+        <div class="section-content">
+
+          @if (profile.sessions.length > 0) {
+
+            <div class="item-list">
+
+              @for (
+                session of profile.sessions;
+                track session.sessionId
+              ) {
+
+                <div class="list-item session-item">
+
+                  <div class="list-item-header">
+
+                    <div class="session-title">
+                      {{ session.titre }}
+                    </div>
+
+                    <span class="badge badge-primary">
+                      {{ session.type }}
+                    </span>
+
+                  </div>
+
+
+                  <div class="session-meta">
+
+                    @if (session.workspaceName) {
+                      <span class="badge badge-neutral">
+                        {{ session.workspaceName }}
+                      </span>
+                    }
+
+                    @if (session.statut) {
+                      <span class="badge badge-success">
+                        {{ session.statut }}
+                      </span>
+                    }
+
+                  </div>
+
+
+                  @if (session.sprintTitre) {
+
+                    <div class="session-stats">
+
+                      <span class="session-stat">
+
+                        <mat-icon>directions_run</mat-icon>
+
+                        {{ session.sprintTitre }}
+
+                      </span>
+
+                    </div>
+
+                  }
+
+
+                  @if (session.briefing) {
+
+                    <div class="session-stats">
+
+                      @if (session.briefing.participants !== undefined) {
+
+                        <span class="session-stat">
+
+                          <mat-icon>people</mat-icon>
+
+                          {{ session.briefing.participants }}
+                          participants
+
+                        </span>
+
+                      }
+
+                      @if (session.briefing.totalStoryPoints !== undefined) {
+
+                        <span class="session-stat">
+
+                          <mat-icon>star</mat-icon>
+
+                          {{ session.briefing.totalStoryPoints }}
+                          points
+
+                        </span>
+
+                      }
+
+                      @if (session.briefing.rounds !== undefined) {
+
+                        <span class="session-stat">
+
+                          <mat-icon>repeat</mat-icon>
+
+                          {{ session.briefing.rounds }}
+                          tours
+
+                        </span>
+
+                      }
+
+                    </div>
+
+                  }
+
+                </div>
+
+              }
+
+            </div>
+
+          } @else {
+
+            <div class="empty-state">
+
+              <div class="empty-icon">
+                <mat-icon>groups</mat-icon>
+              </div>
+
+              <p>
+                Aucune session
+              </p>
+
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+    </section>
+
+
+    <!-- =====================================================
+         NOTIFICATIONS
+         ===================================================== -->
+
+    <section class="drawer-section">
+
+      <button
+        type="button"
+        class="section-header"
+        [attr.aria-expanded]="isOpen('notifications')"
+        (click)="toggle('notifications')"
+      >
+
+        <div class="section-icon">
+          <mat-icon>notifications</mat-icon>
+        </div>
+
+        <span class="section-title">
+          Notifications
+        </span>
+
+        <span class="section-count">
+          {{ profile.notifications.length }}
+        </span>
+
+        <mat-icon class="section-chevron">
+          {{ isOpen('notifications') ? 'expand_less' : 'expand_more' }}
+        </mat-icon>
+
+      </button>
+
+
+      @if (isOpen('notifications')) {
+
+        <div class="section-content">
+
+          @if (profile.notifications.length > 0) {
+
+            <div class="item-list">
+
+              @for (
+                notification of profile.notifications;
+                track notification.notificationId
+              ) {
+
+                <div
+                  class="list-item notification-item"
+                  [class.notification-unread]="!notification.lue"
+                >
+
+                  <div class="notification-icon">
+
+                    <mat-icon>
+                      {{ notification.lue
+                        ? 'notifications_none'
+                        : 'notifications_active'
+                      }}
+                    </mat-icon>
+
+                  </div>
+
+
+                  <div class="notification-body">
+
+                    <p class="notification-description">
+                      {{ notification.description }}
+                    </p>
+
+                    <span class="notification-date">
+                      {{ notification.envoyeA | date:'dd/MM/yyyy à HH:mm' }}
+                    </span>
+
+                  </div>
+
+
+                  @if (!notification.lue) {
+
+                    <span class="unread-dot"></span>
+
+                  }
+
+                </div>
+
+              }
+
+            </div>
+
+          } @else {
+
+            <div class="empty-state">
+
+              <div class="empty-icon">
+                <mat-icon>notifications_none</mat-icon>
+              </div>
+
+              <p>
+                Aucune notification
+              </p>
+
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+    </section>
+
+  </div>
+
+</aside>

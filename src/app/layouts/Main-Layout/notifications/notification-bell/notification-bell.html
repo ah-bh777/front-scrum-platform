@@ -1,0 +1,219 @@
+
+<button
+  mat-icon-button
+  type="button"
+  class="round-action notification-trigger"
+  [matMenuTriggerFor]="notificationMenu"
+  (menuOpened)="onMenuOpened()"
+  [matBadge]="unreadCount() > 0 ? unreadCount() : null"
+  [matBadgeHidden]="unreadCount() === 0"
+  matBadgeColor="primary"
+  matBadgeSize="small"
+  matBadgeOverlap="false"
+  matTooltip="Notifications"
+  aria-label="Ouvrir les notifications"
+>
+  <mat-icon>
+    {{ unreadCount() > 0 ? 'notifications_active' : 'notifications_none' }}
+  </mat-icon>
+</button>
+
+<mat-menu
+  #notificationMenu="matMenu"
+  class="notification-menu-panel"
+  xPosition="before"
+  [overlapTrigger]="false"
+>
+  <div
+    class="notification-panel"
+    (click)="$event.stopPropagation()"
+    (keydown)="$event.stopPropagation()"
+  >
+    <div class="notification-panel-header">
+      <div class="notification-heading">
+        <h3>Notifications</h3>
+
+        @if (unreadCount() > 0) {
+          <span class="unread-count">
+            {{ unreadCount() }} non lue(s)
+          </span>
+        }
+      </div>
+
+      <div class="notification-header-actions">
+        @if (unreadCount() > 0) {
+          <button
+            mat-button
+            type="button"
+            class="mark-all-button"
+            [disabled]="markingAllAsRead()"
+            (click)="markAllAsRead()"
+          >
+            <mat-icon>done_all</mat-icon>
+            Tout marquer comme lu
+          </button>
+        }
+
+        <button
+          mat-icon-button
+          type="button"
+          class="refresh-button"
+          matTooltip="Actualiser"
+          aria-label="Actualiser les notifications"
+          (click)="refreshNotifications()"
+        >
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="notification-panel-content">
+      @if (loading() && !hasNotifications()) {
+        <div class="notification-state">
+          <mat-spinner diameter="28"></mat-spinner>
+          <p>Chargement des notifications...</p>
+        </div>
+      } @else if (error() && !hasNotifications()) {
+        <div class="notification-state">
+          <mat-icon>error_outline</mat-icon>
+          <p>{{ error() }}</p>
+
+          <button
+            mat-button
+            type="button"
+            (click)="refreshNotifications()"
+          >
+            Réessayer
+          </button>
+        </div>
+      } @else if (!hasNotifications()) {
+        <div class="notification-state">
+          <mat-icon>notifications_off</mat-icon>
+          <h4>Aucune notification</h4>
+          <p>Vos nouvelles notifications apparaîtront ici.</p>
+        </div>
+      } @else {
+        @for (
+          notification of notifications();
+          track notification.notificationId
+        ) {
+          <div
+            class="notification-item"
+            [class.notification-unread]="notification.luA === null"
+          >
+            <div
+              class="notification-item-icon"
+              [class.invitation-icon]="notification.invitationId !== null"
+              [class.action-icon]="notification.actionItemId !== null"
+            >
+              <mat-icon>
+                {{ getNotificationIcon(notification) }}
+              </mat-icon>
+            </div>
+
+            <div class="notification-item-content">
+              <div class="notification-item-heading">
+                <span class="notification-type">
+                  @if (notification.invitationId !== null) {
+                    Invitation
+                  } @else if (notification.actionItemId !== null) {
+                    Action Item
+                  } @else {
+                    Notification
+                  }
+                </span>
+
+                @if (notification.luA === null) {
+                  <span class="unread-dot"></span>
+                }
+              </div>
+
+              <p class="notification-description">
+                {{ notification.description }}
+              </p>
+
+              <span class="notification-date">
+                <mat-icon>schedule</mat-icon>
+                {{ notification.envoyeA | date:'dd/MM/yyyy à HH:mm' }}
+              </span>
+
+              @if (notification.actionItemId !== null) {
+              <div class="notification-read-action">
+              <button
+              mat-button
+              type="button"
+              class="mark-read-button"
+              [disabled]="navigationLoadingId() !== null"
+              (click)="openActionItem(notification)"
+              >
+              <mat-icon>open_in_new</mat-icon>
+              Voir l'Action Item
+              </button>
+              </div>
+              }
+              @if (
+                notification.invitationId !== null &&
+                isPendingInvitation(notification)
+              ) {
+                <div class="invitation-actions">
+                  <button
+                    type="button"
+                    class="accept-button"
+                    [disabled]="actionLoadingId() !== null"
+                    (click)="acceptInvitation(notification)"
+                  >
+                    <mat-icon>check</mat-icon>
+                    Accepter
+                  </button>
+
+                  <button
+                    type="button"
+                    class="decline-button"
+                    [disabled]="actionLoadingId() !== null"
+                    (click)="declineInvitation(notification)"
+                  >
+                    <mat-icon>close</mat-icon>
+                    Refuser
+                  </button>
+                </div>
+              }
+              
+
+              @if (notification.luA === null) {
+                <div class="notification-read-action">
+                  <button
+                    mat-button
+                    type="button"
+                    class="mark-read-button"
+                    [disabled]="
+                      isMarkingAsRead(notification.notificationId) ||
+                      markingAllAsRead()
+                    "
+                    (click)="markAsRead(notification)"
+                  >
+                    <mat-icon>done</mat-icon>
+                    Marquer comme lu
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      }
+    </div>
+
+    <div class="notification-panel-footer">
+      <span>
+        {{ notifications().length }} notification(s)
+      </span>
+
+      @if (
+        loading() ||
+        invitationsLoading() ||
+        markingAllAsRead()
+      ) {
+        <mat-spinner diameter="16"></mat-spinner>
+      }
+    </div>
+  </div>
+</mat-menu>

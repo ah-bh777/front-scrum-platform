@@ -25,25 +25,15 @@ export type EtatExecution =
   | 'TERMINEE'
   | 'BLOCKAGE';
 
-
 export interface DailyUserStory {
-
   sprintUserStoryId: number;
-
   titre: string;
-
   description: string;
-
   priorite: string;
-
   storyPoints: number;
-
   statut: string;
-
   etatExecution: EtatExecution;
-
   retenue: boolean | null;
-
   estimationFinale: number | null;
 }
 
@@ -54,10 +44,12 @@ export interface DailyContent {
   creeA: string;
 
   participant: DailyParticipant;
-
   utilisateur: DailyUser;
 
   userStory: DailyUserStory | null;
+
+  // Available even when the complete User Story is absent.
+  userStoryTitre?: string | null;
 }
 
 export interface DailyOption {
@@ -70,13 +62,12 @@ export interface DailyOption {
 export interface DailySession {
   sessionId: number;
   commenceA: string;
-  termineA: string;
+  termineA: string | null;
   statut: string;
 
   sprintId: number;
   sprintTitre: string;
 
   options: DailyOption[];
-
   dailyContents: DailyContent[];
 }

@@ -1,102 +1,55 @@
-<!-- ========================================================= -->
-<!-- WORKSPACE DAILY PAGE -->
-<!-- ========================================================= -->
+
+<!-- =========================================================
+     WORKSPACE DAILY PAGE
+     ========================================================= -->
 
 <div class="daily-page">
 
-
-  <!-- ======================================================= -->
   <!-- LOADING -->
-  <!-- ======================================================= -->
-
   @if (loading()) {
-
     <div class="daily-loading">
-
-      <mat-icon class="loading-icon">
-        sync
-      </mat-icon>
-
-      <span>
-        Chargement...
-      </span>
-
+      <mat-icon class="loading-icon">sync</mat-icon>
+      <span>Chargement...</span>
     </div>
-
   }
 
-
-  <!-- ======================================================= -->
   <!-- ERROR -->
-  <!-- ======================================================= -->
-
   @if (error()) {
-
     <div class="daily-error">
-
-      <mat-icon>
-        error_outline
-      </mat-icon>
+      <mat-icon>error_outline</mat-icon>
 
       <div class="error-content">
-
-        <strong>
-          Une erreur est survenue
-        </strong>
-
-        <span>
-          {{ error() }}
-        </span>
-
+        <strong>Une erreur est survenue</strong>
+        <span>{{ error() }}</span>
       </div>
-
     </div>
-
   }
 
-
-  <!-- ======================================================= -->
-  <!-- DAILY SELECTION -->
-  <!-- ======================================================= -->
+  <!-- =======================================================
+       DAILY SELECTION
+       ======================================================= -->
 
   @if (!selectedDailyId()) {
-
     <section class="daily-selection">
 
-
-      <!-- =================================================== -->
-      <!-- HEADER -->
-      <!-- =================================================== -->
-
+      <!-- SELECTION HEADER -->
       <div class="selection-header">
-
         <div class="selection-title">
-
           <span class="eyebrow">
-
-            <mat-icon>
-              today
-            </mat-icon>
-
+            <mat-icon>today</mat-icon>
             Daily Scrum
-
           </span>
 
-          <h1>
-            Sessions Daily Scrum
-          </h1>
+          <h1>Sessions Daily Scrum</h1>
 
           <p>
             Sélectionnez une session Daily Scrum
             pour consulter les mises à jour
             de ses participants.
           </p>
-
         </div>
 
-
         <div class="daily-count">
-
           <span class="count-number">
             {{ dailies().length }}
           </span>
@@ -104,411 +57,476 @@
           <span class="count-label">
             session{{ dailies().length !== 1 ? 's' : '' }}
           </span>
-
         </div>
-
       </div>
 
+      <!-- PERSISTENT ACTIVE DAILY -->
+      @if (activeDaily(); as active) {
+        <div class="active-daily-banner">
 
-      <!-- =================================================== -->
-      <!-- EMPTY STATE -->
-      <!-- =================================================== -->
-
-      @if (!loading() && dailies().length === 0) {
-
-        <div class="daily-empty">
-
-          <div class="empty-icon">
-
-            <mat-icon>
-              event_busy
-            </mat-icon>
-
+          <div class="active-daily-icon">
+            <mat-icon>videocam</mat-icon>
           </div>
 
-          <h2>
-            Aucune Daily
-          </h2>
+          <div class="active-daily-content">
+            <div class="active-daily-title-row">
+              <strong>
+                Une Daily est actuellement en cours
+              </strong>
+
+              <span class="active-daily-badge">
+                ● ACTIVE
+              </span>
+            </div>
+
+            <div class="active-daily-session-title">
+              <mat-icon>today</mat-icon>
+
+              <span>
+                {{
+                  active.session?.titre
+                  || 'Daily Scrum'
+                }}
+              </span>
+            </div>
+
+            <p>
+              La réunion est toujours active.
+              Vous pouvez la rejoindre à tout moment.
+            </p>
+          </div>
+
+          <div class="active-daily-actions">
+            <button
+              type="button"
+              class="active-daily-join-button"
+              (click)="openActiveDaily()"
+            >
+              <mat-icon>login</mat-icon>
+              <span>Ouvrir la session</span>
+            </button>
+          </div>
+
+        </div>
+      }
+
+      <!-- START DAILY MEETING -->
+      @if (!activeDaily() && isScrumMaster()) {
+        <div class="session-actions">
+          <button
+            type="button"
+            class="start-meeting-button"
+            (click)="openDailyMeeting()"
+          >
+            <mat-icon>videocam</mat-icon>
+            <span>Démarrer la réunion</span>
+          </button>
+        </div>
+      }
+
+      <!-- EMPTY STATE -->
+      @if (!loading() && dailies().length === 0) {
+        <div class="daily-empty">
+          <div class="empty-icon">
+            <mat-icon>event_busy</mat-icon>
+          </div>
+
+          <h2>Aucune Daily</h2>
 
           <p>
             Aucune session Daily n'est disponible
             pour ce sprint.
           </p>
-
         </div>
-
       }
 
-
-      <!-- =================================================== -->
-      <!-- DAILY CARDS -->
-      <!-- =================================================== -->
+      <!-- ===================================================
+           DAILY HISTORY SEARCH
+           =================================================== -->
 
       @if (dailies().length > 0) {
+        <div class="daily-history-toolbar">
 
+          <div class="daily-history-heading">
+            <h2>Historique des Dailies</h2>
+
+            <span>
+              {{ filteredDailies().length }}
+              session{{ filteredDailies().length !== 1 ? 's' : '' }}
+            </span>
+          </div>
+
+          <div class="daily-history-search">
+            <mat-icon>search</mat-icon>
+
+            <input
+              type="search"
+              placeholder="Rechercher par numéro ou date..."
+              aria-label="Rechercher une Daily"
+              [value]="dailySearchTerm()"
+              (input)="setDailySearchTerm($event)"
+            />
+
+            @if (dailySearchTerm()) {
+              <button
+                type="button"
+                aria-label="Effacer la recherche"
+                (click)="clearDailySearch()"
+              >
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+          </div>
+
+        </div>
+      }
+
+      <!-- ===================================================
+           DAILY CARDS — MAXIMUM 8 PER PAGE
+           =================================================== -->
+
+      @if (paginatedDailies().length > 0) {
         <div class="daily-cards">
 
           @for (
-            dailyItem of dailies();
+            dailyItem of paginatedDailies();
             track dailyItem.sessionId
           ) {
-
-            <mat-card
+            <button
+              type="button"
               class="daily-card"
-              [class.daily-card-active]="
-                dailyItem.statut === 'ACTIVE'
-              "
-              [class.daily-card-completed]="
-                dailyItem.statut === 'TERMINEE'
-              "
+              [class.daily-card-active]="dailyItem.statut === 'ACTIVE'"
+              [class.daily-card-completed]="dailyItem.statut !== 'ACTIVE'"
               (click)="selectDaily(dailyItem.sessionId)"
             >
 
-
-              <!-- =========================================== -->
               <!-- CARD TOP -->
-              <!-- =========================================== -->
-
               <div class="daily-card-top">
-
-
                 <div
                   class="daily-card-icon"
-                  [class.icon-active]="
-                    dailyItem.statut === 'ACTIVE'
-                  "
-                  [class.icon-completed]="
-                    dailyItem.statut === 'TERMINEE'
-                  "
+                  [class.icon-active]="dailyItem.statut === 'ACTIVE'"
+                  [class.icon-completed]="dailyItem.statut !== 'ACTIVE'"
                 >
-
-                  <mat-icon>
-                    {{
-                      getDailyStatusIcon(
-                        dailyItem.statut
-                      )
-                    }}
-                  </mat-icon>
-
+                  <mat-icon>today</mat-icon>
                 </div>
-
 
                 <div class="daily-card-status">
-
                   <span
                     class="status-badge"
-                    [class.status-active]="
-                      dailyItem.statut === 'ACTIVE'
-                    "
-                    [class.status-completed]="
-                      dailyItem.statut === 'TERMINEE'
-                    "
+                    [class.status-active]="dailyItem.statut === 'ACTIVE'"
+                    [class.status-completed]="dailyItem.statut !== 'ACTIVE'"
                   >
-
                     <span class="status-dot"></span>
-
-                    {{
-                      getDailyStatusLabel(
-                        dailyItem.statut
-                      )
-                    }}
-
+                    {{ getStatusLabel(dailyItem.statut) }}
                   </span>
-
                 </div>
-
               </div>
 
-
-              <!-- =========================================== -->
               <!-- CARD CONTENT -->
-              <!-- =========================================== -->
-
               <div class="daily-card-content">
-
                 <span class="daily-number">
                   Daily #{{ dailyItem.sessionId }}
                 </span>
 
                 <h2>
-                  Session Daily Scrum
+                  {{ sprint()?.titre || 'Daily Scrum' }}
                 </h2>
 
-
                 <div class="daily-card-date">
-
-                  <mat-icon>
-                    schedule
-                  </mat-icon>
+                  <mat-icon>calendar_today</mat-icon>
 
                   <span>
-
-                    {{ dailyItem.commenceA | date:'dd MMM yyyy' }}
-
+                    @if (dailyItem.commenceA) {
+                      {{ dailyItem.commenceA | date:'dd/MM/yyyy' }}
+                    } @else {
+                      Date non renseignée
+                    }
                   </span>
-
                 </div>
-
 
                 <div class="daily-card-time">
-
-                  <mat-icon>
-                    access_time
-                  </mat-icon>
+                  <mat-icon>schedule</mat-icon>
 
                   <span>
-
-                    {{ dailyItem.commenceA | date:'HH:mm' }}
-
-                    @if (dailyItem.termineA) {
-
-                      <span class="time-separator">
-                        →
-                      </span>
-
-                      {{ dailyItem.termineA | date:'HH:mm' }}
-
+                    @if (dailyItem.commenceA) {
+                      {{ dailyItem.commenceA | date:'HH:mm' }}
+                    } @else {
+                      --:--
                     }
-
                   </span>
 
+                  <span class="time-separator">—</span>
+
+                  <span>
+                    @if (dailyItem.termineA) {
+                      {{ dailyItem.termineA | date:'HH:mm' }}
+                    } @else if (dailyItem.statut === 'ACTIVE') {
+                      En cours
+                    } @else {
+                      --:--
+                    }
+                  </span>
                 </div>
-
               </div>
 
-
-              <!-- =========================================== -->
               <!-- CARD FOOTER -->
-              <!-- =========================================== -->
-
               <div class="daily-card-footer">
-
-                <span>
-                  Ouvrir la session
-                </span>
-
-                <mat-icon>
-                  arrow_forward
-                </mat-icon>
-
+                <span>Consulter la session</span>
+                <mat-icon>arrow_forward</mat-icon>
               </div>
 
-            </mat-card>
-
+            </button>
           }
 
         </div>
+      }
 
+      <!-- NO SEARCH RESULTS -->
+      @if (
+        dailies().length > 0 &&
+        filteredDailies().length === 0
+      ) {
+        <div class="daily-history-no-results">
+          <mat-icon>search_off</mat-icon>
+
+          <strong>Aucune Daily trouvée</strong>
+
+          <span>
+            Essayez un autre numéro ou une autre date.
+          </span>
+
+          <button
+            type="button"
+            (click)="clearDailySearch()"
+          >
+            Effacer la recherche
+          </button>
+        </div>
+      }
+
+      <!-- ===================================================
+           DAILY PAGINATION
+           =================================================== -->
+
+      @if (filteredDailies().length > dailyPageSize) {
+        <nav
+          class="daily-pagination"
+          aria-label="Pagination des Dailies"
+        >
+
+          <span class="daily-pagination-info">
+            {{
+              (currentDailyPage() - 1) * dailyPageSize + 1
+            }}
+            –
+            {{
+              currentDailyPage() * dailyPageSize >
+              filteredDailies().length
+                ? filteredDailies().length
+                : currentDailyPage() * dailyPageSize
+            }}
+            sur {{ filteredDailies().length }}
+          </span>
+
+          <div class="daily-pagination-controls">
+
+            <!-- PREVIOUS -->
+            <button
+              type="button"
+              class="daily-page-arrow"
+              aria-label="Page précédente"
+              [disabled]="currentDailyPage() === 1"
+              (click)="goToDailyPage(currentDailyPage() - 1)"
+            >
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+
+            <!-- PAGE NUMBERS -->
+            @for (page of dailyPageNumbers(); track page) {
+              <button
+                type="button"
+                class="daily-page-number"
+                [class.is-active]="currentDailyPage() === page"
+                [attr.aria-current]="
+                  currentDailyPage() === page ? 'page' : null
+                "
+                (click)="goToDailyPage(page)"
+              >
+                {{ page }}
+              </button>
+            }
+
+            <!-- NEXT -->
+            <button
+              type="button"
+              class="daily-page-arrow"
+              aria-label="Page suivante"
+              [disabled]="currentDailyPage() === totalDailyPages()"
+              (click)="goToDailyPage(currentDailyPage() + 1)"
+            >
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+
+          </div>
+
+        </nav>
       }
 
     </section>
-
   }
 
-
-  <!-- ======================================================= -->
-  <!-- SELECTED DAILY SESSION -->
-  <!-- ======================================================= -->
+  <!-- =======================================================
+       SELECTED DAILY SESSION
+       ======================================================= -->
 
   @if (selectedDailyId() && daily()) {
-
     <section class="daily-session">
 
-
-      <!-- =================================================== -->
       <!-- SESSION HEADER -->
-      <!-- =================================================== -->
-
       <header class="session-header">
 
-
-        <!-- =============================================== -->
         <!-- BACK BUTTON -->
-        <!-- =============================================== -->
-
         <button
           type="button"
           class="back-button"
           (click)="backToDailySelection()"
         >
-
-          <mat-icon>
-            arrow_back
-          </mat-icon>
-
-          <span>
-            Retour aux Dailies
-          </span>
-
+          <mat-icon>arrow_back</mat-icon>
+          <span>Retour aux Dailies</span>
         </button>
 
+        <!-- SESSION TITLE + DOWNLOAD BUTTON -->
+        <div class="session-heading">
 
-        <!-- =============================================== -->
-        <!-- SESSION TITLE -->
-        <!-- =============================================== -->
-
-        <div class="session-title">
-
-          <div class="session-title-icon">
-
-            <mat-icon>
-              today
-            </mat-icon>
-
-          </div>
-
-
-          <div>
-
-            <div class="session-title-row">
-
-              <h1>
-                Daily #{{ daily()?.sessionId }}
-              </h1>
-
-              <span
-                class="session-status"
-                [class.session-status-active]="
-                  daily()?.statut === 'ACTIVE'
-                "
-              >
-
-                <span class="status-dot"></span>
-
-                {{
-                  getStatusLabel(
-                    daily()?.statut ?? ''
-                  )
-                }}
-
-              </span>
-
+          <div class="session-title">
+            <div class="session-title-icon">
+              <mat-icon>today</mat-icon>
             </div>
 
+            <div class="session-title-content">
+              <div class="session-title-row">
+                <h1>Daily #{{ daily()?.sessionId }}</h1>
 
-            <p>
+                <span
+                  class="session-status"
+                  [class.session-status-active]="daily()?.statut === 'ACTIVE'"
+                >
+                  <span class="status-dot"></span>
+                  {{ getStatusLabel(daily()?.statut ?? '') }}
+                </span>
+              </div>
 
-              {{ daily()?.sprintTitre }}
+              <p>{{ daily()?.sprintTitre }}</p>
+            </div>
+          </div>
 
-            </p>
+          <!-- DOWNLOAD REPORT -->
+          <div class="session-report-actions">
+            <button
+              type="button"
+              class="session-report-button"
+              (click)="downloadReport()"
+              [disabled]="downloadingReport()"
+            >
+              <mat-icon>
+                {{
+                  downloadingReport()
+                    ? 'hourglass_top'
+                    : 'picture_as_pdf'
+                }}
+              </mat-icon>
 
+              <span>
+                {{
+                  downloadingReport()
+                    ? 'Génération du PDF…'
+                    : 'Télécharger le rapport'
+                }}
+              </span>
+
+              <mat-icon>download</mat-icon>
+            </button>
           </div>
 
         </div>
 
+        <!-- REPORT ERROR -->
+        @if (reportError()) {
+          <div class="session-report-error" role="alert">
+            {{ reportError() }}
+          </div>
+        }
 
-        <!-- =============================================== -->
-        <!-- SESSION INFO -->
-        <!-- =============================================== -->
-
+        <!-- SESSION START / END TIMES -->
         <div class="session-info">
 
+          <!-- START -->
           <div class="session-info-item">
-
-            <mat-icon>
-              schedule
-            </mat-icon>
+            <mat-icon>schedule</mat-icon>
 
             <div>
-
-              <span class="info-label">
-                Début
-              </span>
+              <span class="info-label">Début</span>
 
               <span class="info-value">
-
-                {{ daily()?.commenceA | date:'dd/MM/yyyy HH:mm' }}
-
+                @if (selectedDailyInfo()?.commenceA; as start) {
+                  {{ start | date:'dd/MM/yyyy à HH:mm' }}
+                } @else {
+                  Non renseigné
+                }
               </span>
-
             </div>
-
           </div>
 
+          <!-- END -->
+          <div class="session-info-item">
+            <mat-icon>event_available</mat-icon>
 
-          @if (daily()?.termineA) {
+            <div>
+              <span class="info-label">Fin</span>
 
-            <div class="session-info-item">
-
-              <mat-icon>
-                event_available
-              </mat-icon>
-
-              <div>
-
-                <span class="info-label">
-                  Fin
-                </span>
-
-                <span class="info-value">
-
-                  {{ daily()?.termineA | date:'dd/MM/yyyy HH:mm' }}
-
-                </span>
-
-              </div>
-
+              <span class="info-value">
+                @if (selectedDailyInfo()?.termineA; as end) {
+                  {{ end | date:'dd/MM/yyyy à HH:mm' }}
+                } @else if (selectedDailyInfo()?.statut === 'ACTIVE') {
+                  En cours
+                } @else {
+                  Non renseigné
+                }
+              </span>
             </div>
-
-          }
+          </div>
 
         </div>
 
       </header>
 
-
-      <!-- =================================================== -->
-      <!-- PARTICIPANTS SECTION -->
-      <!-- =================================================== -->
+      <!-- ===================================================
+           PARTICIPANTS SECTION
+           =================================================== -->
 
       <section class="participants-section">
 
-
-        <!-- =============================================== -->
         <!-- SECTION HEADER -->
-        <!-- =============================================== -->
-
         <div class="participants-header">
 
-
           <div class="participants-title">
-
             <div class="participants-title-icon">
-
-              <mat-icon>
-                groups
-              </mat-icon>
-
+              <mat-icon>groups</mat-icon>
             </div>
 
             <div>
-
-              <h2>
-                Participants
-              </h2>
+              <h2>Participants</h2>
 
               <p>
-
                 {{ participants().length }}
-
                 participant{{ participants().length !== 1 ? 's' : '' }}
-
               </p>
-
             </div>
-
           </div>
 
-
-          <!-- ============================================= -->
-          <!-- SEARCH -->
-          <!-- ============================================= -->
-
+          <!-- PARTICIPANT SEARCH -->
           <div class="participant-search">
-
-            <mat-icon>
-              search
-            </mat-icon>
+            <mat-icon>search</mat-icon>
 
             <input
               type="text"
@@ -518,222 +536,121 @@
             />
 
             @if (searchTerm()) {
-
               <button
                 type="button"
                 class="clear-search"
                 (click)="resetFilters()"
               >
-
-                <mat-icon>
-                  close
-                </mat-icon>
-
+                <mat-icon>close</mat-icon>
               </button>
-
             }
-
           </div>
 
         </div>
 
-
-        <!-- =============================================== -->
         <!-- STATUS FILTERS -->
-        <!-- =============================================== -->
-
         <div class="status-filters">
 
-
-          <!-- ALL -->
-
+          <!-- À FAIRE -->
           <button
             type="button"
             class="filter-button"
-            [class.filter-active]="
-              activeFilter() === 'A_FAIRE'
-            "
+            [class.filter-active]="activeFilter() === 'A_FAIRE'"
             (click)="setFilter('A_FAIRE')"
           >
-
-            <mat-icon>
-              radio_button_unchecked
-            </mat-icon>
-
-            <span>
-              À faire
-            </span>
+            <mat-icon>radio_button_unchecked</mat-icon>
+            <span>À faire</span>
 
             <span class="filter-count">
-
               {{ getStatusCount('A_FAIRE') }}
-
             </span>
-
           </button>
-
 
           <!-- EN COURS -->
-
           <button
             type="button"
             class="filter-button"
-            [class.filter-active]="
-              activeFilter() === 'EN_COURS'
-            "
+            [class.filter-active]="activeFilter() === 'EN_COURS'"
             (click)="setFilter('EN_COURS')"
           >
-
-            <mat-icon>
-              pending
-            </mat-icon>
-
-            <span>
-              En cours
-            </span>
+            <mat-icon>pending</mat-icon>
+            <span>En cours</span>
 
             <span class="filter-count">
-
               {{ getStatusCount('EN_COURS') }}
-
             </span>
-
           </button>
 
-
-          <!-- A TESTER -->
-
+          <!-- À TESTER -->
           <button
             type="button"
             class="filter-button"
-            [class.filter-active]="
-              activeFilter() === 'A_TESTER'
-            "
+            [class.filter-active]="activeFilter() === 'A_TESTER'"
             (click)="setFilter('A_TESTER')"
           >
-
-            <mat-icon>
-              science
-            </mat-icon>
-
-            <span>
-              À tester
-            </span>
+            <mat-icon>science</mat-icon>
+            <span>À tester</span>
 
             <span class="filter-count">
-
               {{ getStatusCount('A_TESTER') }}
-
             </span>
-
           </button>
 
-
-          <!-- TERMINEE -->
-
+          <!-- TERMINÉE -->
           <button
             type="button"
             class="filter-button"
-            [class.filter-active]="
-              activeFilter() === 'TERMINEE'
-            "
+            [class.filter-active]="activeFilter() === 'TERMINEE'"
             (click)="setFilter('TERMINEE')"
           >
-
-            <mat-icon>
-              check_circle
-            </mat-icon>
-
-            <span>
-              Terminée
-            </span>
+            <mat-icon>check_circle</mat-icon>
+            <span>Terminée</span>
 
             <span class="filter-count">
-
               {{ getStatusCount('TERMINEE') }}
-
             </span>
-
           </button>
 
-
-          <!-- BLOCKAGE -->
-
+          <!-- BLOQUÉE -->
           <button
             type="button"
             class="filter-button"
-            [class.filter-active]="
-              activeFilter() === 'BLOCKAGE'
-            "
+            [class.filter-active]="activeFilter() === 'BLOCKAGE'"
             (click)="setFilter('BLOCKAGE')"
           >
-
-            <mat-icon>
-              block
-            </mat-icon>
-
-            <span>
-              Bloquée
-            </span>
+            <mat-icon>block</mat-icon>
+            <span>Bloquée</span>
 
             <span class="filter-count">
-
               {{ getStatusCount('BLOCKAGE') }}
-
             </span>
-
           </button>
 
         </div>
 
-
-        <!-- =============================================== -->
         <!-- NO PARTICIPANTS -->
-        <!-- =============================================== -->
-
-        @if (
-          !loading() &&
-          participants().length === 0
-        ) {
-
+        @if (!loading() && participants().length === 0) {
           <div class="participants-empty">
+            <mat-icon>group_off</mat-icon>
 
-            <mat-icon>
-              group_off
-            </mat-icon>
-
-            <h3>
-              Aucun participant
-            </h3>
+            <h3>Aucun participant</h3>
 
             <p>
               Aucun contenu n'a encore été ajouté
               à cette session Daily.
             </p>
-
           </div>
-
         }
 
-
-        <!-- =============================================== -->
         <!-- NO SEARCH RESULTS -->
-        <!-- =============================================== -->
-
         @if (
           participants().length > 0 &&
           filteredParticipants().length === 0
         ) {
-
           <div class="participants-empty">
+            <mat-icon>search_off</mat-icon>
 
-            <mat-icon>
-              search_off
-            </mat-icon>
-
-            <h3>
-              Aucun résultat
-            </h3>
+            <h3>Aucun résultat</h3>
 
             <p>
               Aucun participant ne correspond
@@ -745,469 +662,322 @@
               class="reset-button"
               (click)="resetFilters()"
             >
-
               Réinitialiser
-
             </button>
-
           </div>
-
         }
 
-
-        <!-- =============================================== -->
         <!-- PARTICIPANT CARDS -->
-        <!-- =============================================== -->
-
         @if (filteredParticipants().length > 0) {
-
           <div class="participants-list">
 
             @for (
               participant of filteredParticipants();
               track participant.participantId
             ) {
-
               <mat-card
                 class="participant-card"
                 [class.participant-open]="
-                  isParticipantOpen(
-                    participant.participantId
-                  )
+                  isParticipantOpen(participant.participantId)
                 "
               >
 
-
-                <!-- ======================================= -->
                 <!-- PARTICIPANT HEADER -->
-                <!-- ======================================= -->
-
                 <button
                   type="button"
                   class="participant-header-button"
                   (click)="
-                    toggleParticipant(
-                      participant.participantId
-                    )
+                    toggleParticipant(participant.participantId)
                   "
                 >
 
-
                   <!-- AVATAR -->
-
                   <div class="participant-avatar">
-
                     {{
-                      participant.prenom.charAt(0)
-                    }}{{
-                      participant.nom.charAt(0)
+                      (
+                        (participant.prenom || '').charAt(0) +
+                        (participant.nom || '').charAt(0)
+                      ).trim() ||
+                      (participant.pseudo || '?')
+                        .charAt(0)
+                        .toUpperCase()
                     }}
-
                   </div>
 
-
-                  <!-- NAME -->
-
+                  <!-- PARTICIPANT IDENTITY -->
                   <div class="participant-main">
 
                     <div class="participant-name-row">
-
                       <h3>
-
-                        {{ participant.prenom }}
-                        {{ participant.nom }}
-
+                        @if (
+                          participant.prenom ||
+                          participant.nom
+                        ) {
+                          {{ participant.prenom }}
+                          {{ participant.nom }}
+                        } @else {
+                          {{
+                            participant.pseudo ||
+                            'Participant inconnu'
+                          }}
+                        }
                       </h3>
 
-                      @if (participant.pseudo) {
-
+                      @if (
+                        participant.pseudo &&
+                        (participant.prenom || participant.nom)
+                      ) {
                         <span class="participant-pseudo">
-
                           @{{ participant.pseudo }}
-
                         </span>
-
                       }
-
                     </div>
 
-
                     <div class="participant-meta">
-
                       @if (participant.roleSession) {
-
                         <span class="participant-role">
-
                           {{ participant.roleSession }}
-
                         </span>
-
                       }
 
                       @if (participant.email) {
-
                         <span class="participant-email">
-
                           {{ participant.email }}
-
                         </span>
-
                       }
-
                     </div>
 
                   </div>
 
-
                   <!-- LAST UPDATE -->
-
                   <div class="participant-update">
-
                     @if (participant.dernierUpdate) {
-
                       <span class="update-label">
                         Dernière mise à jour
                       </span>
 
                       <span class="update-value">
-
                         {{
                           participant.dernierUpdate
                             | date:'HH:mm'
                         }}
-
                       </span>
-
                     }
-
                   </div>
 
-
                   <!-- ARROW -->
-
                   <mat-icon
                     class="participant-arrow"
                     [class.arrow-open]="
-                      isParticipantOpen(
-                        participant.participantId
-                      )
+                      isParticipantOpen(participant.participantId)
                     "
                   >
-
                     expand_more
-
                   </mat-icon>
 
                 </button>
 
-
-                <!-- ======================================= -->
-                <!-- PARTICIPANT CONTENT -->
-                <!-- ======================================= -->
-
+                <!-- PARTICIPANT DETAILS -->
                 @if (
-                  isParticipantOpen(
-                    participant.participantId
-                  )
+                  isParticipantOpen(participant.participantId)
                 ) {
-
                   <div class="participant-details">
-
                     <mat-divider></mat-divider>
-
 
                     <div class="participant-content">
 
-
-                      <!-- ================================= -->
                       <!-- SELECTED CONTENT -->
-                      <!-- ================================= -->
-
                       @if (
-                        getSelectedContent(
-                          participant
-                        );
+                        getSelectedContent(participant);
                         as content
                       ) {
-
                         <div class="content-card">
 
-
                           <!-- CONTENT HEADER -->
-
                           <div class="content-card-header">
 
                             <div class="content-type">
-
                               <div class="content-type-icon">
-
                                 <mat-icon>
-
                                   {{
                                     getContentTypeIcon(
                                       content.typeContenu
                                     )
                                   }}
-
                                 </mat-icon>
-
                               </div>
 
                               <div>
-
                                 <span class="content-type-label">
-
                                   {{
                                     getContentTypeLabel(
                                       content.typeContenu
                                     )
                                   }}
-
                                 </span>
 
                                 <span class="content-date">
-
                                   {{
                                     content.creeA
                                       | date:'dd/MM/yyyy HH:mm'
                                   }}
-
                                 </span>
-
                               </div>
-
                             </div>
 
-
+                            <!-- EXECUTION STATUS -->
                             @if (
-                              content.userStory
-                                ?.etatExecution
+                              getContentExecutionStatus(content);
+                              as executionStatus
                             ) {
-
                               <span
                                 class="execution-badge"
                                 [class.execution-todo]="
-                                  content.userStory?.etatExecution === 'A_FAIRE'
+                                  executionStatus === 'A_FAIRE'
                                 "
                                 [class.execution-progress]="
-                                  content.userStory?.etatExecution === 'EN_COURS'
+                                  executionStatus === 'EN_COURS'
                                 "
                                 [class.execution-testing]="
-                                  content.userStory?.etatExecution === 'A_TESTER'
+                                  executionStatus === 'A_TESTER'
                                 "
                                 [class.execution-done]="
-                                  content.userStory?.etatExecution === 'TERMINEE'
+                                  executionStatus === 'TERMINEE'
                                 "
                                 [class.execution-blocked]="
-                                  content.userStory?.etatExecution === 'BLOCKAGE'
+                                  executionStatus === 'BLOCKAGE'
                                 "
                               >
-
                                 {{
                                   getExecutionStatusLabel(
-                                    content.userStory?.etatExecution
+                                    executionStatus
                                   )
                                 }}
-
                               </span>
-
                             }
-
                           </div>
 
-
                           <!-- CONTENT TEXT -->
-
                           @if (content.contenu) {
-
                             <div class="content-text">
-
                               {{ content.contenu }}
-
                             </div>
-
                           }
 
-
-                          <!-- ================================= -->
                           <!-- USER STORY -->
-                          <!-- ================================= -->
-
-                          @if (content.userStory) {
-
+                          @if (content.userStory; as story) {
                             <div class="user-story">
 
-
                               <div class="user-story-header">
-
                                 <div class="story-icon">
-
-                                  <mat-icon>
-                                    article
-                                  </mat-icon>
-
+                                  <mat-icon>article</mat-icon>
                                 </div>
 
                                 <div>
+                                  <span class="story-label">
+                                    User Story
+                                  </span>
 
+                                  <h4>{{ story.titre }}</h4>
+                                </div>
+                              </div>
+
+                              @if (story.description) {
+                                <p class="story-description">
+                                  {{ story.description }}
+                                </p>
+                              }
+
+                              <!-- STORY META -->
+                              <div class="story-meta">
+
+                                @if (
+                                  story.storyPoints !== null &&
+                                  story.storyPoints !== undefined
+                                ) {
+                                  <div class="story-meta-item">
+                                    <mat-icon>stars</mat-icon>
+
+                                    <span>
+                                      {{ story.storyPoints }}
+                                      points
+                                    </span>
+                                  </div>
+                                }
+
+                                @if (story.priorite) {
+                                  <div class="story-meta-item">
+                                    <mat-icon>flag</mat-icon>
+
+                                    <span>
+                                      {{ story.priorite }}
+                                    </span>
+                                  </div>
+                                }
+
+                                @if (story.statut) {
+                                  <div class="story-meta-item">
+                                    <mat-icon>assignment</mat-icon>
+
+                                    <span>
+                                      {{
+                                        getStoryStatusLabel(
+                                          story.statut
+                                        )
+                                      }}
+                                    </span>
+                                  </div>
+                                }
+
+                                @if (
+                                  story.estimationFinale !== null &&
+                                  story.estimationFinale !== undefined
+                                ) {
+                                  <div class="story-meta-item">
+                                    <mat-icon>timer</mat-icon>
+
+                                    <span>
+                                      Estimation:
+                                      {{ story.estimationFinale }}
+                                    </span>
+                                  </div>
+                                }
+
+                              </div>
+                            </div>
+
+                          } @else if (content.userStoryTitre) {
+                            <!-- USER STORY TITLE FALLBACK -->
+                            <div class="user-story">
+                              <div class="user-story-header">
+                                <div class="story-icon">
+                                  <mat-icon>article</mat-icon>
+                                </div>
+
+                                <div>
                                   <span class="story-label">
                                     User Story
                                   </span>
 
                                   <h4>
-
-                                    {{
-                                      content.userStory.titre
-                                    }}
-
+                                    {{ content.userStoryTitre }}
                                   </h4>
-
                                 </div>
-
                               </div>
-
-
-                              @if (
-                                content.userStory.description
-                              ) {
-
-                                <p class="story-description">
-
-                                  {{
-                                    content.userStory.description
-                                  }}
-
-                                </p>
-
-                              }
-
-
-                              <!-- STORY META -->
-
-                              <div class="story-meta">
-
-
-                                @if (
-                                  content.userStory.storyPoints
-                                ) {
-
-                                  <div class="story-meta-item">
-
-                                    <mat-icon>
-                                      stars
-                                    </mat-icon>
-
-                                    <span>
-                                      {{
-                                        content.userStory.storyPoints
-                                      }}
-                                      points
-                                    </span>
-
-                                  </div>
-
-                                }
-
-
-                                @if (
-                                  content.userStory.priorite
-                                ) {
-
-                                  <div class="story-meta-item">
-
-                                    <mat-icon>
-                                      flag
-                                    </mat-icon>
-
-                                    <span>
-                                      {{
-                                        content.userStory.priorite
-                                      }}
-                                    </span>
-
-                                  </div>
-
-                                }
-
-
-                                @if (
-                                  content.userStory.statut
-                                ) {
-
-                                  <div class="story-meta-item">
-
-                                    <mat-icon>
-                                      assignment
-                                    </mat-icon>
-
-                                    <span>
-
-                                      {{
-                                        getStoryStatusLabel(
-                                          content.userStory.statut
-                                        )
-                                      }}
-
-                                    </span>
-
-                                  </div>
-
-                                }
-
-
-                                @if (
-                                  content.userStory.estimationFinale !== null &&
-                                  content.userStory.estimationFinale !== undefined
-                                ) {
-
-                                  <div class="story-meta-item">
-
-                                    <mat-icon>
-                                      timer
-                                    </mat-icon>
-
-                                    <span>
-
-                                      Estimation:
-                                      {{
-                                        content.userStory.estimationFinale
-                                      }}
-
-                                    </span>
-
-                                  </div>
-
-                                }
-
-                              </div>
-
                             </div>
-
                           }
 
                         </div>
-
                       }
 
-
-                      <!-- ================================= -->
                       <!-- NO CONTENT FOR FILTER -->
-                      <!-- ================================= -->
-
                       @if (
-                        !getSelectedContent(
-                          participant
-                        )
+                        !getSelectedContent(participant)
                       ) {
-
                         <div class="no-content">
-
-                          <mat-icon>
-                            inbox
-                          </mat-icon>
+                          <mat-icon>inbox</mat-icon>
 
                           <span>
-
                             Aucun contenu pour
                             <strong>
                               {{
@@ -1216,53 +986,38 @@
                                 )
                               }}
                             </strong>
-
                           </span>
-
                         </div>
-
                       }
 
                     </div>
-
                   </div>
-
                 }
 
               </mat-card>
-
             }
 
           </div>
-
         }
 
       </section>
-
     </section>
-
   }
 
-
-  <!-- ======================================================= -->
-  <!-- SELECTED DAILY BUT SESSION NOT YET LOADED -->
-  <!-- ======================================================= -->
+  <!-- =======================================================
+       SELECTED DAILY NOT YET LOADED
+       ======================================================= -->
 
   @if (
     selectedDailyId() &&
     !daily() &&
-    !loading()
+    !loading() &&
+    !error()
   ) {
-
     <div class="daily-session-error">
+      <mat-icon>error_outline</mat-icon>
 
-      <mat-icon>
-        error_outline
-      </mat-icon>
-
-      <h2>
-        Impossible de charger la session
-      </h2>
+      <h2>Impossible de charger la session</h2>
 
       <p>
         La session Daily sélectionnée n'a pas pu être chargée.
@@ -1273,17 +1028,10 @@
         class="back-button"
         (click)="backToDailySelection()"
       >
-
-        <mat-icon>
-          arrow_back
-        </mat-icon>
-
+        <mat-icon>arrow_back</mat-icon>
         Retour aux Dailies
-
       </button>
-
     </div>
-
   }
 
 </div>
