@@ -6,15 +6,35 @@
 
       <div class="page-loading">
 
-        Loading sprint...
+        Chargement du Sprint...
 
       </div>
 
-    } @else if (sprintService.sprint()) {
+    } @else if (sprintService.error()) {
+
+      <div class="page-empty">
+
+        <h3>Impossible d'accéder au Sprint</h3>
+
+        <p>{{ sprintService.error() }}</p>
+
+        <a
+          class="breadcrumb-link"
+          [routerLink]="[
+            '/workspace',
+            espaceId(),
+            'sprints'
+          ]">
+
+          Retour aux Sprints
+
+        </a>
+
+      </div>
+
+    } @else if (currentSprint(); as sprint) {
 
       <div class="page-header">
-
-        <!-- Breadcrumb -->
 
         <p class="breadcrumb">
 
@@ -32,11 +52,11 @@
             class="breadcrumb-link"
             [routerLink]="[
               '/workspace',
-              sprintService.sprint()!.espaceId,
+              sprint.espaceId,
               'dashboard'
             ]">
 
-            {{ sprintService.sprint()!.workspaceName }}
+            {{ sprint.workspaceName }}
 
           </a>
 
@@ -46,7 +66,7 @@
             class="breadcrumb-link"
             [routerLink]="[
               '/workspace',
-              sprintService.sprint()!.espaceId,
+              sprint.espaceId,
               'sprints'
             ]">
 
@@ -58,29 +78,27 @@
 
           <span>
 
-            {{ sprintService.sprint()!.titre }}
+            {{ sprint.titre }}
 
           </span>
 
         </p>
 
-        <!-- Title -->
-
         <h1>
 
-          {{ sprintService.sprint()!.titre }}
+          {{ sprint.titre }}
 
         </h1>
 
-        <!-- Objective -->
+        @if (sprint.objectif) {
 
-        <p class="description">
+          <p class="description">
 
-          {{ sprintService.sprint()!.objectif }}
+            {{ sprint.objectif }}
 
-        </p>
+          </p>
 
-        <!-- Meta -->
+        }
 
         <div class="sprint-meta">
 
@@ -88,28 +106,94 @@
 
             🗓
 
-            {{ sprintService.sprint()!.commenceDe | date:'dd MMM yyyy' }}
+            @if (sprint.statut === 'PLANIFIE') {
 
-            →
+              Dates définies au démarrage
 
-            {{ sprintService.sprint()!.termineA | date:'dd MMM yyyy' }}
+            } @else if (
+              sprint.statut === 'ANNULE' &&
+              !sprint.commenceDe
+            ) {
+
+              Annulé avant démarrage
+
+            } @else if (
+              sprint.commenceDe != null &&
+              sprint.termineA != null
+            ) {
+
+              {{ sprint.commenceDe | date:'dd MMM yyyy' }}
+
+              →
+
+              {{ sprint.termineA | date:'dd MMM yyyy' }}
+
+            } @else {
+
+              Dates non disponibles
+
+            }
 
           </span>
 
           <span>
 
-            👥 Capacity :
-            {{ sprintService.sprint()!.capaciteMax }} pts
+            ⏱ Durée :
+
+            @if (sprint.dureeJours != null) {
+
+              {{ sprint.dureeJours }} jours ouvrés
+
+            } @else if (sprint.statut === 'PLANIFIE') {
+
+              À configurer
+
+            } @else {
+
+              Non définie
+
+            }
 
           </span>
+
+          <span>
+
+            👥 Capacité :
+
+            @if (sprint.capaciteMax != null) {
+
+              {{ sprint.capaciteMax }} pts
+
+            } @else if (sprint.statut === 'PLANIFIE') {
+
+              Définie au démarrage
+
+            } @else {
+
+              Non définie
+
+            }
+
+          </span>
+
+          @if (
+            sprint.statut === 'TERMINE' ||
+            sprint.statut === 'ANNULE'
+          ) {
+
+            <span>
+
+              🔒 Lecture seule
+
+            </span>
+
+          }
 
         </div>
 
       </div>
 
       <mat-divider></mat-divider>
-
-      <!-- Sprint Navigation -->
 
       <nav class="workspace-nav">
 
@@ -157,13 +241,21 @@
 
       <mat-divider></mat-divider>
 
+      <section class="page-empty">
+
+        <router-outlet></router-outlet>
+
+      </section>
+
+    } @else {
+
+      <div class="page-loading">
+
+        Chargement du Sprint...
+
+      </div>
+
     }
-
-    <section class="page-empty">
-
-      <router-outlet></router-outlet>
-
-    </section>
 
   </mat-card>
 

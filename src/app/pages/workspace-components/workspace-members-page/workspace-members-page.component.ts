@@ -1,3 +1,4 @@
+
 import {
   Component,
   computed,
@@ -7,7 +8,6 @@ import {
   signal
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -17,7 +17,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
+import { WorkspaceService } from '../../../workspaces/workspace.service';
+import { TransferScrumMasterDialogComponent } from './transfer-scrum-master-dialog.component';
 import { AuthService } from '../../../auth/auth.service';
 import { WorkspaceMemberService } from '../services/workspace-member.service';
 
@@ -34,7 +37,8 @@ import {
     MatIconModule,
     MatCardModule,
     MatDividerModule,
-    FormsModule
+    FormsModule,
+    MatDialogModule
   ],
   templateUrl: './workspace-members-page.component.html',
   styleUrl: './workspace-members-page.component.css'
@@ -42,6 +46,8 @@ import {
 export class WorkspaceMembersPageComponent {
 
   private readonly memberService = inject(WorkspaceMemberService);
+  private readonly workspaceService = inject(WorkspaceService);
+  private readonly dialog = inject(MatDialog);
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -78,6 +84,7 @@ export class WorkspaceMembersPageComponent {
 
   readonly actionLoading = signal(false);
   readonly actionError = signal<string | null>(null);
+  readonly transferHint = signal(false);
 
   readonly currentMember = computed(() =>
     this.members().find(
@@ -111,36 +118,9 @@ export class WorkspaceMembersPageComponent {
     });
   });
 
-readonly showInviteForm = signal(false);
-readonly inviteEmail = signal('');
-readonly inviteRole = signal<'MEMBRE' | 'PRODUCT_OWNER'>('MEMBRE');
-
-submitInvitation(): void {
-  const email = this.inviteEmail().trim();
-  const role = this.inviteRole();
-
-  if (!email || this.actionLoading()) {
-    return;
-  }
-
-  this.inviteMember(email, role);
-}
-
-onRoleChange(member: WorkspaceMember, event: Event): void {
-  const select = event.target as HTMLSelectElement;
-  const role = select.value;
-
-  if (role !== 'MEMBRE' && role !== 'PRODUCT_OWNER') {
-    select.value = member.role;
-    return;
-  }
-
-  if (role === member.role) {
-    return;
-  }
-
-  this.changeRole(member, role);
-}
+  readonly showInviteForm = signal(false);
+  readonly inviteEmail = signal('');
+  readonly inviteRole = signal<'MEMBRE' | 'PRODUCT_OWNER'>('MEMBRE');
 
   constructor() {
     effect(() => {
@@ -154,6 +134,33 @@ onRoleChange(member: WorkspaceMember, event: Event): void {
         this.error.set('Espace de travail introuvable.');
       }
     });
+  }
+
+  submitInvitation(): void {
+    const email = this.inviteEmail().trim();
+    const role = this.inviteRole();
+
+    if (!email || this.actionLoading()) {
+      return;
+    }
+
+    this.inviteMember(email, role);
+  }
+
+  onRoleChange(member: WorkspaceMember, event: Event): void {
+    const select = event.target as HTMLSelectElement;
+    const role = select.value;
+
+    if (role !== 'MEMBRE' && role !== 'PRODUCT_OWNER') {
+      select.value = member.role;
+      return;
+    }
+
+    if (role === member.role) {
+      return;
+    }
+
+    this.changeRole(member, role);
   }
 
   loadMembers(espaceId = this.espaceId()): void {
@@ -177,6 +184,7 @@ onRoleChange(member: WorkspaceMember, event: Event): void {
           this.members.set(members);
           this.loading.set(false);
         },
+
         error: (err: HttpErrorResponse) => {
           if (this.espaceId() !== espaceId) {
             return;
@@ -199,11 +207,9 @@ onRoleChange(member: WorkspaceMember, event: Event): void {
     role: 'MEMBRE' | 'PRODUCT_OWNER'
   ): void {
     const espaceId = this.espaceId();
-    const inviteurId = this.currentUserId();
 
     if (
       espaceId === null ||
-      inviteurId == null ||
       !this.isScrumMaster() ||
       this.actionLoading()
     ) {
@@ -221,7 +227,6 @@ onRoleChange(member: WorkspaceMember, event: Event): void {
     this.actionError.set(null);
 
     this.memberService.inviteMember(espaceId, {
-      inviteurId,
       email: normalizedEmail,
       role
     })
@@ -238,6 +243,7 @@ onRoleChange(member: WorkspaceMember, event: Event): void {
 
           this.loadMembers(espaceId);
         },
+
         error: (err: HttpErrorResponse) => {
           this.actionLoading.set(false);
 
@@ -256,11 +262,9 @@ onRoleChange(member: WorkspaceMember, event: Event): void {
     role: 'MEMBRE' | 'PRODUCT_OWNER'
   ): void {
     const espaceId = this.espaceId();
-    const acteurId = this.currentUserId();
 
     if (
       espaceId === null ||
-      acteurId == null ||
       !this.isScrumMaster() ||
       member.role === 'SCRUM_MASTER' ||
       this.actionLoading()
@@ -278,10 +282,7 @@ onRoleChange(member: WorkspaceMember, event: Event): void {
     this.memberService.changeRole(
       espaceId,
       member.utilisateurId,
-      {
-        acteurId,
-        role
-      }
+      { role }
     )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -295,6 +296,7 @@ onRoleChange(member: WorkspaceMember, event: Event): void {
             { duration: 3000 }
           );
         },
+
         error: (err: HttpErrorResponse) => {
           this.actionLoading.set(false);
 
@@ -308,69 +310,190 @@ onRoleChange(member: WorkspaceMember, event: Event): void {
       });
   }
 
-  removeMember(member: WorkspaceMember): void {
+removeMember(member: WorkspaceMember): void {
+
+  const espaceId = this.espaceId();
+  const currentUserId = this.currentUserId();
+
+  if (
+    espaceId === null ||
+    currentUserId === null ||
+    !this.isScrumMaster() ||
+    member.role === 'SCRUM_MASTER' ||
+    member.utilisateurId === currentUserId ||
+    this.actionLoading()
+  ) {
+    return;
+  }
+
+  const confirmed = window.confirm(
+    `Voulez-vous vraiment retirer ${member.prenom} ${member.nom} de cet espace ?`
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  this.actionLoading.set(true);
+  this.actionError.set(null);
+
+  this.memberService.removeMember(
+    espaceId,
+    member.utilisateurId
+  )
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe({
+
+      next: () => {
+
+        this.actionLoading.set(false);
+
+        if (this.espaceId() === espaceId) {
+          this.loadMembers(espaceId);
+          this.refreshWorkspaceState(espaceId);
+        }
+
+        this.snackBar.open(
+          'Membre retiré avec succès.',
+          'Fermer',
+          { duration: 3000 }
+        );
+
+      },
+
+      error: (err: HttpErrorResponse) => {
+
+        this.actionLoading.set(false);
+
+        this.actionError.set(
+          this.getErrorMessage(
+            err,
+            'Impossible de retirer ce membre.'
+          )
+        );
+
+      }
+
+    });
+
+}
+
+  openTransferDialog(): void {
     const espaceId = this.espaceId();
-    const acteurId = this.currentUserId();
+    const currentUserId = this.currentUserId();
 
     if (
       espaceId === null ||
-      acteurId == null ||
+      currentUserId === null ||
       !this.isScrumMaster() ||
-      member.role === 'SCRUM_MASTER' ||
-      member.utilisateurId === acteurId ||
       this.actionLoading()
     ) {
       return;
     }
 
-    const confirmed = window.confirm(
-      `Voulez-vous vraiment retirer ${member.prenom} ${member.nom} de cet espace ?`
+    const eligibleMembers = this.members().filter(member =>
+      member.utilisateurId !== currentUserId &&
+      member.role !== 'SCRUM_MASTER'
     );
 
-    if (!confirmed) {
+    if (!eligibleMembers.length) {
+      this.actionError.set(
+        'Invitez un autre membre avant de transférer votre rôle.'
+      );
       return;
     }
 
-    this.actionLoading.set(true);
-    this.actionError.set(null);
+    const dialogRef = this.dialog.open(
+      TransferScrumMasterDialogComponent,
+      {
+        width: 'min(480px, calc(100vw - 32px))',
+        maxWidth: '95vw',
+        data: { members: eligibleMembers }
+      }
+    );
 
-    this.memberService.removeMember(
-      espaceId,
-      member.utilisateurId,
-      { acteurId }
-    )
+    dialogRef.afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((nouveauScrumMasterId: number | undefined) => {
+        if (!nouveauScrumMasterId || !this.isScrumMaster()) {
+          return;
+        }
+
+        this.actionLoading.set(true);
+        this.actionError.set(null);
+
+        this.memberService.transferScrumMaster(
+          espaceId,
+          { nouveauScrumMasterId }
+        )
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: () => {
+              this.actionLoading.set(false);
+              this.transferHint.set(false);
+              this.showInviteForm.set(false);
+
+              this.loadMembers(espaceId);
+              this.refreshWorkspaceState(espaceId);
+
+              this.snackBar.open(
+                'Le rôle de Scrum Master a été transféré.',
+                'Fermer',
+                { duration: 4000 }
+              );
+            },
+
+            error: (err: HttpErrorResponse) => {
+              this.actionLoading.set(false);
+
+              this.actionError.set(
+                this.getErrorMessage(
+                  err,
+                  'Impossible de transférer le rôle Scrum Master.'
+                )
+              );
+
+              this.loadMembers(espaceId);
+            }
+          });
+      });
+  }
+
+  requestLeaveWorkspace(): void {
+    if (this.isScrumMaster()) {
+      this.transferHint.set(true);
+
+      this.actionError.set(
+        "Vous devez d'abord transférer votre rôle de Scrum Master à un autre membre avant de quitter cet espace."
+      );
+
+      return;
+    }
+
+    this.leaveWorkspace();
+  }
+
+  private refreshWorkspaceState(espaceId: number): void {
+    this.workspaceService.getUserWorkspaces()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
-          this.actionLoading.set(false);
-          this.loadMembers(espaceId);
-
+        error: () => {
           this.snackBar.open(
-            'Membre retiré avec succès.',
+            'Actualisez la page pour mettre à jour vos espaces.',
             'Fermer',
-            { duration: 3000 }
-          );
-        },
-        error: (err: HttpErrorResponse) => {
-          this.actionLoading.set(false);
-
-          this.actionError.set(
-            this.getErrorMessage(
-              err,
-              'Impossible de retirer ce membre.'
-            )
+            { duration: 4000 }
           );
         }
       });
+
+    this.workspaceService.loadWorkspace(espaceId);
   }
 
   leaveWorkspace(): void {
     const espaceId = this.espaceId();
-    const utilisateurId = this.currentUserId();
 
     if (
       espaceId === null ||
-      utilisateurId == null ||
       !this.currentMember() ||
       this.isScrumMaster() ||
       this.actionLoading()
@@ -389,9 +512,7 @@ onRoleChange(member: WorkspaceMember, event: Event): void {
     this.actionLoading.set(true);
     this.actionError.set(null);
 
-    this.memberService.leaveWorkspace(espaceId, {
-      utilisateurId
-    })
+    this.memberService.leaveWorkspace(espaceId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
@@ -403,8 +524,18 @@ onRoleChange(member: WorkspaceMember, event: Event): void {
             { duration: 3000 }
           );
 
-          this.router.navigate(['/dashboard']);
+          this.workspaceService.getUserWorkspaces()
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+              next: () => {
+                void this.router.navigate(['/dashboard']);
+              },
+              error: () => {
+                void this.router.navigate(['/dashboard']);
+              }
+            });
         },
+
         error: (err: HttpErrorResponse) => {
           this.actionLoading.set(false);
 

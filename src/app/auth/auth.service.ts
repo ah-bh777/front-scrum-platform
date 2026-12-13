@@ -1,3 +1,4 @@
+
 import {
   Injectable,
   computed,
@@ -5,281 +6,178 @@ import {
   signal
 } from '@angular/core';
 
-import {
-  HttpClient
-} from '@angular/common/http';
-
-import {
-  Observable,
-  tap
-} from 'rxjs';
-
-
-// ============================================================
-// CURRENT USER MODEL
-// ============================================================
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import Keycloak from 'keycloak-js';
+import { Observable, defer, from, map, switchMap, tap } from 'rxjs';
 
 export interface CurrentUser {
-
   utilisateurId: number;
-
   nom: string;
-
   prenom: string;
-
   email: string;
-
 }
 
-
-// ============================================================
-// LOGIN REQUEST
-// ============================================================
-
-export interface LoginRequest {
-
+interface AuthenticatedUserResponse {
+  id: number;
+  nom: string;
+  prenom: string;
   email: string;
-
-  password: string;
-
 }
-
-
-// ============================================================
-// STORAGE KEYS
-// ============================================================
-
-const AUTH_STORAGE_KEY =
-  'front-scrum-platform-authenticated';
-
-const CURRENT_USER_STORAGE_KEY =
-  'front-scrum-platform-current-user';
-
-
-// ============================================================
-// SERVICE
-// ============================================================
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly keycloak = inject(Keycloak);
 
+  private readonly API = 'http://localhost:8080/api/utilisateurs';
 
-  // ==========================================================
-  // HTTP
-  // ==========================================================
+  private readonly currentUserState = signal<CurrentUser | null>(null);
 
-  private readonly http =
-    inject(HttpClient);
+  private refreshPromise: Promise<string> | null = null;
+  private refreshTimer: ReturnType<typeof setInterval> | null = null;
+  private loginRedirectStarted = false;
+  private loggingOut = false;
 
+  readonly currentUser = computed(() => this.currentUserState());
 
-  // ==========================================================
-  // API
-  // ==========================================================
+  readonly isAuthenticated = computed(
+    () => this.keycloak.authenticated === true
+  );
 
-  private readonly API =
-    'http://localhost:8080/api/auth';
+  readonly userId = computed(
+    () => this.currentUserState()?.utilisateurId ?? null
+  );
 
-
-  // ==========================================================
-  // AUTHENTICATION STATE
-  // ==========================================================
-
-  private readonly authenticatedState =
-    signal(
-      this.readInitialState()
-    );
-
-
-  // ==========================================================
-  // CURRENT USER STATE
-  // ==========================================================
-
-  private readonly currentUserState =
-    signal<CurrentUser | null>(
-      this.readInitialUser()
-    );
-
-
-  // ==========================================================
-  // PUBLIC AUTHENTICATION STATE
-  // ==========================================================
-
-  readonly isAuthenticated =
-    computed(() =>
-      this.authenticatedState()
-    );
-
-
-  // ==========================================================
-  // PUBLIC CURRENT USER
-  // ==========================================================
-
-  readonly currentUser =
-    computed(() =>
-      this.currentUserState()
-    );
-
-
-  // ==========================================================
-  // LOGIN
-  // ==========================================================
-
-  login(
-    request: LoginRequest
-  ): Observable<CurrentUser> {
-
-    return this.http
-      .post<CurrentUser>(
-        `${this.API}/login`,
-        request
-      )
-      .pipe(
-
-        tap(user => {
-
-          // ----------------------------------------------------
-          // Store authentication state
-          // ----------------------------------------------------
-
-          this.authenticatedState.set(
-            true
-          );
-
-
-          // ----------------------------------------------------
-          // Store current user
-          // ----------------------------------------------------
-
-          this.currentUserState.set(
-            user
-          );
-
-
-          // ----------------------------------------------------
-          // Persist authentication
-          // ----------------------------------------------------
-
-          localStorage.setItem(
-            AUTH_STORAGE_KEY,
-            'true'
-          );
-
-
-          // ----------------------------------------------------
-          // Persist current user
-          // ----------------------------------------------------
-
-          localStorage.setItem(
-            CURRENT_USER_STORAGE_KEY,
-            JSON.stringify(user)
-          );
-
-
-          console.log(
-            'Logged-in user:',
-            user
-          );
-
-        })
-
-      );
-
-  }
-
-
-  // ==========================================================
-  // SIGN OUT
-  // ==========================================================
-
-  signOut(): void {
-
-    this.authenticatedState.set(
-      false
-    );
-
-    this.currentUserState.set(
-      null
-    );
-
-
-    localStorage.removeItem(
-      AUTH_STORAGE_KEY
-    );
-
-    localStorage.removeItem(
-      CURRENT_USER_STORAGE_KEY
-    );
-
-  }
-
-
-  // ==========================================================
-  // CURRENT USER ID
-  // ==========================================================
-
-  readonly userId =
-    computed<number | null>(() =>
-      this.currentUser()?.utilisateurId
-      ?? null
-    );
-
-
-  // ==========================================================
-  // INITIAL AUTH STATE
-  // ==========================================================
-
-  private readInitialState(): boolean {
-
-    return localStorage.getItem(
-      AUTH_STORAGE_KEY
-    ) === 'true';
-
-  }
-
-
-  // ==========================================================
-  // INITIAL USER
-  // ==========================================================
-
-  private readInitialUser():
-    CurrentUser | null {
-
-    const storedUser =
-      localStorage.getItem(
-        CURRENT_USER_STORAGE_KEY
-      );
-
-
-    if (!storedUser) {
-
-      return null;
-
+  async getValidAccessToken(minValidity = 120): Promise<string> {
+    if (this.loggingOut) {
+      throw new Error('Logout in progress');
     }
 
+    if (this.refreshPromise) {
+      return this.refreshPromise;
+    }
+
+    const operation = this.obtainValidAccessToken(minValidity);
+
+    this.refreshPromise = operation;
 
     try {
-
-      return JSON.parse(
-        storedUser
-      ) as CurrentUser;
-
-    } catch (error) {
-
-      console.error(
-        'Unable to restore current user:',
-        error
-      );
-
-      localStorage.removeItem(
-        CURRENT_USER_STORAGE_KEY
-      );
-
-      return null;
-
+      return await operation;
+    } finally {
+      if (this.refreshPromise === operation) {
+        this.refreshPromise = null;
+      }
     }
-
   }
 
+  private async obtainValidAccessToken(
+    minValidity: number
+  ): Promise<string> {
+    if (!this.keycloak.authenticated || !this.keycloak.token) {
+      await this.redirectToLogin();
+      throw new Error('Authentication required');
+    }
+
+    if (!this.keycloak.refreshToken) {
+      if (!this.keycloak.isTokenExpired(minValidity)) {
+        return this.keycloak.token;
+      }
+
+      await this.redirectToLogin();
+      throw new Error('No renewable Keycloak session');
+    }
+
+    try {
+      await this.keycloak.updateToken(minValidity);
+
+      const token = this.keycloak.token;
+
+      if (!token) {
+        throw new Error('No access token available');
+      }
+
+      return token;
+    } catch (error) {
+      console.error('Keycloak token renewal failed:', error);
+
+      await this.redirectToLogin();
+
+      throw error;
+    }
+  }
+
+  startTokenRefresh(): void {
+    if (this.refreshTimer || !this.keycloak.authenticated) {
+      return;
+    }
+
+    this.refreshTimer = setInterval(() => {
+      void this.getValidAccessToken().catch(error => {
+        console.error('Periodic token renewal failed:', error);
+      });
+    }, 60000);
+  }
+
+  stopTokenRefresh(): void {
+    if (this.refreshTimer) {
+      clearInterval(this.refreshTimer);
+      this.refreshTimer = null;
+    }
+  }
+
+  private async redirectToLogin(): Promise<void> {
+    if (this.loginRedirectStarted || this.loggingOut) {
+      return;
+    }
+
+    this.loginRedirectStarted = true;
+    this.stopTokenRefresh();
+
+    try {
+      await this.keycloak.login({
+        redirectUri: window.location.href
+      });
+    } catch (error) {
+      this.loginRedirectStarted = false;
+      console.error('Keycloak login redirect failed:', error);
+      throw error;
+    }
+  }
+
+  loadCurrentUser(): Observable<CurrentUser> {
+    return defer(() => from(this.getValidAccessToken())).pipe(
+      switchMap(token =>
+        this.http.get<AuthenticatedUserResponse>(
+          `${this.API}/me`,
+          {
+            headers: new HttpHeaders({
+              Authorization: `Bearer ${token}`
+            })
+          }
+        )
+      ),
+      map(response => ({
+        utilisateurId: response.id,
+        nom: response.nom,
+        prenom: response.prenom,
+        email: response.email
+      })),
+      tap(user => this.currentUserState.set(user))
+    );
+  }
+
+  async signOut(): Promise<void> {
+    this.loggingOut = true;
+    this.stopTokenRefresh();
+    this.currentUserState.set(null);
+
+    localStorage.removeItem('front-scrum-platform-authenticated');
+    localStorage.removeItem('front-scrum-platform-current-user');
+
+    await this.keycloak.logout({
+      redirectUri: `${window.location.origin}/login`
+    });
+  }
 }

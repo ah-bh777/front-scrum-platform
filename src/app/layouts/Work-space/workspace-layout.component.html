@@ -1,88 +1,101 @@
+
 <section class="page-shell">
 
   <mat-card class="page-card">
 
-    <div class="page-header">
+    <header class="workspace-header">
 
-      <p class="breadcrumb">
+      <div class="workspace-heading">
 
-        <a
-          class="breadcrumb-link"
-          routerLink="/dashboard">
+        <div class="workspace-avatar">
+          <mat-icon>layers</mat-icon>
+        </div>
 
-          Dashboard
+        <div class="workspace-info">
 
-        </a>
+          <div class="workspace-breadcrumb">
 
-        <span class="separator">/</span>
+            <a routerLink="/dashboard">
+              <mat-icon>home</mat-icon>
+              <span>Dashboard</span>
+            </a>
 
-        <span>
+            <mat-icon class="breadcrumb-chevron">
+              chevron_right
+            </mat-icon>
 
-          {{ workspaceService.workspace()?.nom }}
+            <span>Espace de travail</span>
 
-        </span>
+          </div>
 
-      </p>
+          <div class="workspace-title-row">
 
-      <h1>
+            <h1>{{ title() }}</h1>
 
-        {{ workspaceService.workspace()?.nom }}
+            @if (currentWorkspace()) {
+              <span class="workspace-badge">
+                <span class="badge-dot"></span>
+                Workspace
+              </span>
+            }
 
-      </h1>
+          </div>
 
-      <p class="description">
+          @if (description()) {
+            <p class="workspace-description">
+              <mat-icon>groups</mat-icon>
+              {{ description() }}
+            </p>
+          }
 
-        {{ description() }}
+        </div>
 
-      </p>
+      </div>
 
-    </div>
+    </header>
 
-    <mat-divider></mat-divider>
-
-    <nav class="workspace-nav">
+    <nav
+      class="workspace-nav"
+      aria-label="Navigation de l'espace de travail"
+    >
 
       <a
         routerLink="dashboard"
         routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }">
-
-        Dashboard
-
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <mat-icon>space_dashboard</mat-icon>
+        <span>Dashboard</span>
       </a>
 
       <a
         routerLink="sprints"
-        routerLinkActive="active">
-
-        Sprints
-
+        routerLinkActive="active"
+      >
+        <mat-icon>directions_run</mat-icon>
+        <span>Sprints</span>
       </a>
 
       <a
         routerLink="members"
-        routerLinkActive="active">
-
-        Members
-
+        routerLinkActive="active"
+      >
+        <mat-icon>group</mat-icon>
+        <span>Members</span>
       </a>
 
       <a
         routerLink="backlog"
-        routerLinkActive="active">
-
-        Backlog
-
+        routerLinkActive="active"
+      >
+        <mat-icon>view_list</mat-icon>
+        <span>Backlog</span>
       </a>
 
     </nav>
 
-    <mat-divider></mat-divider>
-
-    <section class="page-empty">
-
+    <section class="page-content">
       <router-outlet></router-outlet>
-
     </section>
 
   </mat-card>

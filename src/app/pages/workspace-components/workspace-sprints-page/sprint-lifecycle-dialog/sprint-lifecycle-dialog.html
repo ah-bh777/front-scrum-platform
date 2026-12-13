@@ -1,0 +1,139 @@
+<section
+  class="lifecycle-dialog"
+  [class.action-activate]="data.action === 'activate'"
+  [class.action-complete]="data.action === 'complete'"
+  [class.action-cancel]="data.action === 'cancel'"
+>
+  <div class="dialog-header">
+
+    <div class="dialog-icon">
+      <mat-icon>{{ config.icon }}</mat-icon>
+    </div>
+
+    <div class="dialog-heading">
+      <h2 mat-dialog-title>
+        {{ config.title }}
+      </h2>
+    </div>
+
+    <button
+      type="button"
+      mat-icon-button
+      class="close-button"
+      aria-label="Fermer"
+      (click)="close()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+
+  </div>
+
+  <mat-dialog-content class="dialog-content">
+
+    <div class="sprint-reference">
+
+      <div class="sprint-icon">
+        <mat-icon>directions_run</mat-icon>
+      </div>
+
+      <div class="sprint-information">
+
+        <span class="sprint-eyebrow">
+          SPRINT #{{ data.sprintId }}
+        </span>
+
+        <strong>{{ data.sprintTitle }}</strong>
+
+      </div>
+
+    </div>
+
+    @if (data.action === 'activate') {
+
+      <div class="duration-section">
+
+        <mat-form-field
+          appearance="outline"
+          class="duration-field"
+        >
+
+          <mat-label>Durée en jours ouvrés</mat-label>
+
+          <input
+            matInput
+            type="number"
+            name="dureeJours"
+            [min]="minDuration"
+            step="1"
+            required
+            [ngModel]="dureeJours()"
+            (ngModelChange)="updateDuration($event)"
+          />
+
+          <span matTextSuffix>jours</span>
+
+          <mat-hint>
+            Minimum : {{ minDuration }} jours ouvrés
+          </mat-hint>
+
+        </mat-form-field>
+
+        @if (!validDuration()) {
+
+          <div class="duration-error">
+            <mat-icon>error_outline</mat-icon>
+
+            <span>
+              Saisissez un entier supérieur ou égal à
+              {{ minDuration }}.
+            </span>
+          </div>
+
+        }
+
+      </div>
+
+    } @else if (data.action === 'complete') {
+
+      <p class="confirmation-message">
+        Voulez-vous terminer ce sprint ?
+        Cette action est définitive.
+      </p>
+
+    } @else {
+
+      <p class="confirmation-message">
+        Voulez-vous annuler ce sprint ?
+        Cette action est définitive.
+      </p>
+
+    }
+
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="dialog-actions">
+
+    <button
+      type="button"
+      mat-stroked-button
+      class="back-button"
+      (click)="close()"
+    >
+      {{ config.cancelLabel }}
+    </button>
+
+    <button
+      type="button"
+      mat-flat-button
+      class="confirm-button"
+      [disabled]="!canConfirm()"
+      (click)="confirm()"
+    >
+      <mat-icon>{{ config.icon }}</mat-icon>
+
+      {{ config.confirmLabel }}
+    </button>
+
+  </mat-dialog-actions>
+
+</section>

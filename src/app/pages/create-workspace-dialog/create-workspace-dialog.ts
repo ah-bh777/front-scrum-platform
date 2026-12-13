@@ -1,4 +1,3 @@
-
 import { Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -39,8 +38,7 @@ export class CreateWorkspaceDialog {
 
   readonly form = this.fb.nonNullable.group({
     nom: ['', Validators.required],
-    nomEquipe: [''],
-    capacite: [10, [Validators.required, Validators.min(1)]]
+    nomEquipe: ['']
   });
 
   createWorkspace(): void {
@@ -68,17 +66,10 @@ export class CreateWorkspaceDialog {
       return;
     }
 
-    if (!Number.isInteger(values.capacite) || values.capacite < 1) {
-      this.form.controls.capacite.setErrors({ min: true });
-      this.form.controls.capacite.markAsTouched();
-      return;
-    }
-
     const request: CreateWorkspaceRequest = {
-      utilisateurId,
       nom,
       nomEquipe: nomEquipe || null,
-      capacite: values.capacite
+      capacite: 10
     };
 
     this.loading.set(true);

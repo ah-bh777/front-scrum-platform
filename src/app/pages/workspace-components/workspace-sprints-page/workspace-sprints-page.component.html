@@ -1,62 +1,109 @@
 <section class="sprints-page">
 
-  <!-- =====================================================
-       PAGE HEADER
-  ====================================================== -->
-
   <div class="content-header">
 
-    <div>
-      <h2>
-        <mat-icon>directions_run</mat-icon>
-        <span>Sprints</span>
-      </h2>
+    <div class="header-title">
 
-      <p>
-        Consultez les sprints et leur progression.
-      </p>
+      <div class="page-icon">
+        <mat-icon>directions_run</mat-icon>
+      </div>
+
+      <div>
+        <h2>Sprints</h2>
+        <p>Suivez les itérations, les objectifs et la capacité de vos sprints.</p>
+      </div>
+
     </div>
 
-    <span class="content-count">
+    <div class="header-actions">
 
-      <mat-icon>view_list</mat-icon>
+      @if (canCreateSprint()) {
 
-      <span>
-        {{ filteredSprints().length }}
-      </span>
+        <button
+          type="button"
+          mat-flat-button
+          class="create-sprint-button"
+          [disabled]="lifecycleBusy()"
+          (click)="openCreateSprint()"
+        >
+          <mat-icon>add</mat-icon>
+          Nouveau Sprint
+        </button>
 
-      <span>
-        {{
-          filteredSprints().length === 1
-            ? 'sprint'
-            : 'sprints'
-        }}
-      </span>
+      }
 
-    </span>
+    </div>
 
   </div>
 
+  <div class="sprint-overview">
 
-  <!-- =====================================================
-       SEARCH + FILTERS
-  ====================================================== -->
+    <div class="overview-item">
+
+      <div class="overview-icon overview-total">
+        <mat-icon>layers</mat-icon>
+      </div>
+
+      <div>
+        <strong>{{ sprintCounts().total }}</strong>
+        <span>Total des sprints</span>
+      </div>
+
+    </div>
+
+    <div class="overview-item">
+
+      <div class="overview-icon overview-active">
+        <mat-icon>play_circle</mat-icon>
+      </div>
+
+      <div>
+        <strong>{{ sprintCounts().active }}</strong>
+        <span>En cours</span>
+      </div>
+
+    </div>
+
+    <div class="overview-item">
+
+      <div class="overview-icon overview-planned">
+        <mat-icon>event_note</mat-icon>
+      </div>
+
+      <div>
+        <strong>{{ sprintCounts().planned }}</strong>
+        <span>Planifiés</span>
+      </div>
+
+    </div>
+
+    <div class="overview-item">
+
+      <div class="overview-icon overview-finished">
+        <mat-icon>task_alt</mat-icon>
+      </div>
+
+      <div>
+        <strong>{{ sprintCounts().finished }}</strong>
+        <span>Terminés</span>
+      </div>
+
+    </div>
+
+  </div>
 
   @if (sprints().length > 0) {
 
-    <div class="sprint-filters">
-
-      <!-- SEARCH -->
+    <div class="sprint-toolbar">
 
       <div class="search-box">
 
-        <mat-icon>
-          search
-        </mat-icon>
+        <mat-icon>search</mat-icon>
 
         <input
           type="text"
           placeholder="Rechercher un sprint..."
+          aria-label="Rechercher un sprint"
           [value]="searchTerm()"
           (input)="onSearch($event)"
         />
@@ -69,57 +116,58 @@
             aria-label="Effacer la recherche"
             (click)="clearSearch()"
           >
-            <mat-icon>
-              close
-            </mat-icon>
+            <mat-icon>close</mat-icon>
           </button>
 
         }
 
       </div>
 
+      <div class="toolbar-right">
 
-      <!-- STATUS FILTER -->
+        <div class="status-filter">
 
-      <div class="status-filter">
+          <mat-icon>filter_list</mat-icon>
 
-        <mat-icon>
-          filter_list
-        </mat-icon>
+          <select
+            aria-label="Filtrer les sprints par statut"
+            [value]="statusFilter()"
+            (change)="onStatusFilter($event)"
+          >
 
-        <select
-          [value]="statusFilter()"
-          (change)="onStatusFilter($event)"
-        >
-
-          <option value="ALL">
-            Tous les statuts
-          </option>
-
-          @for (status of availableStatuses(); track status) {
-
-            <option [value]="status">
-              {{ sprintStatus(status) }}
+            <option value="ALL">
+              Tous les statuts
             </option>
 
-          }
+            @for (status of availableStatuses(); track status) {
 
-        </select>
+              <option [value]="status">
+                {{ sprintStatus(status) }}
+              </option>
 
-        <mat-icon class="select-arrow">
-          expand_more
-        </mat-icon>
+            }
+
+          </select>
+
+          <mat-icon class="select-arrow">
+            expand_more
+          </mat-icon>
+
+        </div>
+
+        <span class="content-count">
+
+          {{ filteredSprints().length }}
+
+          {{ filteredSprints().length === 1 ? 'sprint' : 'sprints' }}
+
+        </span>
 
       </div>
 
     </div>
 
   }
-
-
-  <!-- =====================================================
-       EMPTY - NO SPRINTS
-  ====================================================== -->
 
   @if (sprints().length === 0) {
 
@@ -129,82 +177,53 @@
         <mat-icon>directions_run</mat-icon>
       </div>
 
-      <h3>
-        Aucun sprint
-      </h3>
+      <h3>Aucun sprint</h3>
 
-      <p>
-        Aucun sprint n'a encore été créé pour cet espace.
-      </p>
+      <p>Aucun sprint disponible pour cet espace.</p>
 
     </mat-card>
 
-  }
-
-
-  <!-- =====================================================
-       SPRINTS
-  ====================================================== -->
-
-  @else {
+  } @else {
 
     @if (filteredSprints().length > 0) {
 
       <div class="sprints-list">
 
-        @for (
-          sprint of filteredSprints();
-          track sprint.sprintId
-        ) {
+        @for (sprint of filteredSprints(); track sprint.sprintId) {
 
           <mat-card
             class="sprint-card"
-            [class.expanded-card]="
-              expandedSprintId() === sprint.sprintId
-            "
+            [class.expanded-card]="expandedSprintId() === sprint.sprintId"
+            [class.sprint-active]="sprint.statut === 'ACTIF'"
+            [class.sprint-planned]="sprint.statut === 'PLANIFIE'"
+            [class.sprint-finished]="sprint.statut === 'TERMINE'"
+            [class.sprint-cancelled]="sprint.statut === 'ANNULE'"
           >
-
-            <!-- =================================================
-                 SPRINT HEADER
-            ================================================== -->
 
             <button
               type="button"
               class="sprint-header"
-              [attr.aria-expanded]="
-                expandedSprintId() === sprint.sprintId
-              "
+              [attr.aria-expanded]="expandedSprintId() === sprint.sprintId"
               (click)="toggleSprint(sprint.sprintId)"
             >
-
-              <!-- IDENTITY -->
 
               <div class="sprint-identity">
 
                 <span class="sprint-icon">
-
-                  <mat-icon>
-                    directions_run
-                  </mat-icon>
-
+                  <mat-icon>directions_run</mat-icon>
                 </span>
-
 
                 <div class="sprint-title">
 
                   <span class="eyebrow">
-                    Sprint #{{ sprint.sprintId }}
+                    SPRINT #{{ sprint.sprintId }}
                   </span>
 
-                  <h3>
-                    {{ sprint.titre }}
-                  </h3>
+                  <h3>{{ sprint.titre }}</h3>
 
                   @if (sprint.objectif) {
 
-                    <p>
-                      {{ sprint.objectif }}
-                    </p>
+                    <p>{{ sprint.objectif }}</p>
 
                   }
 
@@ -212,313 +231,501 @@
 
               </div>
 
-
-              <!-- DATES -->
-
               <div class="sprint-dates">
 
-                <mat-icon>
-                  event
-                </mat-icon>
+                <mat-icon>calendar_today</mat-icon>
 
                 <span>
 
-                  {{ sprint.commenceDe | date:'dd MMM yyyy' }}
+                  @if (sprint.statut === 'PLANIFIE') {
 
-                  <span class="date-arrow">
-                    →
-                  </span>
+                    @if (sprint.dureeJours != null) {
 
-                  {{ sprint.termineA | date:'dd MMM yyyy' }}
+                      {{ sprint.dureeJours }} jours ouvrés · Non démarré
+
+                    } @else {
+
+                      Non démarré
+
+                    }
+
+                  } @else if (
+                    sprint.statut === 'ANNULE' &&
+                    !sprint.commenceDe
+                  ) {
+
+                    Annulé avant démarrage
+
+                  } @else {
+
+                    @if (sprint.commenceDe) {
+
+                      {{ sprint.commenceDe | date:'dd MMM yyyy' }}
+
+                    } @else {
+
+                      Non définie
+
+                    }
+
+                    <span class="date-arrow">→</span>
+
+                    @if (sprint.termineA) {
+
+                      {{ sprint.termineA | date:'dd MMM yyyy' }}
+
+                    } @else {
+
+                      Non définie
+
+                    }
+
+                  }
 
                 </span>
 
               </div>
 
-
-              <!-- STATUS + COLLAPSE -->
-
               <div class="sprint-meta">
 
-                <mat-chip
+                <span
                   class="sprint-status"
-                  [class.status-active]="
-                    sprint.statut === 'ACTIVE'
-                  "
-                  [class.status-planned]="
-                    sprint.statut === 'PLANIFIE'
-                  "
-                  [class.status-finished]="
-                    sprint.statut === 'TERMINE'
-                  "
+                  [class.status-active]="sprint.statut === 'ACTIF'"
+                  [class.status-planned]="sprint.statut === 'PLANIFIE'"
+                  [class.status-finished]="sprint.statut === 'TERMINE'"
+                  [class.status-cancelled]="sprint.statut === 'ANNULE'"
                 >
+
+                  <span class="status-dot"></span>
 
                   {{ sprintStatus(sprint.statut) }}
 
-                </mat-chip>
-
-
-                <span class="expand-icon">
-
-                  <mat-icon>
-
-                    {{
-                      expandedSprintId() === sprint.sprintId
-                        ? 'expand_less'
-                        : 'expand_more'
-                    }}
-
-                  </mat-icon>
-
                 </span>
+
+                <mat-icon class="expand-icon">
+
+                  {{
+                    expandedSprintId() === sprint.sprintId
+                      ? 'expand_less'
+                      : 'expand_more'
+                  }}
+
+                </mat-icon>
 
               </div>
 
             </button>
 
-
-            <!-- =================================================
-                 EXPANDED CONTENT
-            ================================================== -->
-
-            @if (
-              expandedSprintId() === sprint.sprintId
-            ) {
+            @if (expandedSprintId() === sprint.sprintId) {
 
               <section class="expanded">
 
                 <mat-divider></mat-divider>
 
+                @if (sprint.dureeJours != null) {
 
-                <!-- PROGRESS -->
+                  <div class="capacity-unavailable">
 
-                <div class="progress-section">
+                    <mat-icon>date_range</mat-icon>
+
+                    <span>
+
+                      Durée du Sprint :
+
+                      <strong>
+                        {{ sprint.dureeJours }} jours ouvrés
+                      </strong>
+
+                      @if (sprint.statut === 'PLANIFIE') {
+
+                        — Les dates seront calculées lors du démarrage.
+
+                      }
+
+                    </span>
+
+                  </div>
+
+                } @else if (sprint.statut === 'PLANIFIE') {
+
+                  <div class="capacity-unavailable">
+
+                    <mat-icon>event_note</mat-icon>
+
+                    <span>
+                      La durée du Sprint pourra être configurée
+                      avant ou lors de son démarrage.
+                    </span>
+
+                  </div>
+
+                }
+
+                @if (isOverdue(sprint)) {
+
+                  <div class="capacity-warning">
+
+                    <mat-icon>schedule</mat-icon>
+
+                    <span>
+                      La date de fin prévue est dépassée.
+                      Ce Sprint reste actif jusqu'à sa clôture
+                      manuelle par le Scrum Master.
+                    </span>
+
+                  </div>
+
+                }
+
+                @if (
+                  sprint.statut === 'PLANIFIE' &&
+                  canCreateSprint() &&
+                  hasActiveSprint()
+                ) {
+
+                  <div class="capacity-unavailable">
+
+                    <mat-icon>info_outline</mat-icon>
+
+                    <span>
+                      Un autre Sprint est actuellement actif.
+                      Terminez-le ou annulez-le avant de
+                      démarrer ce Sprint.
+                    </span>
+
+                  </div>
+
+                }
+
+                <div
+                  class="progress-section"
+                  [class.over-capacity]="isOverCapacity(sprint)"
+                >
 
                   <div class="progress-header">
 
-                    <span>
-                      Progression du sprint
-                    </span>
+                    <div>
 
-                    <strong>
-                      {{ sprint.progress }}%
+                      <strong>Utilisation de la capacité</strong>
+
+                      <span>
+
+                        @if (sprint.capacite != null) {
+
+                          {{ sprint.totalStoryPoints }} sur
+                          {{ sprint.capacite }} Story Points occupés
+
+                        } @else {
+
+                          {{ sprint.totalStoryPoints }}
+                          Story Points sélectionnés
+
+                        }
+
+                      </span>
+
+                    </div>
+
+                    <strong class="progress-percentage">
+
+                      @if (sprint.capacite != null) {
+
+                        {{ getCapacityUsage(sprint) | number:'1.0-2' }}%
+
+                      } @else {
+
+                        Non définie
+
+                      }
+
                     </strong>
 
                   </div>
 
+                  @if (sprint.capacite != null) {
 
-                  <mat-progress-bar
-                    mode="determinate"
-                    [value]="sprint.progress"
-                  >
-                  </mat-progress-bar>
+                    <mat-progress-bar
+                      mode="determinate"
+                      [value]="getCapacityBarValue(sprint)"
+                      aria-label="Utilisation de la capacité du sprint"
+                    ></mat-progress-bar>
+
+                    @if (isOverCapacity(sprint)) {
+
+                      <div class="capacity-warning">
+
+                        <mat-icon>warning_amber</mat-icon>
+
+                        <span>
+
+                          Capacité dépassée de
+
+                          {{ sprint.totalStoryPoints - sprint.capacite }}
+
+                          Story Points.
+
+                        </span>
+
+                      </div>
+
+                    }
+
+                  } @else {
+
+                    <div class="capacity-unavailable">
+
+                      <mat-icon>info_outline</mat-icon>
+
+                      <span>
+
+                        @if (sprint.statut === 'PLANIFIE') {
+
+                          La capacité maximale sera automatiquement
+                          calculée lors du démarrage du Sprint.
+
+                        } @else {
+
+                          La capacité maximale de ce Sprint
+                          n'est pas disponible.
+
+                        }
+
+                      </span>
+
+                    </div>
+
+                  }
 
                 </div>
-
-
-                <!-- STATS -->
 
                 <div class="stats">
 
                   <div class="stat">
 
                     <span class="stat-icon">
-                      <mat-icon>
-                        article
-                      </mat-icon>
+                      <mat-icon>speed</mat-icon>
                     </span>
 
                     <div>
 
                       <strong>
-                        {{ sprint.completedStories }}
-                        /
-                        {{ sprint.totalStories }}
+                        {{ sprint.capacite ?? 'Non définie' }}
                       </strong>
 
-                      <span>
-                        Stories terminées
-                      </span>
+                      <span>Capacité maximale</span>
 
                     </div>
 
                   </div>
 
-
                   <div class="stat">
 
                     <span class="stat-icon">
-                      <mat-icon>
-                        star
-                      </mat-icon>
+                      <mat-icon>star</mat-icon>
                     </span>
 
                     <div>
 
                       <strong>
-                        {{ sprint.completedStoryPoints }}
-                        /
                         {{ sprint.totalStoryPoints }}
                       </strong>
 
                       <span>
-                        Story Points
+
+                        {{
+                          sprint.statut === 'PLANIFIE'
+                            ? 'Points sélectionnés'
+                            : 'Points occupés'
+                        }}
+
                       </span>
 
                     </div>
 
                   </div>
 
-
-                  <div class="stat">
+                  <div
+                    class="stat"
+                    [class.negative-capacity]="
+                      sprint.capaciteRestante != null &&
+                      sprint.capaciteRestante < 0
+                    "
+                  >
 
                     <span class="stat-icon">
-                      <mat-icon>
-                        check_circle
-                      </mat-icon>
+                      <mat-icon>layers</mat-icon>
                     </span>
 
                     <div>
 
                       <strong>
-                        {{ sprint.progress }}%
+                        {{ sprint.capaciteRestante ?? 'Non définie' }}
                       </strong>
 
-                      <span>
-                        Complété
-                      </span>
+                      <span>Capacité restante</span>
 
                     </div>
 
                   </div>
 
                 </div>
-
-
-                <!-- STORIES -->
 
                 <div class="stories-section">
 
-                  <div class="story-header">
+                  <div class="stories-heading">
+
+                    <div>
+
+                      <mat-icon>format_list_bulleted</mat-icon>
+
+                      <h4>User Stories</h4>
+
+                    </div>
 
                     <span>
-                      User Story
-                    </span>
 
-                    <span>
-                      Points
-                    </span>
+                      {{ sprint.totalStories }}
 
-                    <span>
-                      Planning
-                    </span>
+                      {{ sprint.totalStories === 1 ? 'story' : 'stories' }}
 
-                    <span>
-                      Exécution
                     </span>
 
                   </div>
 
+                  <div class="stories-table">
 
-                  @for (
-                    story of sprint.previewStories;
-                    track story.sprintUserStoryId
-                  ) {
+                    <div class="story-header">
 
-                    <div class="story-row">
+                      <span>USER STORY</span>
 
-                      <!-- TITLE -->
+                      <span>POINTS</span>
 
-                      <div class="story-title-cell">
-
-                        <span class="story-icon">
-
-                          <mat-icon>
-                            description
-                          </mat-icon>
-
-                        </span>
-
-                        <span class="story-title">
-                          {{ story.titre }}
-                        </span>
-
-                      </div>
-
-
-                      <!-- POINTS -->
-
-                      <div class="story-points">
-
-                        <strong>
-                          {{ story.storyPoints }}
-                        </strong>
-
-                        <span>
-                          pts
-                        </span>
-
-                      </div>
-
-
-                      <!-- PLANNING -->
-
-                      <div class="story-status-cell">
-
-                        <mat-chip
-                          [class]="
-                            planningClass(
-                              story.planningStatus
-                            )
-                          "
-                        >
-
-                          {{ planningLabel(
-                            story.planningStatus
-                          ) }}
-
-                        </mat-chip>
-
-                      </div>
-
-
-                      <!-- EXECUTION -->
-
-                      <div class="story-status-cell">
-
-                        <mat-chip
-                          [class]="
-                            executionClass(
-                              story.executionStatus
-                            )
-                          "
-                        >
-
-                          {{ executionLabel(
-                            story.executionStatus
-                          ) }}
-
-                        </mat-chip>
-
-                      </div>
+                      <span>PLANNING</span>
 
                     </div>
 
+                    <div class="stories-scroll">
+
+                      @for (
+                        story of sprint.previewStories;
+                        track story.sprintUserStoryId
+                      ) {
+
+                        <div
+                          class="story-row"
+                          [class.story-retired]="story.planningStatus === 'RETIREE'"
+                        >
+
+                          <div class="story-title-cell">
+
+                            <span class="story-icon">
+                              <mat-icon>description</mat-icon>
+                            </span>
+
+                            <span
+                              class="story-title"
+                              [title]="story.titre"
+                            >
+                              {{ story.titre }}
+                            </span>
+
+                          </div>
+
+                          <div class="story-points">
+
+                            @if (story.estimationFinale != null) {
+
+                              <strong>
+                                {{ story.estimationFinale }}
+                              </strong>
+
+                              <span>pts</span>
+
+                            } @else {
+
+                              <span class="unestimated-label">
+                                Non estimée
+                              </span>
+
+                            }
+
+                          </div>
+
+                          <div class="story-status-cell">
+
+                            <span
+                              class="planning-badge"
+                              [class.planning-selected]="story.planningStatus === 'SELECTIONNEE'"
+                              [class.planning-estimated]="story.planningStatus === 'ESTIMEE'"
+                              [class.planning-removed]="story.planningStatus === 'RETIREE'"
+                            >
+
+                              {{ planningLabel(story.planningStatus) }}
+
+                            </span>
+
+                          </div>
+
+                        </div>
+
+                      } @empty {
+
+                        <div class="no-stories">
+
+                          <mat-icon>inbox</mat-icon>
+
+                          <span>
+
+                            @if (
+                              sprint.statut === 'PLANIFIE' &&
+                              sprint.totalStories === 0
+                            ) {
+
+                              Ajoutez au moins une User Story
+                              avant de démarrer ce Sprint.
+
+                            } @else {
+
+                              Aucune User Story à afficher.
+
+                            }
+
+                          </span>
+
+                        </div>
+
+                      }
+
+                    </div>
+
+                  </div>
+
+                  @if (sprint.previewStories.length > 3) {
+
+                    <p class="scroll-hint">
+
+                      <mat-icon>unfold_more</mat-icon>
+
+                      Faites défiler pour voir les autres User Stories.
+
+                    </p>
+
                   }
 
-
                   @if (
-                    sprint.previewStories.length === 0
+                    sprint.statut === 'PLANIFIE' &&
+                    sprint.totalStories === 0 &&
+                    canEditSprint(sprint)
                   ) {
 
-                    <div class="no-stories">
+                    <div class="capacity-warning">
 
-                      <mat-icon>
-                        inbox
-                      </mat-icon>
+                      <mat-icon>warning_amber</mat-icon>
 
                       <span>
-                        Aucune User Story dans ce sprint.
+                        Ce Sprint ne peut pas être démarré sans
+                        User Story. Modifiez-le pour compléter
+                        son Sprint Backlog.
                       </span>
 
                     </div>
@@ -527,30 +734,156 @@
 
                 </div>
 
-
-                <!-- ACTION -->
-
                 <div class="actions">
 
-                  <button
-                    type="button"
-                    mat-flat-button
-                    class="open-button"
-                    (click)="
-                      openSprint(sprint);
-                      $event.stopPropagation()
-                    "
-                  >
+                  @if (canEditSprint(sprint)) {
 
-                    <mat-icon>
-                      open_in_new
-                    </mat-icon>
+                    <button
+                      type="button"
+                      mat-stroked-button
+                      class="edit-sprint-button"
+                      [disabled]="lifecycleBusy()"
+                      (click)="openEditSprint(sprint)"
+                    >
+                      <mat-icon>edit</mat-icon>
+                      Modifier
+                    </button>
 
-                    <span>
-                      Ouvrir le Sprint
-                    </span>
+                  }
 
-                  </button>
+                  @if (canCancelSprint(sprint)) {
+
+                    <button
+                      type="button"
+                      mat-stroked-button
+                      class="cancel-sprint-button"
+                      [disabled]="lifecycleBusy()"
+                      (click)="cancelSprint(sprint)"
+                    >
+
+                      <mat-icon
+                        [class.loading-icon]="
+                          isLifecycleActionLoading(sprint, 'cancel')
+                        "
+                      >
+
+                        {{
+                          isLifecycleActionLoading(sprint, 'cancel')
+                            ? 'sync'
+                            : 'cancel'
+                        }}
+
+                      </mat-icon>
+
+                      {{
+                        isLifecycleActionLoading(sprint, 'cancel')
+                          ? 'Annulation...'
+                          : 'Annuler'
+                      }}
+
+                    </button>
+
+                  }
+
+                  @if (canActivateSprint(sprint)) {
+
+                    <button
+                      type="button"
+                      mat-stroked-button
+                      class="activate-sprint-button"
+                      [disabled]="lifecycleBusy()"
+                      (click)="activateSprint(sprint)"
+                    >
+
+                      <mat-icon
+                        [class.loading-icon]="
+                          isLifecycleActionLoading(sprint, 'activate')
+                        "
+                      >
+
+                        {{
+                          isLifecycleActionLoading(sprint, 'activate')
+                            ? 'sync'
+                            : 'play_circle'
+                        }}
+
+                      </mat-icon>
+
+                      {{
+                        isLifecycleActionLoading(sprint, 'activate')
+                          ? 'Vérification...'
+                          : 'Démarrer'
+                      }}
+
+                    </button>
+
+                  }
+
+                  @if (canCompleteSprint(sprint)) {
+
+                    <button
+                      type="button"
+                      mat-stroked-button
+                      class="complete-sprint-button"
+                      [disabled]="lifecycleBusy()"
+                      (click)="completeSprint(sprint)"
+                    >
+
+                      <mat-icon
+                        [class.loading-icon]="
+                          isLifecycleActionLoading(sprint, 'complete')
+                        "
+                      >
+
+                        {{
+                          isLifecycleActionLoading(sprint, 'complete')
+                            ? 'sync'
+                            : 'task_alt'
+                        }}
+
+                      </mat-icon>
+
+                      {{
+                        isLifecycleActionLoading(sprint, 'complete')
+                          ? 'Clôture...'
+                          : 'Terminer'
+                      }}
+
+                    </button>
+
+                  }
+
+                  @if (canOpenSprint(sprint)) {
+
+                    <button
+                      type="button"
+                      mat-flat-button
+                      class="open-button"
+                      [disabled]="lifecycleBusy()"
+                      (click)="openSprint(sprint)"
+                    >
+
+                      <mat-icon>
+
+                        {{
+                          sprint.statut === 'TERMINE' ||
+                          sprint.statut === 'ANNULE'
+                            ? 'visibility'
+                            : 'open_in_new'
+                        }}
+
+                      </mat-icon>
+
+                      {{
+                        sprint.statut === 'TERMINE' ||
+                        sprint.statut === 'ANNULE'
+                          ? 'Consulter'
+                          : 'Ouvrir le Sprint'
+                      }}
+
+                    </button>
+
+                  }
 
                 </div>
 
@@ -564,28 +897,13 @@
 
       </div>
 
-    }
-
-
-    <!-- =====================================================
-         NO SEARCH RESULTS
-    ====================================================== -->
-
-    @if (filteredSprints().length === 0) {
+    } @else {
 
       <div class="no-filter-results">
 
-        <div class="no-filter-icon">
+        <mat-icon>search_off</mat-icon>
 
-          <mat-icon>
-            search_off
-          </mat-icon>
-
-        </div>
-
-        <h3>
-          Aucun sprint trouvé
-        </h3>
+        <h3>Aucun sprint trouvé</h3>
 
         <p>
           Aucun sprint ne correspond à vos critères de recherche.
@@ -597,9 +915,7 @@
           (click)="resetFilters()"
         >
 
-          <mat-icon>
-            restart_alt
-          </mat-icon>
+          <mat-icon>restart_alt</mat-icon>
 
           Réinitialiser les filtres
 

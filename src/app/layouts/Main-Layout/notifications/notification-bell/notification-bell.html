@@ -1,9 +1,9 @@
-
 <button
   mat-icon-button
   type="button"
   class="round-action notification-trigger"
   [matMenuTriggerFor]="notificationMenu"
+  #notificationTrigger="matMenuTrigger"
   (menuOpened)="onMenuOpened()"
   [matBadge]="unreadCount() > 0 ? unreadCount() : null"
   [matBadgeHidden]="unreadCount() === 0"
@@ -100,11 +100,32 @@
           <div
             class="notification-item"
             [class.notification-unread]="notification.luA === null"
+            [class.notification-clickable]="isDailyNotification(notification)"
+            [attr.tabindex]="isDailyNotification(notification) ? 0 : null"
+            [attr.role]="isDailyNotification(notification) ? 'link' : null"
+            (click)="
+              isDailyNotification(notification) &&
+              navigationLoadingId() === null &&
+              openDailyMeeting(notification);
+              isDailyNotification(notification) &&
+              notificationTrigger.closeMenu()
+            "
+            (keydown.enter)="
+              $event.target === $event.currentTarget &&
+              isDailyNotification(notification) &&
+              navigationLoadingId() === null &&
+              openDailyMeeting(notification);
+              $event.target === $event.currentTarget &&
+              isDailyNotification(notification) &&
+              notificationTrigger.closeMenu()
+            "
           >
             <div
               class="notification-item-icon"
-              [class.invitation-icon]="notification.invitationId !== null"
-              [class.action-icon]="notification.actionItemId !== null"
+              [class.invitation-icon]="notification.invitationId != null"
+              [class.action-icon]="notification.actionItemId != null"
+              [class.daily-icon]="isDailyNotification(notification)"
+              [class.sprint-icon]="isSprintNotification(notification)"
             >
               <mat-icon>
                 {{ getNotificationIcon(notification) }}
@@ -114,13 +135,7 @@
             <div class="notification-item-content">
               <div class="notification-item-heading">
                 <span class="notification-type">
-                  @if (notification.invitationId !== null) {
-                    Invitation
-                  } @else if (notification.actionItemId !== null) {
-                    Action Item
-                  } @else {
-                    Notification
-                  }
+                  {{ getNotificationLabel(notification) }}
                 </span>
 
                 @if (notification.luA === null) {
@@ -137,20 +152,64 @@
                 {{ notification.envoyeA | date:'dd/MM/yyyy à HH:mm' }}
               </span>
 
-              @if (notification.actionItemId !== null) {
-              <div class="notification-read-action">
-              <button
-              mat-button
-              type="button"
-              class="mark-read-button"
-              [disabled]="navigationLoadingId() !== null"
-              (click)="openActionItem(notification)"
-              >
-              <mat-icon>open_in_new</mat-icon>
-              Voir l'Action Item
-              </button>
-              </div>
+              @if (isDailyNotification(notification)) {
+                <button
+                  mat-button
+                  type="button"
+                  class="daily-navigation-button"
+                  [disabled]="navigationLoadingId() !== null"
+                  (click)="
+                    $event.stopPropagation();
+                    openDailyMeeting(notification);
+                    notificationTrigger.closeMenu()
+                  "
+                >
+                  <mat-icon>videocam</mat-icon>
+                  Voir le Daily Scrum
+                  <mat-icon class="navigation-arrow">
+                    chevron_right
+                  </mat-icon>
+                </button>
               }
+
+              @if (isSprintNotification(notification) && notification.espaceId != null) {
+  <button
+    mat-button
+    type="button"
+    class="sprint-navigation-button"
+    [disabled]="navigationLoadingId() !== null"
+    (click)="
+      $event.stopPropagation();
+      openSprint(notification);
+      notificationTrigger.closeMenu()
+    "
+  >
+    <mat-icon>directions_run</mat-icon>
+    Voir le sprint
+    <mat-icon class="navigation-arrow">
+      chevron_right
+    </mat-icon>
+  </button>
+}
+
+              @if (notification.actionItemId !== null) {
+                <div class="notification-read-action">
+                  <button
+                    mat-button
+                    type="button"
+                    class="mark-read-button"
+                    [disabled]="navigationLoadingId() !== null"
+                    (click)="
+                      $event.stopPropagation();
+                      openActionItem(notification)
+                    "
+                  >
+                    <mat-icon>open_in_new</mat-icon>
+                    Voir l'Action Item
+                  </button>
+                </div>
+              }
+
               @if (
                 notification.invitationId !== null &&
                 isPendingInvitation(notification)
@@ -160,7 +219,10 @@
                     type="button"
                     class="accept-button"
                     [disabled]="actionLoadingId() !== null"
-                    (click)="acceptInvitation(notification)"
+                    (click)="
+                      $event.stopPropagation();
+                      acceptInvitation(notification)
+                    "
                   >
                     <mat-icon>check</mat-icon>
                     Accepter
@@ -170,14 +232,16 @@
                     type="button"
                     class="decline-button"
                     [disabled]="actionLoadingId() !== null"
-                    (click)="declineInvitation(notification)"
+                    (click)="
+                      $event.stopPropagation();
+                      declineInvitation(notification)
+                    "
                   >
                     <mat-icon>close</mat-icon>
                     Refuser
                   </button>
                 </div>
               }
-              
 
               @if (notification.luA === null) {
                 <div class="notification-read-action">
@@ -189,7 +253,10 @@
                       isMarkingAsRead(notification.notificationId) ||
                       markingAllAsRead()
                     "
-                    (click)="markAsRead(notification)"
+                    (click)="
+                      $event.stopPropagation();
+                      markAsRead(notification)
+                    "
                   >
                     <mat-icon>done</mat-icon>
                     Marquer comme lu

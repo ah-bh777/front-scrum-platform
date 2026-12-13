@@ -1,43 +1,25 @@
 export interface SprintPreviewStory {
-
   sprintUserStoryId: number;
-
+  issueKey: string | null;
   titre: string;
-
-  storyPoints: number;
-
+  storyPoints: number | null;
+  estimationFinale: number | null;
   planningStatus: string;
-
   executionStatus: string;
-
+  assigneeName: string | null;
 }
 
 export interface SprintSummary {
-
   sprintId: number;
-
   titre: string;
-
-  objectif: string;
-
-  commenceDe: string;
-
-  termineA: string;
-
+  objectif: string | null;
+  dureeJours: number | null;
+  commenceDe: string | null;
+  termineA: string | null;
   statut: string;
-
-  completedStories: number;
-
   totalStories: number;
-
-  completedStoryPoints: number;
-
   totalStoryPoints: number;
-
-  progress: number;
-
-  capacite: number;
-
+  capacite: number | null;
+  capaciteRestante: number | null;
   previewStories: SprintPreviewStory[];
-
 }

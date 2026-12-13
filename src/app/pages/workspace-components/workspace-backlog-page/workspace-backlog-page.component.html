@@ -1,57 +1,73 @@
+
 <section class="backlog-page">
-
-  <!-- =====================================================
-       PAGE HEADER
-  ====================================================== -->
-
   <div class="content-header">
-
     <div class="header-title">
-
       <h2>
         <mat-icon>view_list</mat-icon>
         <span>Product Backlog</span>
       </h2>
-
-      <p>
-        Gérez les User Stories et consultez leur progression.
-      </p>
-
+      <p>Gérez vos User Stories et suivez leur progression Scrum.</p>
     </div>
 
-    @if (backlog()) {
-
-      <span class="content-count">
-
-        <mat-icon>article</mat-icon>
-
-        <strong>
-          {{ filteredStories().length }}
-        </strong>
-
-        <span>
-          {{ filteredStories().length === 1 ? 'story' : 'stories' }}
-        </span>
-
-      </span>
-
+    @if (canManageUserStories()) {
+      <button
+        type="button"
+        class="create-story-button"
+        (click)="openCreateForm()"
+      >
+        <mat-icon>add</mat-icon>
+        <span>Nouvelle User Story</span>
+      </button>
     }
-
   </div>
 
+  @if (!loading() && !error() && backlog()) {
+    <div class="backlog-summary">
+      <div class="summary-card">
+        <span class="summary-icon stories-icon">
+          <mat-icon>description</mat-icon>
+        </span>
+        <div class="summary-info">
+          <span>Total User Stories</span>
+          <strong>{{ totalStories() }}</strong>
+        </div>
+      </div>
 
-  <!-- =====================================================
-       SEARCH + PRIORITY
-  ====================================================== -->
+      <div class="summary-card">
+        <span class="summary-icon points-icon">
+          <mat-icon>analytics</mat-icon>
+        </span>
+        <div class="summary-info">
+          <span>Story Points</span>
+          <strong>{{ totalStoryPoints() }}</strong>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <span class="summary-icon priority-icon">
+          <mat-icon>priority_high</mat-icon>
+        </span>
+        <div class="summary-info">
+          <span>Priorités élevées et critiques</span>
+          <strong>{{ highPriorityCount() }}</strong>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <span class="summary-icon estimated-icon">
+          <mat-icon>style</mat-icon>
+        </span>
+        <div class="summary-info">
+          <span>Estimées en Poker</span>
+          <strong>{{ estimatedStoriesCount() }}</strong>
+        </div>
+      </div>
+    </div>
+  }
 
   <div class="toolbar">
-
     <div class="search-wrapper">
-
-      <mat-icon>
-        search
-      </mat-icon>
-
+      <mat-icon>search</mat-icon>
       <input
         type="text"
         placeholder="Rechercher une User Story..."
@@ -60,530 +76,256 @@
       />
 
       @if (searchTerm()) {
-
         <button
           type="button"
           class="clear-search"
-          (click)="clearSearch()"
           aria-label="Effacer la recherche"
+          (click)="clearSearch()"
         >
-
-          <mat-icon>
-            close
-          </mat-icon>
-
+          <mat-icon>close</mat-icon>
         </button>
-
       }
-
     </div>
 
-
     <div class="priority-filter">
-
-      <mat-icon>
-        filter_list
-      </mat-icon>
-
+      <mat-icon>filter_list</mat-icon>
       <select
+        aria-label="Filtrer par priorité"
         [ngModel]="selectedPriority()"
         (ngModelChange)="selectedPriority.set($event)"
       >
-
-        <option value="ALL">
-          Toutes les priorités
-        </option>
-
-        <option value="HAUTE">
-          Haute
-        </option>
-
-        <option value="MOYENNE">
-          Moyenne
-        </option>
-
-        <option value="FAIBLE">
-          Faible
-        </option>
-
+        <option value="ALL">Toutes les priorités</option>
+        <option value="CRITIQUE">Critique</option>
+        <option value="ELEVEE">Élevée</option>
+        <option value="MOYENNE">Moyenne</option>
+        <option value="FAIBLE">Faible</option>
       </select>
-
-      <mat-icon class="select-arrow">
-        expand_more
-      </mat-icon>
-
+      <mat-icon class="select-arrow">expand_more</mat-icon>
     </div>
 
+    @if (backlog() && !loading()) {
+      <span class="content-count">
+        <mat-icon>article</mat-icon>
+        <strong>{{ filteredStories().length }}</strong>
+        {{ filteredStories().length === 1 ? 'story' : 'stories' }}
+      </span>
+    }
   </div>
 
-
-  <!-- =====================================================
-       LOADING
-  ====================================================== -->
-
   @if (loading()) {
-
     <div class="state-card">
-
       <div class="loading-spinner"></div>
-
-      <span>
-        Chargement du backlog...
-      </span>
-
+      <p>Chargement du backlog...</p>
     </div>
-
-  }
-
-
-  <!-- =====================================================
-       ERROR
-  ====================================================== -->
-
-  @else if (error()) {
-
+  } @else if (error()) {
     <div class="state-card error-state">
-
-      <div class="state-icon">
-        <mat-icon>
-          error_outline
-        </mat-icon>
-      </div>
-
-      <h3>
-        Impossible de charger le backlog
-      </h3>
-
-      <p>
-        Vérifiez que le serveur est disponible.
-      </p>
-
+      <span class="state-icon">
+        <mat-icon>error_outline</mat-icon>
+      </span>
+      <h3>Impossible de charger le backlog</h3>
+      <p>Une erreur est survenue lors du chargement.</p>
       <button
         type="button"
         class="retry-button"
         (click)="loadBacklog()"
       >
-        <mat-icon>
-          refresh
-        </mat-icon>
-
+        <mat-icon>refresh</mat-icon>
         Réessayer
       </button>
-
     </div>
-
-  }
-
-
-  <!-- =====================================================
-       EMPTY
-  ====================================================== -->
-
-  @else if (filteredStories().length === 0) {
-
+  } @else if (filteredStories().length === 0) {
     <div class="state-card empty-state">
+      <span class="state-icon">
+        <mat-icon>inventory_2</mat-icon>
+      </span>
 
-      <div class="state-icon">
-        <mat-icon>
-          search_off
-        </mat-icon>
-      </div>
+      @if (totalStories() === 0) {
+        <h3>Votre backlog est vide</h3>
 
-      <h3>
-        Aucune User Story trouvée
-      </h3>
-
-      <p>
-        Essayez de modifier votre recherche ou votre filtre.
-      </p>
-
-      @if (searchTerm() || selectedPriority() !== 'ALL') {
-
+        @if (canManageUserStories()) {
+          <p>Commencez par créer votre première User Story.</p>
+          <button
+            type="button"
+            class="retry-button"
+            (click)="openCreateForm()"
+          >
+            <mat-icon>add</mat-icon>
+            Créer une User Story
+          </button>
+        } @else {
+          <p>Aucune User Story n'est disponible pour le moment.</p>
+        }
+      } @else {
+        <h3>Aucune User Story trouvée</h3>
+        <p>Essayez de modifier vos filtres.</p>
         <button
           type="button"
           class="reset-button"
-          (click)="clearSearch(); selectedPriority.set('ALL')"
+          (click)="resetFilters()"
         >
           Réinitialiser les filtres
         </button>
-
       }
-
     </div>
-
-  }
-
-
-  <!-- =====================================================
-       BACKLOG TABLE
-  ====================================================== -->
-
-  @else {
-
+  } @else {
     <div class="backlog-card">
-
-      <!-- TABLE HEADER -->
-
       <div class="table-header">
-
-        <div class="header-story">
-          User Story
-        </div>
-
-        <div class="header-priority">
-          Priorité
-        </div>
-
-        <div class="header-points">
-          Points
-        </div>
-
-        <div class="header-estimation">
-          Poker
-        </div>
-
-        <div class="header-daily">
-          Daily
-        </div>
-
-        <div class="header-expand">
-        </div>
-
+        <div class="header-story">User Story</div>
+        <div class="header-priority">Priorité</div>
+        <div class="header-points">Points</div>
+        <div class="header-estimation">Poker</div>
+        <div class="header-daily">Daily</div>
+        <div class="header-expand">Actions</div>
       </div>
 
-
-      <!-- =================================================
-           STORIES
-      ================================================== -->
-
-      @for (
-        story of filteredStories();
-        track story.userStoryId
-      ) {
-
+      @for (story of filteredStories(); track story.userStoryId) {
         <article
           class="story-item"
-          [class.story-expanded]="
-            expandedStoryId() === story.userStoryId
-          "
+          [class.story-expanded]="expandedStoryId() === story.userStoryId"
         >
-
-          <!-- =============================================
-               MAIN ROW
-          ============================================== -->
-
-          <button
-            type="button"
-            class="story-main-row"
-            (click)="toggleStory(story.userStoryId)"
-            [attr.aria-expanded]="
-              expandedStoryId() === story.userStoryId
-            "
-          >
-
-            <!-- STORY -->
-
-            <div class="story-main">
-
+          <div class="story-main-row">
+            <button
+              type="button"
+              class="story-main story-open-button"
+              [attr.aria-expanded]="expandedStoryId() === story.userStoryId"
+              (click)="toggleStory(story.userStoryId)"
+            >
               <span class="story-type-icon">
-
-                <mat-icon>
-                  description
-                </mat-icon>
-
+                <mat-icon>description</mat-icon>
               </span>
 
-              <div class="story-information">
-
-                <span class="story-title">
-                  {{ story.titre }}
-                </span>
-
-              </div>
-
-            </div>
-
-
-            <!-- PRIORITY -->
+              <span class="story-information">
+                <span class="story-title">{{ story.titre }}</span>
+                <span class="story-id">US-{{ story.userStoryId }}</span>
+              </span>
+            </button>
 
             <div class="priority-cell">
-
               <span
                 class="priority-tag"
-                [class]="priorityClass(story.priorite)"
+                [ngClass]="priorityClass(story.priorite)"
               >
-
                 {{ priorityLabel(story.priorite) }}
-
               </span>
-
             </div>
-
-
-            <!-- STORY POINTS -->
 
             <div class="points-cell">
-
-              <strong>
-                {{ story.storyPoints }}
-              </strong>
-
-              <span>
-                pts
-              </span>
-
+              @if (story.storyPoints !== null && story.storyPoints !== undefined) {
+                <strong>{{ story.storyPoints }}</strong>
+                <span>pts</span>
+              } @else {
+                <span>—</span>
+              }
             </div>
 
-
-            <!-- POKER -->
-
-            <div
-              class="interaction-cell"
-              (click)="$event.stopPropagation()"
-            >
-
+            <div class="interaction-cell">
               @if (hasEstimation(story)) {
-
                 <button
                   type="button"
                   class="interaction-tag poker-tag"
-                  [class.active]="
-                    openPokerStoryId() === story.userStoryId
-                  "
-                  (click)="
-                    togglePoker(
-                      story.userStoryId,
-                      $event
-                    )
-                  "
+                  [class.active]="openPokerStoryId() === story.userStoryId"
+                  (click)="togglePoker(story.userStoryId, $event)"
                 >
-
-                  <mat-icon>
-                    style
-                  </mat-icon>
-
+                  <mat-icon>style</mat-icon>
                   Poker {{ getLatestEstimation(story) }} pts
-
                   <mat-icon class="tag-arrow">
-                    {{
-                      openPokerStoryId() === story.userStoryId
-                        ? 'expand_less'
-                        : 'expand_more'
-                    }}
+                    {{ openPokerStoryId() === story.userStoryId ? 'expand_less' : 'expand_more' }}
                   </mat-icon>
-
                 </button>
 
-
-                <!-- POKER POPOVER -->
-
-                @if (
-                  openPokerStoryId() === story.userStoryId
-                ) {
-
-                  <div
-                    class="detail-popover poker-popover"
-                    (click)="$event.stopPropagation()"
-                  >
-
+                @if (openPokerStoryId() === story.userStoryId) {
+                  <div class="detail-popover poker-popover">
                     <div class="popover-header">
-
                       <div class="popover-title">
-
                         <span class="popover-icon poker-icon">
-                          <mat-icon>
-                            style
-                          </mat-icon>
+                          <mat-icon>style</mat-icon>
                         </span>
-
                         <div>
-
-                          <strong>
-                            Estimation Poker
-                          </strong>
-
-                          <span>
-                            Estimation finale
-                          </span>
-
+                          <strong>Estimation Poker</strong>
+                          <span>Estimation finale</span>
                         </div>
-
                       </div>
 
                       <button
                         type="button"
                         class="popover-close"
+                        aria-label="Fermer"
                         (click)="closePopovers()"
                       >
-                        <mat-icon>
-                          close
-                        </mat-icon>
+                        <mat-icon>close</mat-icon>
                       </button>
-
                     </div>
-
 
                     <div class="popover-value">
-
-                      <strong>
-                        {{ getLatestEstimation(story) }}
-                      </strong>
-
-                      <span>
-                        Story Points
-                      </span>
-
+                      <strong>{{ getLatestEstimation(story) }}</strong>
+                      <span>Story Points</span>
                     </div>
-
 
                     <div class="popover-footer">
-
-                      <mat-icon>
-                        check_circle
-                      </mat-icon>
-
-                      <span>
-                        Estimation finale enregistrée
-                      </span>
-
+                      <mat-icon>check_circle</mat-icon>
+                      <span>Estimation finale enregistrée</span>
                     </div>
-
                   </div>
-
                 }
-
-              }
-
-              @else {
-
+              } @else {
                 <span class="interaction-tag poker-empty">
-
-                  <mat-icon>
-                    style
-                  </mat-icon>
-
+                  <mat-icon>style</mat-icon>
                   Non estimée
-
                 </span>
-
               }
-
             </div>
 
-
-            <!-- DAILY -->
-
-            <div
-              class="interaction-cell"
-              (click)="$event.stopPropagation()"
-            >
-
+            <div class="interaction-cell">
               @if (hasDailies(story)) {
-
                 <button
                   type="button"
                   class="interaction-tag daily-tag"
-                  [class.active]="
-                    openDailyStoryId() === story.userStoryId
-                  "
-                  (click)="
-                    toggleDaily(
-                      story.userStoryId,
-                      $event
-                    )
-                  "
+                  [class.active]="openDailyStoryId() === story.userStoryId"
+                  (click)="toggleDaily(story.userStoryId, $event)"
                 >
-
-                  <mat-icon>
-                    today
-                  </mat-icon>
-
+                  <mat-icon>today</mat-icon>
                   Daily
-
                   <span class="daily-count">
                     {{ getDailyCount(story) }}
                   </span>
-
                   <mat-icon class="tag-arrow">
-                    {{
-                      openDailyStoryId() === story.userStoryId
-                        ? 'expand_less'
-                        : 'expand_more'
-                    }}
+                    {{ openDailyStoryId() === story.userStoryId ? 'expand_less' : 'expand_more' }}
                   </mat-icon>
-
                 </button>
 
-
-                <!-- DAILY POPOVER -->
-
-                @if (
-                  openDailyStoryId() === story.userStoryId
-                ) {
-
-                  <div
-                    class="detail-popover daily-popover"
-                    (click)="$event.stopPropagation()"
-                  >
-
+                @if (openDailyStoryId() === story.userStoryId) {
+                  <div class="detail-popover daily-popover">
                     <div class="popover-header">
-
                       <div class="popover-title">
-
                         <span class="popover-icon daily-icon">
-                          <mat-icon>
-                            today
-                          </mat-icon>
+                          <mat-icon>today</mat-icon>
                         </span>
-
                         <div>
-
-                          <strong>
-                            Daily Scrum
-                          </strong>
-
+                          <strong>Daily Scrum</strong>
                           <span>
                             {{ getDailyCount(story) }}
                             {{ getDailyCount(story) === 1 ? 'activité' : 'activités' }}
                           </span>
-
                         </div>
-
                       </div>
 
                       <button
                         type="button"
                         class="popover-close"
+                        aria-label="Fermer"
                         (click)="closePopovers()"
                       >
-
-                        <mat-icon>
-                          close
-                        </mat-icon>
-
+                        <mat-icon>close</mat-icon>
                       </button>
-
                     </div>
 
-
                     <div class="daily-list">
-
-                      @for (
-                        daily of getAllDailies(story);
-                        track daily.dailyContentId
-                      ) {
-
+                      @for (daily of getAllDailies(story); track daily.dailyContentId) {
                         <div class="daily-entry">
-
                           <div class="daily-entry-top">
-
                             <span
                               class="daily-status"
-                              [class]="
-                                dailyTypeClass(
-                                  daily.type
-                                )
-                              "
+                              [ngClass]="dailyTypeClass(daily.type)"
                             >
                               {{ dailyTypeLabel(daily.type) }}
                             </span>
@@ -593,146 +335,278 @@
                               ·
                               {{ formatDailyTime(daily.createdAt) }}
                             </span>
-
                           </div>
 
-
-                          <p>
-                            {{ daily.contenu }}
-                          </p>
-
+                          <p>{{ daily.contenu }}</p>
 
                           <div class="daily-entry-footer">
-
                             <span>
-
-                              <mat-icon>
-                                person
-                              </mat-icon>
-
+                              <mat-icon>person</mat-icon>
                               {{ daily.participant.pseudo }}
-
                             </span>
 
                             <span>
-
-                              <mat-icon>
-                                schedule
-                              </mat-icon>
-
+                              <mat-icon>schedule</mat-icon>
                               Daily #{{ daily.session.sessionId }}
-
                             </span>
-
                           </div>
-
                         </div>
-
                       }
-
                     </div>
-
                   </div>
-
                 }
-
-              }
-
-              @else {
-
+              } @else {
                 <span class="interaction-tag daily-empty">
-
-                  <mat-icon>
-                    today
-                  </mat-icon>
-
+                  <mat-icon>today</mat-icon>
                   Aucun Daily
-
                 </span>
-
               }
-
             </div>
-
-
-            <!-- EXPAND -->
 
             <div class="expand-cell">
-
-              <span class="expand-button">
-
+              <button
+                type="button"
+                class="expand-button"
+                [attr.aria-label]="expandedStoryId() === story.userStoryId ? 'Réduire' : 'Afficher les détails'"
+                [attr.aria-expanded]="expandedStoryId() === story.userStoryId"
+                (click)="toggleStory(story.userStoryId)"
+              >
                 <mat-icon>
-                  {{
-                    expandedStoryId() === story.userStoryId
-                      ? 'expand_less'
-                      : 'expand_more'
-                  }}
+                  {{ expandedStoryId() === story.userStoryId ? 'expand_less' : 'expand_more' }}
                 </mat-icon>
-
-              </span>
-
+              </button>
             </div>
+          </div>
 
-          </button>
-
-
-          <!-- =============================================
-               EXPANDED DESCRIPTION
-          ============================================== -->
-
-          @if (
-            expandedStoryId() === story.userStoryId
-          ) {
-
+          @if (expandedStoryId() === story.userStoryId) {
             <div class="story-details">
-
               <div class="details-divider"></div>
 
               <div class="description-block">
-
                 <div class="description-heading">
-
-                  <mat-icon>
-                    notes
-                  </mat-icon>
-
-                  <span>
-                    Description
-                  </span>
-
+                  <mat-icon>notes</mat-icon>
+                  <span>Description</span>
                 </div>
-
-                <p>
-                  {{ story.description }}
-                </p>
-
+                <p>{{ story.description || 'Aucune description.' }}</p>
               </div>
-
 
               <div class="details-footer">
-
                 <span class="story-reference">
-
-                  <mat-icon>
-                    check_circle
-                  </mat-icon>
-
+                  <mat-icon>check_circle</mat-icon>
                   User Story prête pour le suivi
-
                 </span>
 
+                @if (canManageUserStories()) {
+                  <div class="story-actions">
+                    <button
+                      type="button"
+                      class="edit-story-button"
+                      (click)="openEditForm(story)"
+                    >
+                      <mat-icon>edit</mat-icon>
+                      Modifier
+                    </button>
+
+                    <button
+                      type="button"
+                      class="delete-story-button"
+                      [disabled]="!canDeleteStory(story)"
+                      [title]="canDeleteStory(story) ? 'Supprimer' : 'Cette User Story est associée à un sprint'"
+                      (click)="openDeleteDialog(story)"
+                    >
+                      <mat-icon>delete_outline</mat-icon>
+                      Supprimer
+                    </button>
+                  </div>
+                }
               </div>
-
             </div>
-
           }
-
         </article>
-
       }
-
     </div>
-
   }
-
 </section>
+
+@if (formOpen() && canManageUserStories()) {
+  <div class="dialog-overlay" (click)="closeForm()">
+    <div
+      class="story-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="story-dialog-title"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="dialog-header">
+        <div class="dialog-heading">
+          <span class="dialog-icon">
+            <mat-icon>
+              {{ formMode() === 'create' ? 'add' : 'edit' }}
+            </mat-icon>
+          </span>
+
+          <div>
+            <h3 id="story-dialog-title">{{ formTitle() }}</h3>
+            <p>Renseignez les informations de la User Story.</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="dialog-close"
+          aria-label="Fermer"
+          [disabled]="saving()"
+          (click)="closeForm()"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <form class="story-form" (ngSubmit)="saveStory()">
+        <div class="form-field">
+          <label for="story-title">
+            Titre <span>*</span>
+          </label>
+
+          <input
+            id="story-title"
+            name="titre"
+            type="text"
+            placeholder="Ex. Gestion des utilisateurs"
+            maxlength="200"
+            required
+            [ngModel]="storyForm().titre"
+            (ngModelChange)="updateFormTitle($event)"
+          />
+
+          @if (formSubmitted() && !storyForm().titre.trim()) {
+            <small class="form-error">
+              Le titre est obligatoire.
+            </small>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="story-description">Description</label>
+
+          <textarea
+            id="story-description"
+            name="description"
+            rows="4"
+            placeholder="En tant qu'utilisateur, je souhaite..."
+            [ngModel]="storyForm().description"
+            (ngModelChange)="updateFormDescription($event)"
+          ></textarea>
+        </div>
+        
+<div class="form-field">
+  <label for="story-priority">
+    Priorité <span>*</span>
+  </label>
+
+  <select
+    id="story-priority"
+    name="priorite"
+    required
+    [ngModel]="storyForm().priorite"
+    (ngModelChange)="updateFormPriority($event)"
+  >
+    @for (priority of priorities; track priority.value) {
+      <option [value]="priority.value">
+        {{ priority.label }}
+      </option>
+    }
+  </select>
+</div>
+
+        <div class="dialog-actions">
+          <button
+            type="button"
+            class="cancel-button"
+            [disabled]="saving()"
+            (click)="closeForm()"
+          >
+            Annuler
+          </button>
+
+          <button
+            type="submit"
+            class="save-story-button"
+            [disabled]="!canSubmitForm()"
+          >
+            <mat-icon>
+              {{ saving() ? 'hourglass_empty' : 'check' }}
+            </mat-icon>
+
+            {{ saving() ? 'Enregistrement...' : (formMode() === 'create' ? 'Créer' : 'Enregistrer') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (deleteDialogOpen() && canManageUserStories()) {
+  @if (storyPendingDeletion(); as story) {
+    <div class="dialog-overlay" (click)="closeDeleteDialog()">
+      <div
+        class="story-dialog delete-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="delete-dialog-title"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="dialog-header">
+          <div class="dialog-heading">
+            <span class="dialog-icon delete-icon">
+              <mat-icon>delete_outline</mat-icon>
+            </span>
+
+            <div>
+              <h3 id="delete-dialog-title">Supprimer la User Story</h3>
+              <p>Cette action est irréversible.</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="dialog-close"
+            aria-label="Fermer"
+            [disabled]="deleting()"
+            (click)="closeDeleteDialog()"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <div class="delete-dialog-content">
+          <p>
+            Voulez-vous vraiment supprimer
+            <strong>{{ story.titre }}</strong> ?
+          </p>
+        </div>
+
+        <div class="dialog-actions">
+          <button
+            type="button"
+            class="cancel-button"
+            [disabled]="deleting()"
+            (click)="closeDeleteDialog()"
+          >
+            Annuler
+          </button>
+
+          <button
+            type="button"
+            class="confirm-delete-button"
+            [disabled]="deleting() || !canDeleteStory(story)"
+            (click)="confirmDelete()"
+          >
+            <mat-icon>delete_outline</mat-icon>
+            {{ deleting() ? 'Suppression...' : 'Supprimer' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+}

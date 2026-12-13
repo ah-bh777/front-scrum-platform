@@ -1,3 +1,4 @@
+
 export type RoleEspace =
   | 'SCRUM_MASTER'
   | 'PRODUCT_OWNER'
@@ -15,20 +16,14 @@ export interface WorkspaceMember {
 }
 
 export interface InviteMemberRequest {
-  inviteurId: number;
   email: string;
   role: 'PRODUCT_OWNER' | 'MEMBRE';
 }
 
 export interface ChangeMemberRoleRequest {
-  acteurId: number;
   role: 'PRODUCT_OWNER' | 'MEMBRE';
 }
 
-export interface RemoveMemberRequest {
-  acteurId: number;
-}
-
-export interface LeaveWorkspaceRequest {
-  utilisateurId: number;
+export interface TransferScrumMasterRequest {
+  nouveauScrumMasterId: number;
 }

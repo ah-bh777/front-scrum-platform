@@ -35,10 +35,6 @@ import { SprintService } from '../../../workspace-components/services/SprintServ
 })
 export class WorkspaceRetrospectivesPage {
 
-  // =====================================================
-  // SERVICES
-  // =====================================================
-
   private readonly route =
     inject(ActivatedRoute);
 
@@ -47,11 +43,6 @@ export class WorkspaceRetrospectivesPage {
 
   readonly sprintService =
     inject(SprintService);
-
-
-  // =====================================================
-  // ROUTE
-  // =====================================================
 
   readonly sprintId = computed(() => {
 
@@ -63,91 +54,30 @@ export class WorkspaceRetrospectivesPage {
       : null;
   });
 
-
-  // =====================================================
-  // SPRINT
-  // =====================================================
-
   readonly sprint = computed(() =>
     this.sprintService.sprint()
   );
 
-
-  // =====================================================
-  // RETROS
-  // =====================================================
-
-  /**
-   * All retrospective sessions
-   * belonging to the current sprint.
-   */
   readonly retros = computed(() =>
     this.sprint()?.retros ?? []
   );
 
-
-  /**
-   * Currently selected retrospective.
-   *
-   * null   = show selection
-   * number = show details
-   */
   readonly selectedRetroId =
     signal<number | null>(null);
-
-
-  // =====================================================
-  // SELECTED RETRO DETAILS
-  // =====================================================
 
   readonly retro = computed(() =>
     this.retroService.session()
   );
 
-
   readonly loading = computed(() =>
     this.retroService.loading()
   );
-
 
   readonly error = computed(() =>
     this.retroService.error()
   );
 
-
-  // =====================================================
-  // LOAD DATA
-  // =====================================================
-
   constructor() {
-
-    // ---------------------------------------------------
-    // Load sprint
-    // ---------------------------------------------------
-
-    effect(() => {
-
-      const sprintId =
-        this.sprintId();
-
-      if (!sprintId) {
-
-        console.error(
-          'Sprint ID not found in route.'
-        );
-
-        return;
-      }
-
-      this.sprintService.loadSprint(
-        sprintId
-      );
-    });
-
-
-    // ---------------------------------------------------
-    // Load selected retrospective
-    // ---------------------------------------------------
 
     effect(() => {
 
@@ -164,11 +94,6 @@ export class WorkspaceRetrospectivesPage {
     });
   }
 
-
-  // =====================================================
-  // RETRO SELECTION
-  // =====================================================
-
   selectRetro(
     sessionId: number
   ): void {
@@ -178,22 +103,12 @@ export class WorkspaceRetrospectivesPage {
     );
   }
 
-
-  // =====================================================
-  // BACK TO RETRO SELECTION
-  // =====================================================
-
   backToRetroSelection(): void {
 
     this.selectedRetroId.set(null);
 
     this.retroService.clear();
   }
-
-
-  // =====================================================
-  // SESSION STATUS
-  // =====================================================
 
   getStatusLabel(
     status: string
@@ -214,7 +129,6 @@ export class WorkspaceRetrospectivesPage {
         return status;
     }
   }
-
 
   getStatusIcon(
     status: string

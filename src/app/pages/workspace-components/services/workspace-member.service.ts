@@ -1,3 +1,4 @@
+
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -6,8 +7,7 @@ import {
   WorkspaceMember,
   InviteMemberRequest,
   ChangeMemberRoleRequest,
-  RemoveMemberRequest,
-  LeaveWorkspaceRequest
+  TransferScrumMasterRequest
 } from '../models/workspace-member.model';
 
 @Injectable({
@@ -48,24 +48,26 @@ export class WorkspaceMemberService {
 
   removeMember(
     espaceId: number,
-    membreId: number,
-    request: RemoveMemberRequest
+    membreId: number
   ): Observable<void> {
-    return this.http.request<void>(
-      'DELETE',
-      `${this.API}/${espaceId}/members/${membreId}`,
-      { body: request }
+    return this.http.delete<void>(
+      `${this.API}/${espaceId}/members/${membreId}`
     );
   }
 
-  leaveWorkspace(
+  leaveWorkspace(espaceId: number): Observable<void> {
+    return this.http.delete<void>(
+      `${this.API}/${espaceId}/members/me`
+    );
+  }
+
+  transferScrumMaster(
     espaceId: number,
-    request: LeaveWorkspaceRequest
+    request: TransferScrumMasterRequest
   ): Observable<void> {
-    return this.http.request<void>(
-      'DELETE',
-      `${this.API}/${espaceId}/members/me`,
-      { body: request }
+    return this.http.patch<void>(
+      `${this.API}/${espaceId}/scrum-master/transfer`,
+      request
     );
   }
 }

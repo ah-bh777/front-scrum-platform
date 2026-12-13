@@ -84,3 +84,34 @@ export interface NotificationProfile {
   luA: string | null;
   actionItemId: number | null;
 }
+
+export interface PersonalProfile {
+  id: number;
+  nom: string;
+  prenom: string;
+  email: string;
+  telephone: string | null;
+  creeA: string;
+}
+
+export interface PersonalProfile {
+  id: number;
+  nom: string;
+  prenom: string;
+  email: string;
+  telephone: string | null;
+  creeA: string;
+}
+
+export interface UpdateMyProfileRequest {
+  nom?: string | null;
+  prenom?: string | null;
+  telephone?: string | null;
+}
+
+export interface CurrentUserDTO {
+  id: number;
+  nom: string;
+  prenom: string;
+  email: string;
+}

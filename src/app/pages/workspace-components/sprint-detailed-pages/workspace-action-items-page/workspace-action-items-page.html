@@ -126,12 +126,13 @@
           <div class="items-list">
             @for (item of filteredActionItems(); track item.id) {
 
-              <details
-                class="item-card action-card"
-                [id]="'action-item-' + item.id"
-                [class.notification-selected]="selectedActionItemId() === item.id"
-                [open]="selectedActionItemId() === item.id"
-              >
+
+<details
+  class="item-card action-card"
+  [id]="'action-item-' + item.id"
+  [open]="selectedActionItemId() === item.id"
+>
+
 
                 <summary class="item-summary">
                   <div class="summary-main">

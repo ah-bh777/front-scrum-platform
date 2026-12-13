@@ -1,0 +1,1019 @@
+<div class="dialog-header">
+
+  <div class="dialog-icon">
+    <mat-icon>edit_note</mat-icon>
+  </div>
+
+  <div class="header-text">
+    <h2>Modifier le Sprint</h2>
+  </div>
+
+  <button
+    type="button"
+    mat-icon-button
+    aria-label="Fermer"
+    [disabled]="saving()"
+    (click)="cancel()"
+  >
+    <mat-icon>close</mat-icon>
+  </button>
+
+</div>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+
+  <mat-dialog-content>
+
+    @if (loading()) {
+
+      <div class="loading-state">
+
+        <mat-spinner diameter="36"></mat-spinner>
+
+        <h3>Chargement du Sprint</h3>
+
+      </div>
+
+    } @else if (loadError()) {
+
+      <div class="error-state">
+
+        <mat-icon>error_outline</mat-icon>
+
+        <h3>Impossible de charger le Sprint</h3>
+
+        <p>{{ loadError() }}</p>
+
+        <button
+          type="button"
+          mat-stroked-button
+          (click)="loadData()"
+        >
+          <mat-icon>refresh</mat-icon>
+          Réessayer
+        </button>
+
+      </div>
+
+    } @else if (sprint(); as currentSprint) {
+
+      <div class="dialog-body">
+
+        <section class="dialog-section">
+
+          <div class="section-heading">
+
+            <div class="section-icon">
+              <mat-icon>description</mat-icon>
+            </div>
+
+            <div>
+              <h3>Informations du Sprint</h3>
+            </div>
+
+            <span
+              class="sprint-status"
+              [class.active-status]="isActive()"
+            >
+
+              <span class="status-dot"></span>
+
+              @if (isActive()) {
+                En cours
+              } @else if (isPlanned()) {
+                Planifié
+              } @else {
+                {{ currentSprint.statut }}
+              }
+
+            </span>
+
+          </div>
+
+          <mat-form-field
+            appearance="outline"
+            class="full-width"
+          >
+
+            <mat-label>Nom du Sprint</mat-label>
+
+            <input
+              matInput
+              formControlName="titre"
+              maxlength="120"
+            />
+
+            <mat-hint align="end">
+              {{ form.controls.titre.value.length }}/120
+            </mat-hint>
+
+            @if (
+              form.controls.titre.hasError('required') ||
+              form.controls.titre.hasError('pattern')
+            ) {
+
+              <mat-error>
+                Le nom du Sprint est obligatoire.
+              </mat-error>
+
+            } @else if (
+              form.controls.titre.hasError('maxlength')
+            ) {
+
+              <mat-error>
+                Maximum 120 caractères.
+              </mat-error>
+
+            }
+
+          </mat-form-field>
+
+          <mat-form-field
+            appearance="outline"
+            class="full-width"
+          >
+
+            <mat-label>Objectif du Sprint</mat-label>
+
+            <textarea
+              matInput
+              formControlName="objectif"
+              rows="3"
+              placeholder="Définissez l'objectif du Sprint..."
+            ></textarea>
+
+          </mat-form-field>
+
+        </section>
+
+        @if (isActive()) {
+
+          <section class="dialog-section">
+
+            <div class="section-heading">
+
+              <div class="section-icon">
+                <mat-icon>calendar_month</mat-icon>
+              </div>
+
+              <div>
+                <h3>Calendrier du Sprint</h3>
+              </div>
+
+            </div>
+
+            <div class="duration-section">
+
+              <mat-form-field
+                appearance="outline"
+                class="full-width duration-field"
+              >
+
+                <mat-label>Durée du Sprint</mat-label>
+
+                <input
+                  matInput
+                  type="number"
+                  formControlName="dureeJours"
+                  [min]="minimumDuration"
+                  step="1"
+                  required
+                />
+
+                <span matTextSuffix>jours ouvrés</span>
+
+                @if (
+                  form.controls.dureeJours.hasError('required')
+                ) {
+
+                  <mat-error>
+                    La durée est obligatoire.
+                  </mat-error>
+
+                } @else if (
+                  form.controls.dureeJours.hasError('min')
+                ) {
+
+                  <mat-error>
+                    Minimum 7 jours ouvrés.
+                  </mat-error>
+
+                } @else if (
+                  form.controls.dureeJours.hasError('integer')
+                ) {
+
+                  <mat-error>
+                    Saisissez un nombre entier.
+                  </mat-error>
+
+                }
+
+              </mat-form-field>
+
+            </div>
+
+            <div class="sprint-dates">
+
+              <div class="date-item">
+
+                <mat-icon>calendar_today</mat-icon>
+
+                <div>
+
+                  <span>Date de début</span>
+
+                  <strong>
+
+                    @if (currentSprint.commenceDe) {
+
+                      {{ currentSprint.commenceDe | date:'dd/MM/yyyy' }}
+
+                    } @else {
+
+                      Non définie
+
+                    }
+
+                  </strong>
+
+                </div>
+
+                <mat-icon class="lock-icon">
+                  lock_outline
+                </mat-icon>
+
+              </div>
+
+              <div class="date-item">
+
+                <mat-icon>event</mat-icon>
+
+                <div>
+
+                  <span>Date de fin prévue</span>
+
+                  <strong>
+
+                    @if (currentSprint.termineA) {
+
+                      {{ currentSprint.termineA | date:'dd/MM/yyyy' }}
+
+                    } @else {
+
+                      Non définie
+
+                    }
+
+                  </strong>
+
+                </div>
+
+                <mat-icon class="lock-icon">
+                  lock_outline
+                </mat-icon>
+
+              </div>
+
+            </div>
+
+          </section>
+
+        }
+
+        <section class="dialog-section capacity-section">
+
+          <div class="section-heading">
+
+            <div class="section-icon">
+              <mat-icon>speed</mat-icon>
+            </div>
+
+            <div>
+              <h3>Capacité du Sprint</h3>
+            </div>
+
+            <span class="automatic-label">
+
+              <mat-icon>auto_awesome</mat-icon>
+
+              Automatique
+
+            </span>
+
+          </div>
+
+          <div class="capacity-grid">
+
+            <div class="capacity-card">
+
+              <div class="capacity-icon maximum-icon">
+                <mat-icon>groups</mat-icon>
+              </div>
+
+              <span>Capacité maximale</span>
+
+              <strong>
+                {{ maximumCapacity() ?? 'Non définie' }}
+              </strong>
+
+              @if (maximumCapacity() !== null) {
+
+                <small>Story Points</small>
+
+              }
+
+            </div>
+
+            <div class="capacity-card">
+
+              <div class="capacity-icon occupied-icon">
+                <mat-icon>data_usage</mat-icon>
+              </div>
+
+              <span>Points sélectionnés</span>
+
+              <strong>
+                {{ occupiedPoints() }}
+              </strong>
+
+              <small>Story Points</small>
+
+            </div>
+
+            <div
+              class="capacity-card remaining-card"
+              [class.negative-capacity]="isOverCapacity()"
+            >
+
+              <div class="capacity-icon remaining-icon">
+                <mat-icon>donut_large</mat-icon>
+              </div>
+
+              <span>Capacité restante</span>
+
+              <strong>
+                {{ remainingCapacity() ?? 'Non définie' }}
+              </strong>
+
+              @if (remainingCapacity() !== null) {
+
+                <small>Story Points</small>
+
+              }
+
+            </div>
+
+          </div>
+
+          @if (capacityUsage() !== null) {
+
+            <div
+              class="capacity-progress"
+              [class.over-capacity]="isOverCapacity()"
+            >
+
+              <div class="progress-heading">
+
+                <span>Capacité utilisée</span>
+
+                <strong>
+                  {{ capacityUsage() | number:'1.0-2' }}%
+                </strong>
+
+              </div>
+
+              <mat-progress-bar
+                mode="determinate"
+                [value]="capacityBarValue()"
+              ></mat-progress-bar>
+
+              <div class="progress-footer">
+
+                <span>
+                  {{ occupiedPoints() }} SP occupés
+                </span>
+
+                <span>
+                  {{ maximumCapacity() }} SP maximum
+                </span>
+
+              </div>
+
+            </div>
+
+          }
+
+        </section>
+
+        <section class="dialog-section backlog-section">
+
+          <div class="section-heading">
+
+            <div class="section-icon">
+              <mat-icon>view_list</mat-icon>
+            </div>
+
+            <div>
+
+              <h3>Sprint Backlog</h3>
+
+              <p>
+                {{ activeStoryCount() }} User Story(s) active(s)
+                sur {{ totalStoryCount() }}
+              </p>
+
+            </div>
+
+            <button
+              type="button"
+              mat-stroked-button
+              class="add-stories-button"
+              [disabled]="!canEdit()"
+              (click)="toggleBacklog()"
+            >
+
+              <mat-icon>
+                {{ showBacklog() ? 'expand_less' : 'add' }}
+              </mat-icon>
+
+              {{ showBacklog() ? 'Masquer' : 'Ajouter des US' }}
+
+            </button>
+
+          </div>
+
+          @if (showBacklog()) {
+
+            <div class="product-backlog-panel">
+
+              <div class="product-backlog-header">
+
+                <div>
+                  <h4>Product Backlog</h4>
+                </div>
+
+                <span class="selection-count">
+                  {{ addedCount() }} sélectionnée(s)
+                </span>
+
+              </div>
+
+              <div class="backlog-search">
+
+                <mat-icon>search</mat-icon>
+
+                <input
+                  type="text"
+                  placeholder="Rechercher une User Story..."
+                  aria-label="Rechercher une User Story"
+                  [value]="searchTerm()"
+                  [disabled]="saving()"
+                  (input)="onSearch($event)"
+                />
+
+                @if (searchTerm()) {
+
+                  <button
+                    type="button"
+                    mat-icon-button
+                    aria-label="Effacer la recherche"
+                    [disabled]="saving()"
+                    (click)="clearSearch()"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+
+                }
+
+              </div>
+
+              <div class="available-stories-list">
+
+                @for (
+                  story of filteredBacklogStories();
+                  track story.id
+                ) {
+
+                  <div
+                    class="available-story"
+                    [class.selected-story]="isSelected(story.id)"
+                  >
+
+                    <mat-checkbox
+                      [checked]="isSelected(story.id)"
+                      [disabled]="
+                        !canEdit() ||
+                        (isSelected(story.id) && !canRemoveStory())
+                      "
+                      [aria-label]="'Sélectionner ' + story.titre"
+                      (change)="toggleStory(story.id, $event.checked)"
+                    ></mat-checkbox>
+
+                    <div class="available-story-info">
+
+                      <strong>
+                        {{ story.titre }}
+                      </strong>
+
+                      @if (story.description) {
+
+                        <p>{{ story.description }}</p>
+
+                      }
+
+                      <span
+                        class="priority-badge"
+                        [ngClass]="priorityClass(story.priorite)"
+                      >
+                        {{ priorityLabel(story.priorite) }}
+                      </span>
+
+                    </div>
+
+                    <div class="story-estimate">
+
+                      @if (story.storyPoints != null) {
+
+                        <strong>
+                          {{ story.storyPoints }}
+                        </strong>
+
+                        <small>SP</small>
+
+                      } @else {
+
+                        <span class="unestimated">
+                          Non estimée
+                        </span>
+
+                      }
+
+                    </div>
+
+                  </div>
+
+                } @empty {
+
+                  <div class="empty-stories">
+
+                    <mat-icon>inventory_2</mat-icon>
+
+                    @if (searchTerm()) {
+
+                      <p>Aucun résultat.</p>
+
+                    } @else {
+
+                      <p>Aucune User Story disponible.</p>
+
+                    }
+
+                  </div>
+
+                }
+
+              </div>
+
+            </div>
+
+          }
+
+          <div class="story-group-heading">
+
+            <span>
+
+              <span class="group-dot active-dot"></span>
+
+              User Stories actives
+
+            </span>
+
+            <span class="group-count">
+              {{ activeStoryCount() }}
+            </span>
+
+          </div>
+
+          <div class="stories-list">
+
+            @for (
+              story of activeStories();
+              track story.sprintUserStoryId
+            ) {
+
+              <div
+                class="story-card"
+                [class.pending-restoration]="
+                  isPendingRestoration(story.sprintUserStoryId)
+                "
+              >
+
+                <div class="story-icon">
+                  <mat-icon>article</mat-icon>
+                </div>
+
+                <div class="story-info">
+
+                  <strong>
+                    {{ story.titre }}
+                  </strong>
+
+                  <div class="story-badges">
+
+                    <span
+                      class="priority-badge"
+                      [ngClass]="priorityClass(story.priorite)"
+                    >
+                      {{ priorityLabel(story.priorite) }}
+                    </span>
+
+                    <span
+                      class="planning-badge"
+                      [ngClass]="planningClass(story.planningStatus)"
+                    >
+                      {{ planningLabel(story.planningStatus) }}
+                    </span>
+
+                    @if (
+                      isPendingRestoration(story.sprintUserStoryId)
+                    ) {
+
+                      <span class="pending-badge restored-badge">
+                        Restauration en attente
+                      </span>
+
+                    }
+
+                  </div>
+
+                </div>
+
+                <div class="story-estimate">
+
+                  @if (story.estimationFinale != null) {
+
+                    <strong>
+                      {{ story.estimationFinale }}
+                    </strong>
+
+                    <small>SP</small>
+
+                  } @else {
+
+                    <span class="unestimated">
+                      Non estimée
+                    </span>
+
+                  }
+
+                </div>
+
+                <button
+                  type="button"
+                  mat-stroked-button
+                  class="retire-button"
+                  [disabled]="!canRemoveStory()"
+                  (click)="retireStory(story)"
+                >
+                  <mat-icon>remove_circle_outline</mat-icon>
+                  Retirer
+                </button>
+
+              </div>
+
+            }
+
+            @for (story of addedStories(); track story.id) {
+
+              <div class="story-card newly-added">
+
+                <div class="story-icon added-icon">
+                  <mat-icon>add_circle_outline</mat-icon>
+                </div>
+
+                <div class="story-info">
+
+                  <strong>
+                    {{ story.titre }}
+                  </strong>
+
+                  <div class="story-badges">
+
+                    <span
+                      class="priority-badge"
+                      [ngClass]="priorityClass(story.priorite)"
+                    >
+                      {{ priorityLabel(story.priorite) }}
+                    </span>
+
+                    <span class="planning-badge planning-selected">
+                      Sélectionnée
+                    </span>
+
+                    <span class="pending-badge added-badge">
+                      Nouvel ajout
+                    </span>
+
+                  </div>
+
+                </div>
+
+                <div class="story-estimate">
+
+                  @if (story.storyPoints != null) {
+
+                    <strong>
+                      {{ story.storyPoints }}
+                    </strong>
+
+                    <small>SP</small>
+
+                  } @else {
+
+                    <span class="unestimated">
+                      Non estimée
+                    </span>
+
+                  }
+
+                </div>
+
+                <button
+                  type="button"
+                  mat-stroked-button
+                  class="retire-button"
+                  [disabled]="!canRemoveStory()"
+                  (click)="removeAddedStory(story.id)"
+                >
+                  <mat-icon>close</mat-icon>
+                  Annuler
+                </button>
+
+              </div>
+
+            }
+
+            @if (!hasValidStorySelection()) {
+
+              <div
+                class="empty-stories invalid-backlog"
+                role="alert"
+              >
+
+                <mat-icon>inventory_2</mat-icon>
+
+                <strong>Aucune User Story active</strong>
+
+                <p>Ajoutez ou restaurez au moins une User Story.</p>
+
+                @if (
+                  !showBacklog() &&
+                  availableStories().length > 0
+                ) {
+
+                  <button
+                    type="button"
+                    mat-stroked-button
+                    class="add-stories-button"
+                    [disabled]="!canEdit()"
+                    (click)="toggleBacklog()"
+                  >
+                    <mat-icon>add</mat-icon>
+                    Ajouter des User Stories
+                  </button>
+
+                }
+
+              </div>
+
+            }
+
+          </div>
+
+          @if (retiredStories().length > 0) {
+
+            <div class="story-group-heading retired-heading">
+
+              <span>
+
+                <span class="group-dot retired-dot"></span>
+
+                User Stories retirées
+
+              </span>
+
+              <span class="group-count">
+                {{ retiredStories().length }}
+              </span>
+
+            </div>
+
+            <div class="stories-list retired-stories-list">
+
+              @for (
+                story of retiredStories();
+                track story.sprintUserStoryId
+              ) {
+
+                <div class="story-card retired-story">
+
+                  <div class="story-icon retired-icon">
+                    <mat-icon>remove_circle_outline</mat-icon>
+                  </div>
+
+                  <div class="story-info">
+
+                    <strong class="retired-title">
+                      {{ story.titre }}
+                    </strong>
+
+                    <div class="story-badges">
+
+                      <span
+                        class="priority-badge"
+                        [ngClass]="priorityClass(story.priorite)"
+                      >
+                        {{ priorityLabel(story.priorite) }}
+                      </span>
+
+                      <span class="planning-badge planning-removed">
+                        Retirée
+                      </span>
+
+                      @if (
+                        isPendingRetirement(story.sprintUserStoryId)
+                      ) {
+
+                        <span class="pending-badge retirement-badge">
+                          Retrait en attente
+                        </span>
+
+                      }
+
+                    </div>
+
+                  </div>
+
+                  <div class="story-estimate retired-estimate">
+
+                    @if (story.estimationFinale != null) {
+
+                      <strong>
+                        {{ story.estimationFinale }}
+                      </strong>
+
+                      <small>SP exclus</small>
+
+                    } @else {
+
+                      <span class="unestimated">
+                        Non estimée
+                      </span>
+
+                    }
+
+                  </div>
+
+                  <button
+                    type="button"
+                    mat-stroked-button
+                    class="restore-button"
+                    [disabled]="!canEdit()"
+                    (click)="restoreStory(story)"
+                  >
+                    <mat-icon>restore</mat-icon>
+                    Restaurer
+                  </button>
+
+                </div>
+
+              }
+
+            </div>
+
+          }
+
+        </section>
+
+        @if (pendingChangesCount() > 0) {
+
+          <section class="pending-summary">
+
+            <div class="pending-summary-heading">
+
+              <mat-icon>pending_actions</mat-icon>
+
+              <div>
+                <h4>Modifications en attente</h4>
+              </div>
+
+            </div>
+
+            <div class="pending-summary-grid">
+
+              <div class="summary-item summary-added">
+
+                <mat-icon>add_circle_outline</mat-icon>
+
+                <strong>{{ addedCount() }}</strong>
+
+                <span>Ajout(s)</span>
+
+              </div>
+
+              <div class="summary-item summary-retired">
+
+                <mat-icon>remove_circle_outline</mat-icon>
+
+                <strong>{{ retiredCount() }}</strong>
+
+                <span>Retrait(s)</span>
+
+              </div>
+
+              <div class="summary-item summary-restored">
+
+                <mat-icon>restore</mat-icon>
+
+                <strong>{{ restoredCount() }}</strong>
+
+                <span>Restauration(s)</span>
+
+              </div>
+
+            </div>
+
+          </section>
+
+        }
+
+        @if (errorMessage()) {
+
+          <div class="error-message" role="alert">
+
+            <mat-icon>error_outline</mat-icon>
+
+            <span>
+              {{ errorMessage() }}
+            </span>
+
+          </div>
+
+        }
+
+      </div>
+
+    }
+
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+
+    <div class="footer-status">
+
+      @if (hasChanges && !loading() && !loadError()) {
+
+        <span class="unsaved-indicator"></span>
+
+        <span>
+          Modifications non enregistrées
+        </span>
+
+      }
+
+    </div>
+
+    <button
+      type="button"
+      mat-button
+      class="cancel-button"
+      [disabled]="saving()"
+      (click)="cancel()"
+    >
+      Annuler
+    </button>
+
+    <button
+      type="submit"
+      mat-flat-button
+      class="save-button"
+      [disabled]="!canSubmit"
+    >
+
+      @if (saving()) {
+
+        <mat-spinner diameter="18"></mat-spinner>
+
+      } @else {
+
+        <mat-icon>save</mat-icon>
+
+      }
+
+      {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+
+    </button>
+
+  </mat-dialog-actions>
+
+</form>

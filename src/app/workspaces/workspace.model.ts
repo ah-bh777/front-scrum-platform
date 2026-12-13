@@ -27,12 +27,10 @@ export interface Workspace {
  * POST /api/espaces
  */
 export interface CreateWorkspaceRequest {
-  utilisateurId: number;
   nom: string;
   nomEquipe: string | null;
   capacite: number;
 }
-
 /**
  * Response returned after successful creation.
  *

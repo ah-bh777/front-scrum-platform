@@ -354,4 +354,34 @@
   .mark-all-button {
     font-size: 10px;
   }
+
+  .sprint-navigation-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  margin-top: 12px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #f2ebff;
+  color: #9362d1;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sprint-navigation-button mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.sprint-navigation-button:hover {
+  background: #e9dcff;
+}
+
+:host-context([data-theme='dark']) .sprint-navigation-button,
+:host-context(.dark-theme) .sprint-navigation-button {
+  background: #382b4d;
+  color: #c5a3ff;
+}
 }

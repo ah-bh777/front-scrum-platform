@@ -1,17 +1,6 @@
-
-import {
-  Injectable,
-  inject,
-  signal
-} from '@angular/core';
-
-import {
-  HttpClient
-} from '@angular/common/http';
-
-import {
-  Observable
-} from 'rxjs';
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, Subscription, tap } from 'rxjs';
 
 import {
   DailyMeeting,
@@ -25,7 +14,6 @@ import {
   DailySubmissionRequest
 } from '../models/sprint/daily-meeting.model';
 
-
 @Injectable({
   providedIn: 'root'
 })
@@ -33,174 +21,150 @@ export class DailyMeetingService {
 
   private readonly http = inject(HttpClient);
 
-  private readonly API =
-    'http://localhost:8080/api/daily';
+  private readonly API = 'http://localhost:8080/api/daily';
 
+  private activeDailyRequest?: Subscription;
 
-  // ============================================================
-  // STATE
-  // ============================================================
+  private meetingRequest?: Subscription;
 
-  readonly meeting =
-    signal<DailyMeeting | null>(null);
+  private activeDailyWorkspaceId: number | null = null;
 
-  readonly activeDaily =
-    signal<DailyMeeting | null>(null);
+  readonly meeting = signal<DailyMeeting | null>(null);
+  readonly activeDaily = signal<DailyMeeting | null>(null);
+  readonly loading = signal(false);
+  readonly activeDailyLoading = signal(false);
+  readonly stories = signal<DailyStoryOption[]>([]);
+  readonly storiesLoading = signal(false);
+  readonly error = signal<string | null>(null);
 
-  readonly loading =
-    signal(false);
+  readonly reservations = signal<DailyStoryReservation[]>([]);
+  readonly reservationsLoading = signal(false);
+  readonly reservationsError = signal<string | null>(null);
 
-  readonly activeDailyLoading =
-    signal(false);
-
-  readonly stories =
-    signal<DailyStoryOption[]>([]);
-
-  readonly storiesLoading =
-    signal(false);
-
-  readonly error =
-    signal<string | null>(null);
-
-
-  // ============================================================
-  // NEW — RESERVATION STATE
-  //
-  // Contains the current reservations for the opened Daily.
-  //
-  // IMPORTANT:
-  // Do not remove a reservation simply because expiresAt
-  // has passed. Submitted participants retain their stories.
-  // ============================================================
-
-  readonly reservations =
-    signal<DailyStoryReservation[]>([]);
-
-  readonly reservationsLoading =
-    signal(false);
-
-  readonly reservationsError =
-    signal<string | null>(null);
-
-
-  // ============================================================
-  // NEW — SUBMISSION STATE
-  // ============================================================
-
-  readonly submitting =
-    signal(false);
-
-
-  // ============================================================
-  // CREATE DAILY
-  //
-  // POST /api/daily/workspaces/{espaceId}/sprints/{sprintId}
-  // ============================================================
+  readonly submitting = signal(false);
 
   createDaily(
     espaceId: number,
     sprintId: number,
-    utilisateurId: number,
     titre: string
   ): Observable<DailyMeeting> {
-
     return this.http.post<DailyMeeting>(
       `${this.API}/workspaces/${espaceId}/sprints/${sprintId}`,
-      {
-        titre
-      },
-      {
-        params: {
-          utilisateurId
-        }
-      }
+      { titre }
     );
   }
 
-
-  // ============================================================
-  // GET ACTIVE DAILY
-  //
-  // GET /api/daily/workspaces/{espaceId}/active
-  // ============================================================
-
-  loadActiveDaily(
-    espaceId: number
-  ): void {
+  loadActiveDaily(espaceId: number): void {
+    this.activeDailyRequest?.unsubscribe();
+    this.activeDailyRequest = undefined;
 
     if (!espaceId) {
+      this.activeDailyWorkspaceId = null;
+      this.activeDaily.set(null);
+      this.activeDailyLoading.set(false);
       return;
     }
 
+    if (this.activeDailyWorkspaceId !== espaceId) {
+      this.activeDaily.set(null);
+    }
+
+    this.activeDailyWorkspaceId = espaceId;
     this.activeDailyLoading.set(true);
 
-    this.http
+    const requestWorkspaceId = espaceId;
+
+    this.activeDailyRequest = this.http
       .get<DailyMeeting>(
         `${this.API}/workspaces/${espaceId}/active`
       )
       .subscribe({
-
         next: daily => {
+          if (this.activeDailyWorkspaceId !== requestWorkspaceId) {
+            return;
+          }
 
-          this.activeDaily.set(daily);
+          this.activeDaily.set(
+            daily?.session?.statut === 'ACTIVE' &&
+            daily.session.dateFin == null
+              ? daily
+              : null
+          );
 
           this.activeDailyLoading.set(false);
         },
 
         error: err => {
-
-          if (err.status === 404) {
-
-            this.activeDaily.set(null);
-
-            this.activeDailyLoading.set(false);
-
+          if (this.activeDailyWorkspaceId !== requestWorkspaceId) {
             return;
           }
 
-          console.error(
-            'Unable to load active Daily:',
-            err
-          );
-
+          this.activeDaily.set(null);
           this.activeDailyLoading.set(false);
+
+          if (err.status !== 404 && err.status !== 204) {
+            console.error(
+              'Unable to load active Daily:',
+              err
+            );
+          }
         }
       });
   }
 
+  clearActiveDaily(sessionId?: number): void {
+    const current = this.activeDaily();
 
-  // ============================================================
-  // GET DAILY MEETING
-  //
-  // GET /api/daily/{sessionId}
-  // ============================================================
+    if (
+      sessionId !== undefined &&
+      current &&
+      current.session.sessionId !== sessionId
+    ) {
+      return;
+    }
 
-  loadMeeting(
-    sessionId: number
-  ): void {
+    this.activeDailyRequest?.unsubscribe();
+    this.activeDailyRequest = undefined;
+
+    this.activeDaily.set(null);
+    this.activeDailyLoading.set(false);
+  }
+
+  loadMeeting(sessionId: number): void {
+    this.meetingRequest?.unsubscribe();
+    this.meetingRequest = undefined;
 
     if (!sessionId) {
+      this.meeting.set(null);
+      this.loading.set(false);
       return;
+    }
+
+    const current = this.meeting();
+
+    if (current?.session.sessionId !== sessionId) {
+      this.meeting.set(null);
     }
 
     this.loading.set(true);
     this.error.set(null);
 
-    this.http
+    this.meetingRequest = this.http
       .get<DailyMeeting>(
         `${this.API}/${sessionId}`
       )
       .subscribe({
-
         next: meeting => {
-
           this.meeting.set(meeting);
+
+          if (meeting.session.statut !== 'ACTIVE') {
+            this.clearActiveDaily(sessionId);
+          }
 
           this.loading.set(false);
         },
 
         error: err => {
-
           console.error(
             'Unable to load Daily Meeting:',
             err
@@ -215,20 +179,7 @@ export class DailyMeetingService {
       });
   }
 
-
-  // ============================================================
-  // GET SPRINT STORIES
-  //
-  // GET /api/daily/sprints/{sprintId}/stories
-  //
-  // NOTE:
-  // This endpoint returns story options, not reservations.
-  // ============================================================
-
-  loadStories(
-    sprintId: number
-  ): void {
-
+  loadStories(sprintId: number): void {
     if (!sprintId) {
       return;
     }
@@ -240,16 +191,12 @@ export class DailyMeetingService {
         `${this.API}/sprints/${sprintId}/stories`
       )
       .subscribe({
-
         next: stories => {
-
           this.stories.set(stories);
-
           this.storiesLoading.set(false);
         },
 
         error: err => {
-
           console.error(
             'Unable to load Daily stories:',
             err
@@ -260,58 +207,27 @@ export class DailyMeetingService {
       });
   }
 
-
-  // ============================================================
-  // JOIN DAILY
-  //
-  // POST /api/daily/{sessionId}/participants
-  // ============================================================
-
   joinDaily(
     sessionId: number,
     request: JoinDailyRequest
   ): Observable<unknown> {
-
     return this.http.post(
       `${this.API}/${sessionId}/participants`,
       request
     );
   }
 
-
-  // ============================================================
-  // LEAVE DAILY
-  //
-  // POST /api/daily/{sessionId}/participants/{participantId}/leave
-  // ============================================================
-
   leaveDaily(
     sessionId: number,
     participantId: number
   ): Observable<unknown> {
-
     return this.http.post(
       `${this.API}/${sessionId}/participants/${participantId}/leave`,
       {}
     );
   }
 
-
-  // ============================================================
-  // NEW — GET ALL DAILY RESERVATIONS
-  //
-  // GET /api/daily/{sessionId}/reservations
-  //
-  // Called:
-  // 1. On initial Daily load
-  // 2. After WebSocket reconnection
-  // 3. After a reservation conflict, if needed
-  // ============================================================
-
-  loadReservations(
-    sessionId: number
-  ): void {
-
+  loadReservations(sessionId: number): void {
     if (!sessionId) {
       return;
     }
@@ -324,16 +240,12 @@ export class DailyMeetingService {
         `${this.API}/${sessionId}/reservations`
       )
       .subscribe({
-
         next: reservations => {
-
           this.reservations.set(reservations);
-
           this.reservationsLoading.set(false);
         },
 
         error: err => {
-
           console.error(
             'Unable to load Daily reservations:',
             err
@@ -348,45 +260,20 @@ export class DailyMeetingService {
       });
   }
 
-
-  // ============================================================
-  // NEW — RESERVE A USER STORY
-  //
-  // POST /api/daily/{sessionId}/reservations
-  //
-  // The backend guarantees exclusive reservation.
-  // HTTP 409 means another participant owns the story.
-  //
-  // IMPORTANT:
-  // The component subscribes to this Observable.
-  // ============================================================
-
   reserveStory(
     sessionId: number,
     request: DailyStoryReservationRequest
   ): Observable<DailyStoryReservation> {
-
     return this.http.post<DailyStoryReservation>(
       `${this.API}/${sessionId}/reservations`,
       request
     );
   }
 
-
-  // ============================================================
-  // NEW — RELEASE A USER STORY
-  //
-  // DELETE /api/daily/{sessionId}/reservations
-  //
-  // IMPORTANT:
-  // Angular HttpClient.delete supports a JSON request body.
-  // ============================================================
-
   releaseStory(
     sessionId: number,
     request: DailyStoryReservationRequest
   ): Observable<unknown> {
-
     return this.http.request(
       'DELETE',
       `${this.API}/${sessionId}/reservations`,
@@ -396,141 +283,74 @@ export class DailyMeetingService {
     );
   }
 
-
-  // ============================================================
-  // NEW — ATOMIC DAILY SUBMISSION
-  //
-  // POST /api/daily/{sessionId}/submissions
-  //
-  // All drafts are submitted in ONE HTTP request.
-  //
-  // Backend:
-  // - validates reservations
-  // - saves all contributions atomically
-  // - marks participant as submitted
-  // - broadcasts CONTENT_ADDED
-  // - broadcasts SUBMISSION_COMPLETED
-  //
-  // IMPORTANT:
-  // Do not clear local drafts here.
-  // The component clears them only after HTTP success.
-  // ============================================================
-
   submitDaily(
     sessionId: number,
     request: DailySubmissionRequest
   ): Observable<unknown> {
-
     return this.http.post(
       `${this.API}/${sessionId}/submissions`,
       request
     );
   }
 
-
-  // ============================================================
-  // LEGACY — ADD CONTENT
-  //
-  // POST /api/daily/{sessionId}/contents
-  //
-  // Retained for compatibility.
-  // Do not use for new Daily contribution drafts.
-  // ============================================================
-
   addContent(
     sessionId: number,
     request: AddDailyContentRequest
   ): Observable<unknown> {
-
     return this.http.post(
       `${this.API}/${sessionId}/contents`,
       request
     );
   }
 
-
-  // ============================================================
-  // LEGACY — UPDATE CONTENT
-  //
-  // PUT /api/daily/{sessionId}/contents/{dailyContentId}
-  // ============================================================
-
   updateContent(
     sessionId: number,
     dailyContentId: number,
     request: UpdateDailyContentRequest
   ): Observable<unknown> {
-
     return this.http.put(
       `${this.API}/${sessionId}/contents/${dailyContentId}`,
       request
     );
   }
 
-
-  // ============================================================
-  // LEGACY — DELETE CONTENT
-  //
-  // DELETE /api/daily/{sessionId}/contents/{dailyContentId}
-  // ============================================================
-
   deleteContent(
     sessionId: number,
-    dailyContentId: number,
-    utilisateurId: number
+    dailyContentId: number
   ): Observable<unknown> {
-
     return this.http.delete(
-      `${this.API}/${sessionId}/contents/${dailyContentId}`,
-      {
-        params: {
-          utilisateurId
-        }
-      }
+      `${this.API}/${sessionId}/contents/${dailyContentId}`
     );
   }
-
-
-  // ============================================================
-  // CHANGE SESSION STATUS
-  //
-  // PATCH /api/daily/{sessionId}/status
-  // ============================================================
 
   changeStatus(
     sessionId: number,
-    utilisateurId: number,
     request: ChangeDailyStatusRequest
   ): Observable<unknown> {
-
     return this.http.patch(
       `${this.API}/${sessionId}/status`,
-      request,
-      {
-        params: {
-          utilisateurId
+      request
+    ).pipe(
+      tap(() => {
+        this.clearActiveDaily(sessionId);
+
+        const workspaceId = this.activeDailyWorkspaceId;
+
+        if (workspaceId !== null) {
+          this.loadActiveDaily(workspaceId);
         }
-      }
+
+        if (this.meeting()?.session.sessionId === sessionId) {
+          this.loadMeeting(sessionId);
+        }
+      })
     );
   }
-
-
-  // ============================================================
-  // NEW — UPSERT RESERVATION
-  //
-  // Used by the component after:
-  // - successful reserveStory()
-  // - STORY_RESERVED WebSocket event
-  //
-  // Prevents duplicate reservations.
-  // ============================================================
 
   upsertReservation(
     reservation: DailyStoryReservation
   ): void {
-
     this.reservations.update(current => {
-
       const filtered = current.filter(
         item =>
           item.sprintUserStoryId !==
@@ -544,43 +364,20 @@ export class DailyMeetingService {
     });
   }
 
-
-  // ============================================================
-  // NEW — REMOVE RESERVATION
-  //
-  // Used after:
-  // - successful releaseStory()
-  // - STORY_RELEASED WebSocket event
-  // ============================================================
-
   removeReservation(
     sprintUserStoryId: number
   ): void {
-
     this.reservations.update(current =>
       current.filter(
         item =>
-          item.sprintUserStoryId !==
-          sprintUserStoryId
+          item.sprintUserStoryId !== sprintUserStoryId
       )
     );
   }
 
-
-  // ============================================================
-  // NEW — RESET RESERVATION STATE
-  //
-  // Called when leaving the Daily page or changing sessions.
-  // Does NOT release reservations on the backend.
-  // ============================================================
-
   clearReservations(): void {
-
     this.reservations.set([]);
-
     this.reservationsError.set(null);
-
     this.reservationsLoading.set(false);
   }
-
 }

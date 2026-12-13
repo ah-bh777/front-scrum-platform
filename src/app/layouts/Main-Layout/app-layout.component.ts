@@ -113,7 +113,7 @@ export class AppLayoutComponent {
   readonly mobileDrawerOpen = signal(false);
   readonly theme = signal<ThemeMode>(this.readStoredTheme());
 
-  readonly workspaces = signal<Workspace[]>([]);
+readonly workspaces = this.workspaceService.workspaces;
   readonly workspaceLoading = signal(true);
   readonly workspaceError = signal<string | null>(null);
 
@@ -269,6 +269,7 @@ export class AppLayoutComponent {
   );
 
   constructor() {
+      this.initializeCurrentUser();
     effect(() => {
       const userId = this.currentUserId();
 
@@ -306,6 +307,7 @@ export class AppLayoutComponent {
           this.mobileDrawerOpen.set(false);
         }
       });
+      
 
     effect(() => {
       const mode = this.theme();
@@ -331,36 +333,52 @@ export class AppLayoutComponent {
     });
   }
 
-  private loadWorkspaces(userId: number): void {
-    this.workspaceLoading.set(true);
-    this.workspaceError.set(null);
 
-    this.workspaceService
-      .getUserWorkspaces(userId)
-      .pipe(
-        finalize(() => this.workspaceLoading.set(false)),
-        takeUntilDestroyed(this.destroyRef)
-      )
-      .subscribe({
-        next: workspaces => {
-          if (this.currentUserId() !== userId) {
-            return;
-          }
+  private initializeCurrentUser(): void {
+  this.auth.loadCurrentUser()
+    .pipe(takeUntilDestroyed(this.destroyRef))
+    .subscribe({
+      next: user => {
+        console.log('Authenticated PostgreSQL user:', user);
+      },
+      error: error => {
+        console.error('Unable to load authenticated user:', error);
+      }
+    });
+}
 
-          this.workspaces.set(workspaces);
-        },
-        error: () => {
-          if (this.currentUserId() !== userId) {
-            return;
-          }
+private loadWorkspaces(userId: number): void {
 
-          this.workspaces.set([]);
-          this.workspaceError.set(
-            'Unable to load workspaces.'
-          );
+  this.workspaceLoading.set(true);
+  this.workspaceError.set(null);
+
+  this.workspaceService
+    .getUserWorkspaces()
+    .pipe(
+      finalize(() => {
+        if (this.currentUserId() === userId) {
+          this.workspaceLoading.set(false);
         }
-      });
-  }
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    )
+    .subscribe({
+
+      error: () => {
+
+        if (this.currentUserId() !== userId) {
+          return;
+        }
+
+        this.workspaceError.set(
+          'Unable to load workspaces.'
+        );
+
+      }
+
+    });
+
+}
 
   openCreateWorkspaceDialog(): void {
     const dialogRef = this.dialog.open(CreateWorkspaceDialog, {
@@ -472,20 +490,17 @@ export class AppLayoutComponent {
     }
   }
 
-  refreshNotifications(): void {
-    const userId = this.currentUserId();
-
-    if (userId !== null) {
-      this.notificationService.loadNotifications(userId);
-    }
+refreshNotifications(): void {
+  if (this.currentUserId() !== null) {
+    this.notificationService.loadNotifications();
   }
+}
 
-  signOut(): void {
-    this.notificationService.disconnect();
-    this.auth.signOut();
+signOut(): void {
+  this.notificationService.disconnect();
 
-    void this.router.navigateByUrl('/login', {
-      replaceUrl: true
-    });
-  }
+  void this.auth.signOut().catch(error => {
+    console.error('Logout failed:', error);
+  });
+}
 }

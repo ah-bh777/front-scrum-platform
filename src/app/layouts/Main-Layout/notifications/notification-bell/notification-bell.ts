@@ -21,8 +21,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
-import { ActionItemService } from '../../../../pages/workspace-components/services/action-item-service';
 
+import { ActionItemService } from '../../../../pages/workspace-components/services/action-item-service';
 import { NotificationService } from '../notification.service.ts';
 import {
   AppNotification,
@@ -49,6 +49,8 @@ export class NotificationBellComponent {
   private readonly notificationService = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly router = inject(Router);
+  private readonly actionItemService = inject(ActionItemService);
 
   readonly userId = input<number | null>(null);
   readonly workspaceChanged = output<void>();
@@ -63,16 +65,10 @@ export class NotificationBellComponent {
   readonly invitations = signal<WorkspaceInvitation[]>([]);
   readonly invitationsLoading = signal(false);
   readonly actionLoadingId = signal<number | null>(null);
+  readonly navigationLoadingId = signal<number | null>(null);
 
   private readonly resolvedInvitationIds = signal<number[]>([]);
   private invitationRequestId = 0;
-
-  private readonly router = inject(Router);
-  private readonly actionItemService = inject(ActionItemService);
-
-readonly navigationLoadingId = signal<number | null>(null);
-
-
 
   readonly pendingInvitationIds = computed(() => {
     const resolved = new Set(this.resolvedInvitationIds());
@@ -92,9 +88,13 @@ readonly navigationLoadingId = signal<number | null>(null);
     this.notifications().length > 0
   );
 
-  onMenuOpened(): void {
-    this.refreshInvitations();
+onMenuOpened(): void {
+  this.refreshInvitations();
+
+  if (this.unreadCount() > 0) {
+    this.markAllAsRead();
   }
+}
 
   refreshNotifications(): void {
     const userId = this.userId();
@@ -103,73 +103,74 @@ readonly navigationLoadingId = signal<number | null>(null);
       return;
     }
 
-    this.notificationService.loadNotifications(userId);
+    this.notificationService.loadNotifications();
     this.refreshInvitations();
   }
 
   openActionItem(notification: AppNotification): void {
-  const actionItemId = notification.actionItemId;
-  const userId = this.userId();
+    const actionItemId = notification.actionItemId;
+    const userId = this.userId();
 
-  if (
-    actionItemId === null ||
-    userId === null ||
-    this.navigationLoadingId() !== null
-  ) {
-    return;
-  }
+    if (
+      actionItemId === null ||
+      userId === null ||
+      this.navigationLoadingId() !== null
+    ) {
+      return;
+    }
 
-  this.navigationLoadingId.set(notification.notificationId);
+    this.navigationLoadingId.set(notification.notificationId);
 
-  this.actionItemService
-    .getNavigationContext(actionItemId)
-    .pipe(takeUntilDestroyed(this.destroyRef))
-    .subscribe({
-      next: context => {
-        this.navigationLoadingId.set(null);
+    this.actionItemService
+      .getNavigationContext(actionItemId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: context => {
+          this.navigationLoadingId.set(null);
 
-        if (this.userId() !== userId) {
-          return;
-        }
-
-        if (notification.luA === null) {
-          this.markAsRead(notification);
-        }
-
-        void this.router.navigate(
-          [
-            '/workspace',
-            context.espaceId,
-            'sprints',
-            context.sprintId,
-            'action-items'
-          ],
-          {
-            queryParams: {
-              actionItemId: context.actionItemId
-            }
+          if (this.userId() !== userId) {
+            return;
           }
-        );
-      },
-      error: (error: HttpErrorResponse) => {
-        this.navigationLoadingId.set(null);
 
-        if (this.userId() !== userId) {
-          return;
+          if (notification.luA === null) {
+            this.markAsRead(notification);
+          }
+
+          void this.router.navigate(
+            [
+              '/workspace',
+              context.espaceId,
+              'sprints',
+              context.sprintId,
+              'action-items'
+            ],
+            {
+              queryParams: {
+                actionItemId: context.actionItemId
+              }
+            }
+          );
+        },
+
+        error: (error: HttpErrorResponse) => {
+          this.navigationLoadingId.set(null);
+
+          if (this.userId() !== userId) {
+            return;
+          }
+
+          this.snackBar.open(
+            error.status === 404
+              ? 'Cet Action Item est introuvable.'
+              : error.status === 403
+                ? 'Accès refusé à cet Action Item.'
+                : 'Impossible d’ouvrir cet Action Item.',
+            'Fermer',
+            { duration: 4000 }
+          );
         }
-
-        this.snackBar.open(
-          error.status === 404
-            ? 'Cet Action Item est introuvable.'
-            : error.status === 403
-              ? 'Accès refusé à cet Action Item.'
-              : 'Impossible d’ouvrir cet Action Item.',
-          'Fermer',
-          { duration: 4000 }
-        );
-      }
-    });
-}
+      });
+  }
 
   refreshInvitations(): void {
     const userId = this.userId();
@@ -184,7 +185,7 @@ readonly navigationLoadingId = signal<number | null>(null);
     this.invitationsLoading.set(true);
 
     this.notificationService
-      .getPendingInvitations(userId)
+      .getPendingInvitations()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: invitations => {
@@ -198,6 +199,7 @@ readonly navigationLoadingId = signal<number | null>(null);
           this.invitations.set(invitations);
           this.invitationsLoading.set(false);
         },
+
         error: () => {
           if (
             requestId !== this.invitationRequestId ||
@@ -242,7 +244,7 @@ readonly navigationLoadingId = signal<number | null>(null);
     }
 
     this.notificationService
-      .markAsRead(notification.notificationId, userId)
+      .markAsRead(notification.notificationId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         error: () => {
@@ -271,7 +273,7 @@ readonly navigationLoadingId = signal<number | null>(null);
     }
 
     this.notificationService
-      .markAllAsRead(userId)
+      .markAllAsRead()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: response => {
@@ -285,6 +287,7 @@ readonly navigationLoadingId = signal<number | null>(null);
             { duration: 3000 }
           );
         },
+
         error: () => {
           if (this.userId() !== userId) {
             return;
@@ -307,17 +310,25 @@ readonly navigationLoadingId = signal<number | null>(null);
     this.respondToInvitation(notification, 'decline');
   }
 
-  getNotificationIcon(notification: AppNotification): string {
-    if (notification.invitationId !== null) {
-      return 'mail_outline';
-    }
-
-    if (notification.actionItemId !== null) {
-      return 'assignment_outlined';
-    }
-
-    return 'notifications_none';
+getNotificationIcon(notification: AppNotification): string {
+  if (notification.invitationId != null) {
+    return 'mail_outline';
   }
+
+  if (notification.actionItemId != null) {
+    return 'assignment_outlined';
+  }
+
+  if (this.isDailyNotification(notification)) {
+    return 'videocam';
+  }
+
+  if (this.isSprintNotification(notification)) {
+    return 'directions_run';
+  }
+
+  return 'notifications_none';
+}
 
   private respondToInvitation(
     notification: AppNotification,
@@ -338,8 +349,8 @@ readonly navigationLoadingId = signal<number | null>(null);
     this.actionLoadingId.set(invitationId);
 
     const request$ = action === 'accept'
-      ? this.notificationService.acceptInvitation(invitationId, userId)
-      : this.notificationService.declineInvitation(invitationId, userId);
+      ? this.notificationService.acceptInvitation(invitationId)
+      : this.notificationService.declineInvitation(invitationId);
 
     request$
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -376,6 +387,7 @@ readonly navigationLoadingId = signal<number | null>(null);
 
           this.refreshInvitations();
         },
+
         error: (error: HttpErrorResponse) => {
           if (this.userId() !== userId) {
             return;
@@ -395,4 +407,116 @@ readonly navigationLoadingId = signal<number | null>(null);
         }
       });
   }
+
+  isDailyNotification(notification: AppNotification): boolean {
+  return (
+    notification.invitationId == null &&
+    notification.actionItemId == null &&
+    notification.sessionId != null &&
+    notification.sprintId != null &&
+    notification.espaceId != null
+  );
+}
+
+isSprintNotification(notification: AppNotification): boolean {
+  return (
+    notification.invitationId == null &&
+    notification.actionItemId == null &&
+    notification.sessionId == null &&
+    notification.sprintId != null
+  );
+}
+
+getNotificationLabel(notification: AppNotification): string {
+  if (notification.invitationId != null) {
+    return 'Invitation';
+  }
+
+  if (notification.actionItemId != null) {
+    return 'Action Item';
+  }
+
+  if (this.isDailyNotification(notification)) {
+    return 'Daily Scrum';
+  }
+
+  if (this.isSprintNotification(notification)) {
+    return 'Sprint';
+  }
+
+  return 'Notification';
+}
+
+async openDailyMeeting(
+  notification: AppNotification
+): Promise<void> {
+  const userId = this.userId();
+
+  if (
+    userId === null ||
+    !this.isDailyNotification(notification) ||
+    this.navigationLoadingId() !== null
+  ) {
+    return;
+  }
+
+  this.navigationLoadingId.set(notification.notificationId);
+
+  if (notification.luA === null) {
+    this.markAsRead(notification);
+  }
+
+  try {
+    await this.router.navigate([
+      '/workspace',
+      notification.espaceId,
+      'sprints',
+      notification.sprintId,
+      'daily'
+    ]);
+  } catch {
+    this.snackBar.open(
+      'Impossible d’ouvrir la page Daily Scrum.',
+      'Fermer',
+      { duration: 4000 }
+    );
+  } finally {
+    this.navigationLoadingId.set(null);
+  }
+}
+
+async openSprint(notification: AppNotification): Promise<void> {
+  if (
+    this.userId() === null ||
+    !this.isSprintNotification(notification) ||
+    notification.espaceId == null ||
+    this.navigationLoadingId() !== null
+  ) {
+    return;
+  }
+
+  this.navigationLoadingId.set(notification.notificationId);
+
+  if (notification.luA === null) {
+    this.markAsRead(notification);
+  }
+
+  try {
+    await this.router.navigate([
+      '/workspace',
+      notification.espaceId,
+      'sprints',
+      notification.sprintId,
+      'dashboard'
+    ]);
+  } catch {
+    this.snackBar.open(
+      'Impossible d’ouvrir le sprint.',
+      'Fermer',
+      { duration: 4000 }
+    );
+  } finally {
+    this.navigationLoadingId.set(null);
+  }
+}
 }

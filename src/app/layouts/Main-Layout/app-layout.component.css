@@ -192,6 +192,7 @@
   min-height: 0;
   height: calc(100vh - 120px);
   background: transparent;
+  z-index: auto !important;
 }
 
 .sidebar-surface {
@@ -551,6 +552,10 @@
 }
 
 /* ================= CONTENT ================= */
+
+.content-shell {
+  z-index: auto !important;
+}
 
 .content-surface {
   display: flex;

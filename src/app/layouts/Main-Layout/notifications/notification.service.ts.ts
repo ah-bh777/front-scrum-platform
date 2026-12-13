@@ -1,4 +1,5 @@
 
+
 import {
   Injectable,
   computed,
@@ -13,9 +14,11 @@ import {
 
 import { Client, IMessage, StompSubscription } from '@stomp/stompjs';
 import { Observable, Subscription } from 'rxjs';
+import Keycloak from 'keycloak-js';
 
 import {
   AppNotification,
+  NotificationEventDTO,
   WorkspaceInvitation
 } from './notification.model';
 
@@ -32,7 +35,9 @@ export interface MarkAllNotificationsReadResponse {
   providedIn: 'root'
 })
 export class NotificationService {
+
   private readonly http = inject(HttpClient);
+  private readonly keycloak = inject(Keycloak);
 
   private readonly apiUrl = 'http://localhost:8080/api';
   private readonly websocketUrl = 'ws://localhost:8080/ws';
@@ -77,49 +82,71 @@ export class NotificationService {
     this.currentUserId = userId;
     const generation = this.generation;
 
-    this.loadNotifications(userId);
+    this.loadNotifications();
 
     const client = new Client({
       brokerURL: this.websocketUrl,
       reconnectDelay: 5000,
       heartbeatIncoming: 0,
-      heartbeatOutgoing: 0
+      heartbeatOutgoing: 0,
+
+      beforeConnect: async () => {
+        await this.keycloak.updateToken(30);
+
+        const token = this.keycloak.token;
+
+        if (!this.keycloak.authenticated || !token) {
+          throw new Error('Session Keycloak invalide.');
+        }
+
+        client.connectHeaders = {
+          Authorization: `Bearer ${token}`
+        };
+      }
     });
 
     this.client = client;
 
-    client.onConnect = () => {
+client.onConnect = () => {
+  if (generation !== this.generation) {
+    return;
+  }
+
+  this.connected.set(true);
+
+  this.stompSubscription?.unsubscribe();
+
+  this.stompSubscription = client.subscribe(
+    `/topic/notifications/${userId}`,
+    (message: IMessage) => {
       if (generation !== this.generation) {
         return;
       }
 
-      this.connected.set(true);
+      try {
+        const event = JSON.parse(
+          message.body
+        ) as NotificationEventDTO;
 
-      this.stompSubscription?.unsubscribe();
+        const notification: AppNotification = {
+          ...event,
+          luA: event.luA ?? null,
+          invitationId: event.invitationId ?? null,
+          actionItemId: event.actionItemId ?? null
+        };
 
-      this.stompSubscription = client.subscribe(
-        `/topic/notifications/${userId}`,
-        (message: IMessage) => {
-          if (generation !== this.generation) {
-            return;
-          }
+        this.addNotification(notification);
 
-          try {
-            const notification = JSON.parse(
-              message.body
-            ) as AppNotification;
+      } catch {
+        this.error.set(
+          'Une notification reçue est invalide.'
+        );
+      }
+    }
+  );
 
-            this.addNotification(notification);
-          } catch {
-            this.error.set(
-              'Une notification reçue est invalide.'
-            );
-          }
-        }
-      );
-
-      this.loadNotifications(userId);
-    };
+  this.loadNotifications();
+};
 
     client.onWebSocketClose = () => {
       if (generation === this.generation) {
@@ -144,13 +171,8 @@ export class NotificationService {
     client.activate();
   }
 
-  loadNotifications(
-    userId = this.currentUserId
-  ): void {
-    if (
-      userId === null ||
-      userId !== this.currentUserId
-    ) {
+  loadNotifications(): void {
+    if (this.currentUserId === null) {
       return;
     }
 
@@ -162,7 +184,7 @@ export class NotificationService {
     this.error.set(null);
 
     this.restSubscription = this.http.get<AppNotification[]>(
-      `${this.apiUrl}/utilisateurs/${userId}/notifications`
+      `${this.apiUrl}/utilisateurs/me/notifications`
     ).subscribe({
       next: notifications => {
         if (generation !== this.generation) {
@@ -172,6 +194,7 @@ export class NotificationService {
         this.mergeNotifications(notifications);
         this.loading.set(false);
       },
+
       error: (error: HttpErrorResponse) => {
         if (generation !== this.generation) {
           return;
@@ -189,12 +212,11 @@ export class NotificationService {
   }
 
   markAsRead(
-    notificationId: number,
-    userId: number
+    notificationId: number
   ): Observable<NotificationReadResponse> {
     return new Observable<NotificationReadResponse>(subscriber => {
       if (
-        userId !== this.currentUserId ||
+        this.currentUserId === null ||
         !Number.isInteger(notificationId) ||
         notificationId <= 0
       ) {
@@ -219,18 +241,10 @@ export class NotificationService {
 
       const subscription = this.http.patch<NotificationReadResponse>(
         `${this.apiUrl}/notifications/${notificationId}/read`,
-        null,
-        {
-          params: {
-            utilisateurId: userId
-          }
-        }
+        null
       ).subscribe({
         next: response => {
-          if (
-            generation === this.generation &&
-            this.currentUserId === userId
-          ) {
+          if (generation === this.generation) {
             this.notificationState.update(notifications =>
               notifications.map(notification =>
                 notification.notificationId === notificationId
@@ -245,9 +259,11 @@ export class NotificationService {
 
           subscriber.next(response);
         },
+
         error: error => {
           subscriber.error(error);
         },
+
         complete: () => {
           subscriber.complete();
         }
@@ -267,11 +283,9 @@ export class NotificationService {
     });
   }
 
-  markAllAsRead(
-    userId: number
-  ): Observable<MarkAllNotificationsReadResponse> {
+  markAllAsRead(): Observable<MarkAllNotificationsReadResponse> {
     return new Observable<MarkAllNotificationsReadResponse>(subscriber => {
-      if (userId !== this.currentUserId) {
+      if (this.currentUserId === null) {
         subscriber.error(
           new Error('Utilisateur invalide.')
         );
@@ -284,6 +298,7 @@ export class NotificationService {
       }
 
       const generation = this.generation;
+
       const unreadIds = new Set(
         this.notifications()
           .filter(notification => notification.luA === null)
@@ -295,18 +310,10 @@ export class NotificationService {
 
       const subscription = this.http.patch<MarkAllNotificationsReadResponse>(
         `${this.apiUrl}/notifications/read-all`,
-        null,
-        {
-          params: {
-            utilisateurId: userId
-          }
-        }
+        null
       ).subscribe({
         next: response => {
-          if (
-            generation === this.generation &&
-            this.currentUserId === userId
-          ) {
+          if (generation === this.generation) {
             const readAt = new Date().toISOString();
 
             this.notificationState.update(notifications =>
@@ -321,14 +328,16 @@ export class NotificationService {
               )
             );
 
-            this.loadNotifications(userId);
+            this.loadNotifications();
           }
 
           subscriber.next(response);
         },
+
         error: error => {
           subscriber.error(error);
         },
+
         complete: () => {
           subscriber.complete();
         }
@@ -345,35 +354,27 @@ export class NotificationService {
     });
   }
 
-  getPendingInvitations(
-    userId: number
-  ): Observable<WorkspaceInvitation[]> {
+  getPendingInvitations(): Observable<WorkspaceInvitation[]> {
     return this.http.get<WorkspaceInvitation[]>(
-      `${this.apiUrl}/utilisateurs/${userId}/invitations`
+      `${this.apiUrl}/utilisateurs/me/invitations`
     );
   }
 
   acceptInvitation(
-    invitationId: number,
-    userId: number
+    invitationId: number
   ): Observable<unknown> {
     return this.http.post<unknown>(
       `${this.apiUrl}/invitations/${invitationId}/accept`,
-      {
-        utilisateurId: userId
-      }
+      null
     );
   }
 
   declineInvitation(
-    invitationId: number,
-    userId: number
+    invitationId: number
   ): Observable<void> {
     return this.http.post<void>(
       `${this.apiUrl}/invitations/${invitationId}/decline`,
-      {
-        utilisateurId: userId
-      }
+      null
     );
   }
 
@@ -414,45 +415,82 @@ export class NotificationService {
     this.readAllInProgress = false;
   }
 
-  private mergeNotifications(
-    incoming: AppNotification[]
-  ): void {
-    this.notificationState.update(current => {
-      const byId = new Map<number, AppNotification>();
+private mergeNotifications(
+  incoming: AppNotification[]
+): void {
+  this.notificationState.update(current => {
+    const byId = new Map<number, AppNotification>();
 
-      for (const notification of current) {
-        byId.set(
-          notification.notificationId,
-          notification
-        );
+    for (const notification of current) {
+      byId.set(
+        notification.notificationId,
+        notification
+      );
+    }
+
+    for (const notification of incoming) {
+      if (
+        !Number.isInteger(notification.notificationId) ||
+        notification.notificationId <= 0
+      ) {
+        continue;
       }
 
-      for (const notification of incoming) {
-        const previous = byId.get(notification.notificationId);
+      const previous = byId.get(
+        notification.notificationId
+      );
 
-        if (!previous) {
-          byId.set(
-            notification.notificationId,
-            notification
-          );
-          continue;
-        }
-
+      if (!previous) {
         byId.set(
           notification.notificationId,
           {
-            ...previous,
             ...notification,
-            luA: previous.luA ?? notification.luA
+            luA: notification.luA ?? null,
+            invitationId: notification.invitationId ?? null,
+            actionItemId: notification.actionItemId ?? null,
+            sprintId: notification.sprintId ?? null,
+            sessionId: notification.sessionId ?? null,
+            espaceId: notification.espaceId ?? null
           }
         );
+
+        continue;
       }
 
-      return Array.from(byId.values()).sort(
-        (a, b) =>
-          new Date(b.envoyeA).getTime() -
-          new Date(a.envoyeA).getTime()
+      byId.set(
+        notification.notificationId,
+        {
+          ...previous,
+          ...notification,
+
+          luA:
+            previous.luA ??
+            notification.luA ??
+            null,
+
+          sprintId:
+            notification.sprintId ??
+            previous.sprintId ??
+            null,
+
+          sessionId:
+            notification.sessionId ??
+            previous.sessionId ??
+            null,
+
+          espaceId:
+            notification.espaceId ??
+            previous.espaceId ??
+            null
+        }
       );
-    });
-  }
+    }
+
+    return Array.from(byId.values()).sort(
+      (a, b) =>
+        new Date(b.envoyeA).getTime() -
+        new Date(a.envoyeA).getTime()
+    );
+  });
+}
 }

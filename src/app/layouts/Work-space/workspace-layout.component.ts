@@ -1,3 +1,4 @@
+
 import {
   ChangeDetectionStrategy,
   Component,
@@ -5,6 +6,9 @@ import {
   effect,
   inject
 } from '@angular/core';
+
+import { MatIconModule } from '@angular/material/icon';
+import { MatCardModule } from '@angular/material/card';
 
 import {
   ActivatedRoute,
@@ -15,9 +19,6 @@ import {
 
 import { toSignal } from '@angular/core/rxjs-interop';
 
-import { MatCardModule } from '@angular/material/card';
-import { MatDividerModule } from '@angular/material/divider';
-
 import { WorkspaceService } from '../../workspaces/workspace.service';
 
 @Component({
@@ -25,7 +26,7 @@ import { WorkspaceService } from '../../workspaces/workspace.service';
   standalone: true,
   imports: [
     MatCardModule,
-    MatDividerModule,
+    MatIconModule,
     RouterLink,
     RouterLinkActive,
     RouterOutlet
@@ -48,50 +49,39 @@ export class WorkspaceLayoutComponent {
     }
   );
 
-  readonly workspaceService =
-    inject(WorkspaceService);
+  readonly workspaceService = inject(WorkspaceService);
 
-  /**
-   * Current workspace id
-   */
   readonly workspaceId = computed(() =>
     Number(this.routeParams().get('espaceId'))
   );
 
-  
+  readonly currentWorkspace = computed(() => {
+    const workspace = this.workspaceService.workspace();
 
-  /**
-   * Page title
-   */
+    if (!workspace || workspace.espaceId !== this.workspaceId()) {
+      return null;
+    }
+
+    return workspace;
+  });
+
   readonly title = computed(() =>
-    this.workspaceService.workspace()?.nom ?? 'Workspace'
+    this.currentWorkspace()?.nom ?? 'Workspace'
   );
 
-  /**
-   * Team name
-   */
   readonly description = computed(() =>
-    this.workspaceService.workspace()?.nomEquipe ?? ''
+    this.currentWorkspace()?.nomEquipe ?? ''
   );
 
-  /**
-   * Automatically loads the workspace
-   * whenever the URL changes.
-   */
   constructor() {
-
     effect(() => {
-
       const espaceId = this.workspaceId();
 
-      if (!espaceId) {
+      if (!Number.isInteger(espaceId) || espaceId <= 0) {
         return;
       }
 
       this.workspaceService.loadWorkspace(espaceId);
-
     });
-
   }
-
 }

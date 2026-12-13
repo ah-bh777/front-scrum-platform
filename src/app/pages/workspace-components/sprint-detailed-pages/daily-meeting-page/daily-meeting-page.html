@@ -70,22 +70,33 @@
     </div>
     <div class="topbar-right">
 
-      <span
+@if (meeting(); as daily) {
+  <span
+    class="connection-status"
+    [class.connected]="
+      daily.session.statut === 'ACTIVE' &&
+      !meetingEnded() &&
+      websocketConnected()
+    "
+  >
+    <span class="connection-dot"></span>
 
-        class="connection-status"
-
-        [class.connected]="websocketConnected()"
-
-      >
-
-        <span class="connection-dot"></span>
-
-        {{ websocketConnected() ? 'En direct' : 'Hors ligne' }}
-
-      </span>
+    @if (
+      meetingEnded() ||
+      daily.session.statut === 'TERMINEE'
+    ) {
+      Réunion terminée
+    } @else if (daily.session.statut === 'ACTIVE') {
+      {{ websocketConnected() ? 'En direct' : 'Hors ligne' }}
+    } @else {
+      Réunion inactive
+    }
+  </span>
+}
       @if (
 
-        meeting()?.session?.statut === 'ACTIVE' &&
+        !meetingEnded() &&
+meeting()?.session?.statut === 'ACTIVE' &&
 
         currentParticipant()
 
@@ -124,7 +135,8 @@
       }
       @if (
 
-        meeting()?.session?.statut === 'ACTIVE' &&
+        !meetingEnded() &&
+meeting()?.session?.statut === 'ACTIVE' &&
 
         isScrumMaster()
 

@@ -6,6 +6,10 @@ import {
 } from './auth/auth.guard';
 
 import {
+  sprintAccessGuard
+} from './auth/sprint-access.guard';
+
+import {
   AppLayoutComponent
 } from './layouts/Main-Layout/app-layout.component';
 
@@ -21,23 +25,13 @@ import {
   LoginPageComponent
 } from './pages/workspace-login-page/login-page.component';
 
-
 export const routes: Routes = [
-
-  // ==================================================
-  // REDIRECT
-  // ==================================================
 
   {
     path: '',
     pathMatch: 'full',
     redirectTo: 'dashboard'
   },
-
-
-  // ==================================================
-  // LOGIN
-  // ==================================================
 
   {
     path: 'login',
@@ -46,11 +40,6 @@ export const routes: Routes = [
     title: 'Welcome | Front Scrum Platform'
   },
 
-
-  // ==================================================
-  // GLOBAL DASHBOARD
-  // ==================================================
-
   {
     path: 'dashboard',
     component: AppLayoutComponent,
@@ -58,28 +47,18 @@ export const routes: Routes = [
 
     children: [
 
-      // ----------------------------------------------
-      // Profile
-      // ----------------------------------------------
-
       {
         path: 'profile',
 
         loadComponent: () =>
           import(
             './pages/profile-page/profile-page'
-          )
-            .then(
-              m => m.ProfilePage
-            ),
+          ).then(
+            m => m.ProfilePage
+          ),
 
         title: 'Profile'
       },
-
-
-      // ----------------------------------------------
-      // Dashboard
-      // ----------------------------------------------
 
       {
         path: '',
@@ -88,18 +67,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import(
             './pages/workspace-dashboard-page/dashboard-page.component'
-          )
-            .then(
-              m => m.DashboardPageComponent
-            ),
+          ).then(
+            m => m.DashboardPageComponent
+          ),
 
         title: 'Dashboard'
       },
-
-
-      // ----------------------------------------------
-      // My Workspace
-      // ----------------------------------------------
 
       {
         path: 'my-workspace',
@@ -107,16 +80,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import(
             './pages/workspace-my-work-space-page/my-workspace-page.component'
+          ).then(
+            m => m.MyWorkspacePageComponent
           )
-            .then(
-              m => m.MyWorkspacePageComponent
-            )
       },
-
-
-      // ----------------------------------------------
-      // Sprint Planning
-      // ----------------------------------------------
 
       {
         path: 'sprint-planning',
@@ -124,16 +91,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import(
             './pages/workspace-sprint-planning-page/sprint-planning-page.component'
+          ).then(
+            m => m.SprintPlanningPageComponent
           )
-            .then(
-              m => m.SprintPlanningPageComponent
-            )
       },
-
-
-      // ----------------------------------------------
-      // Planning Poker
-      // ----------------------------------------------
 
       {
         path: 'planning-poker',
@@ -141,16 +102,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import(
             './pages/workspace-planning-poker-page/planning-poker-page.component'
+          ).then(
+            m => m.PlanningPokerPageComponent
           )
-            .then(
-              m => m.PlanningPokerPageComponent
-            )
       },
-
-
-      // ----------------------------------------------
-      // Daily Scrum
-      // ----------------------------------------------
 
       {
         path: 'daily-scrum',
@@ -158,16 +113,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import(
             './pages/workspace-daily-scrum-page/daily-scrum-page.component'
+          ).then(
+            m => m.DailyScrumPageComponent
           )
-            .then(
-              m => m.DailyScrumPageComponent
-            )
       },
-
-
-      // ----------------------------------------------
-      // Retrospectives
-      // ----------------------------------------------
 
       {
         path: 'retrospectives',
@@ -175,16 +124,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import(
             './pages/workspace-retrospectives-page/retrospectives-page.component'
+          ).then(
+            m => m.RetrospectivesPageComponent
           )
-            .then(
-              m => m.RetrospectivesPageComponent
-            )
       },
-
-
-      // ----------------------------------------------
-      // Action Items
-      // ----------------------------------------------
 
       {
         path: 'action-items',
@@ -192,16 +135,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import(
             './pages/workspace-action-items-page/action-items-page.component'
+          ).then(
+            m => m.ActionItemsPageComponent
           )
-            .then(
-              m => m.ActionItemsPageComponent
-            )
       },
-
-
-      // ----------------------------------------------
-      // Reports
-      // ----------------------------------------------
 
       {
         path: 'reports',
@@ -209,16 +146,10 @@ export const routes: Routes = [
         loadComponent: () =>
           import(
             './pages/workspace-reports-page/reports-page.component'
+          ).then(
+            m => m.ReportsPageComponent
           )
-            .then(
-              m => m.ReportsPageComponent
-            )
       },
-
-
-      // ----------------------------------------------
-      // Settings
-      // ----------------------------------------------
 
       {
         path: 'settings',
@@ -226,19 +157,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import(
             './pages/workspace-settings-page/settings-page.component'
+          ).then(
+            m => m.SettingsPageComponent
           )
-            .then(
-              m => m.SettingsPageComponent
-            )
       }
 
     ]
   },
-
-
-  // ==================================================
-  // WORKSPACE MODULE
-  // ==================================================
 
   {
     path: 'workspace/:espaceId',
@@ -253,20 +178,11 @@ export const routes: Routes = [
 
         children: [
 
-          // --------------------------------------------
-          // Workspace default
-          // --------------------------------------------
-
           {
             path: '',
             pathMatch: 'full',
             redirectTo: 'dashboard'
           },
-
-
-          // --------------------------------------------
-          // Workspace Dashboard
-          // --------------------------------------------
 
           {
             path: 'dashboard',
@@ -274,16 +190,10 @@ export const routes: Routes = [
             loadComponent: () =>
               import(
                 './pages/workspace-components/workspace-dashboard-page/workspace-dashboard-page.component'
+              ).then(
+                m => m.WorkspaceDashboardPageComponent
               )
-                .then(
-                  m => m.WorkspaceDashboardPageComponent
-                )
           },
-
-
-          // --------------------------------------------
-          // Workspace Members
-          // --------------------------------------------
 
           {
             path: 'members',
@@ -291,16 +201,10 @@ export const routes: Routes = [
             loadComponent: () =>
               import(
                 './pages/workspace-components/workspace-members-page/workspace-members-page.component'
+              ).then(
+                m => m.WorkspaceMembersPageComponent
               )
-                .then(
-                  m => m.WorkspaceMembersPageComponent
-                )
           },
-
-
-          // --------------------------------------------
-          // Workspace Backlog
-          // --------------------------------------------
 
           {
             path: 'backlog',
@@ -308,16 +212,10 @@ export const routes: Routes = [
             loadComponent: () =>
               import(
                 './pages/workspace-components/workspace-backlog-page/workspace-backlog-page.component'
+              ).then(
+                m => m.WorkspaceBacklogPageComponent
               )
-                .then(
-                  m => m.WorkspaceBacklogPageComponent
-                )
           },
-
-
-          // --------------------------------------------
-          // Workspace Sprints
-          // --------------------------------------------
 
           {
             path: 'sprints',
@@ -325,10 +223,9 @@ export const routes: Routes = [
             loadComponent: () =>
               import(
                 './pages/workspace-components/workspace-sprints-page/workspace-sprints-page.component'
+              ).then(
+                m => m.WorkspaceSprintsPageComponent
               )
-                .then(
-                  m => m.WorkspaceSprintsPageComponent
-                )
           }
 
         ]
@@ -337,22 +234,12 @@ export const routes: Routes = [
     ]
   },
 
-
-  // ==================================================
-  // SPRINT MODULE
-  // ==================================================
-
   {
     path: 'workspace/:espaceId/sprints/:sprintId',
     component: AppLayoutComponent,
-    canActivate: [authGuard],
+    canActivate: [authGuard, sprintAccessGuard],
 
     children: [
-
-      // ==================================================
-      // NORMAL SPRINT PAGES
-      // These pages use WorkspaceSprintLayout
-      // ==================================================
 
       {
         path: '',
@@ -360,20 +247,11 @@ export const routes: Routes = [
 
         children: [
 
-          // --------------------------------------------
-          // Sprint default
-          // --------------------------------------------
-
           {
             path: '',
             pathMatch: 'full',
             redirectTo: 'dashboard'
           },
-
-
-          // --------------------------------------------
-          // Sprint Dashboard
-          // --------------------------------------------
 
           {
             path: 'dashboard',
@@ -381,16 +259,10 @@ export const routes: Routes = [
             loadComponent: () =>
               import(
                 './pages/workspace-components/sprint-detailed-pages/workspace-sprint-dashboard-page/workspace-sprint-dashboard-page'
+              ).then(
+                m => m.WorkspaceSprintDashboardPage
               )
-                .then(
-                  m => m.WorkspaceSprintDashboardPage
-                )
           },
-
-
-          // --------------------------------------------
-          // Planning Poker
-          // --------------------------------------------
 
           {
             path: 'planning-poker',
@@ -398,16 +270,10 @@ export const routes: Routes = [
             loadComponent: () =>
               import(
                 './pages/workspace-components/sprint-detailed-pages/workspace-planning-poker-page/workspace-planning-poker-page'
+              ).then(
+                m => m.WorkspacePlanningPokerPage
               )
-                .then(
-                  m => m.WorkspacePlanningPokerPage
-                )
           },
-
-
-          // --------------------------------------------
-          // Daily
-          // --------------------------------------------
 
           {
             path: 'daily',
@@ -415,16 +281,10 @@ export const routes: Routes = [
             loadComponent: () =>
               import(
                 './pages/workspace-components/sprint-detailed-pages/workspace-daily-page/workspace-daily-page'
+              ).then(
+                m => m.WorkspaceDailyPage
               )
-                .then(
-                  m => m.WorkspaceDailyPage
-                )
           },
-
-
-          // --------------------------------------------
-          // Retrospectives
-          // --------------------------------------------
 
           {
             path: 'retrospectives',
@@ -432,16 +292,10 @@ export const routes: Routes = [
             loadComponent: () =>
               import(
                 './pages/workspace-components/sprint-detailed-pages/workspace-retrospectives-page/workspace-retrospectives-page'
+              ).then(
+                m => m.WorkspaceRetrospectivesPage
               )
-                .then(
-                  m => m.WorkspaceRetrospectivesPage
-                )
           },
-
-
-          // --------------------------------------------
-          // Action Items
-          // --------------------------------------------
 
           {
             path: 'action-items',
@@ -449,10 +303,9 @@ export const routes: Routes = [
             loadComponent: () =>
               import(
                 './pages/workspace-components/sprint-detailed-pages/workspace-action-items-page/workspace-action-items-page'
+              ).then(
+                m => m.WorkspaceActionItemsPage
               )
-                .then(
-                  m => m.WorkspaceActionItemsPage
-                )
           }
 
         ]
@@ -460,29 +313,6 @@ export const routes: Routes = [
 
     ]
   },
-
-
-  // ==================================================
-  // DAILY MEETING MODE
-  // ==================================================
-  //
-  // IMPORTANT:
-  // This route is OUTSIDE AppLayoutComponent
-  // and OUTSIDE WorkspaceSprintLayout.
-  //
-  // Therefore the Daily Meeting gets a completely
-  // full-screen page.
-  //
-  // URL:
-  //
-  // /workspace/:espaceId/sprints/:sprintId/
-  // daily/meeting/:sessionId
-  //
-  // Example:
-  //
-  // /workspace/1/sprints/1/daily/meeting/5
-  //
-  // ==================================================
 
   {
     path: 'workspace/:espaceId/sprints/:sprintId/daily/meeting/:sessionId',
@@ -492,16 +322,10 @@ export const routes: Routes = [
     loadComponent: () =>
       import(
         './pages/workspace-components/sprint-detailed-pages/daily-meeting-page/daily-meeting-page'
+      ).then(
+        m => m.DailyMeetingPage
       )
-        .then(
-          m => m.DailyMeetingPage
-        )
   },
-
-
-  // ==================================================
-  // 404
-  // ==================================================
 
   {
     path: '**',

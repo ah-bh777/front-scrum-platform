@@ -17,41 +17,26 @@ import { MatIconModule } from '@angular/material/icon';
 import { PokerService } from '../../../workspace-components/services/poker-service';
 import { SprintService } from '../../../workspace-components/services/SprintService';
 
-
 @Component({
   selector: 'app-workspace-planning-poker-page',
-
   standalone: true,
-
   imports: [
     DatePipe,
     MatCardModule,
     MatDividerModule,
     MatIconModule
   ],
-
   templateUrl: './workspace-planning-poker-page.html',
-
   styleUrl: './workspace-planning-poker-page.css',
-
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class WorkspacePlanningPokerPage {
-
-  // =====================================================
-  // SERVICES
-  // =====================================================
 
   private readonly route = inject(ActivatedRoute);
 
   readonly pokerService = inject(PokerService);
 
   readonly sprintService = inject(SprintService);
-
-
-  // =====================================================
-  // ROUTE
-  // =====================================================
 
   readonly sprintId = computed(() => {
 
@@ -64,60 +49,27 @@ export class WorkspacePlanningPokerPage {
 
   });
 
-
-  // =====================================================
-  // SPRINT
-  // =====================================================
-
   readonly sprint = computed(() =>
     this.sprintService.sprint()
   );
 
-
-  // =====================================================
-  // POKERS
-  // =====================================================
-
-  /**
-   * All Planning Poker sessions
-   * belonging to the current sprint.
-   */
   readonly pokers = computed(() =>
     this.sprint()?.pokers ?? []
   );
 
+  readonly selectedPokerId = signal<number | null>(null);
 
-  /**
-   * Currently selected Poker session.
-   *
-   * null = show Poker selection page
-   * number = show Poker details
-   */
-  readonly selectedPokerId =
-    signal<number | null>(null);
-
-
-  /**
-   * Loaded Poker session details.
-   */
   readonly poker = computed(() =>
     this.pokerService.session()
   );
-
 
   readonly loading = computed(() =>
     this.pokerService.loading()
   );
 
-
   readonly error = computed(() =>
     this.pokerService.error()
   );
-
-
-  // =====================================================
-  // FILTER STATE
-  // =====================================================
 
   readonly searchTerm = signal('');
 
@@ -127,19 +79,9 @@ export class WorkspacePlanningPokerPage {
 
   readonly selectedExecutionStatus = signal('');
 
-
-  // =====================================================
-  // RAW SELECTIONS
-  // =====================================================
-
   readonly selections = computed(() =>
     this.poker()?.selections ?? []
   );
-
-
-  // =====================================================
-  // AVAILABLE PRIORITIES
-  // =====================================================
 
   readonly availablePriorities = computed(() => {
 
@@ -157,11 +99,6 @@ export class WorkspacePlanningPokerPage {
 
   });
 
-
-  // =====================================================
-  // AVAILABLE PLANNING STATUSES
-  // =====================================================
-
   readonly availablePlanningStatuses = computed(() => {
 
     const values =
@@ -177,11 +114,6 @@ export class WorkspacePlanningPokerPage {
     return [...new Set(values)];
 
   });
-
-
-  // =====================================================
-  // AVAILABLE EXECUTION STATUSES
-  // =====================================================
 
   readonly availableExecutionStatuses = computed(() => {
 
@@ -201,11 +133,6 @@ export class WorkspacePlanningPokerPage {
 
   });
 
-
-  // =====================================================
-  // FILTERED STORIES
-  // =====================================================
-
   readonly filteredSelections = computed(() => {
 
     const search =
@@ -222,12 +149,10 @@ export class WorkspacePlanningPokerPage {
     const execution =
       this.selectedExecutionStatus();
 
-
     return this.selections().filter(selection => {
 
       const story =
         selection.sprintUserStory;
-
 
       const matchesSearch =
         !search ||
@@ -238,25 +163,20 @@ export class WorkspacePlanningPokerPage {
           ?.toLowerCase()
           .includes(search);
 
-
       const matchesPriority =
         !priority ||
         story.priorite === priority;
-
 
       const matchesPlanning =
         !planning ||
         story.statut === planning;
 
-
       const executionStatus =
         this.getExecutionStatus(story);
-
 
       const matchesExecution =
         !execution ||
         executionStatus === execution;
-
 
       return (
         matchesSearch &&
@@ -269,37 +189,7 @@ export class WorkspacePlanningPokerPage {
 
   });
 
-
-  // =====================================================
-  // LOAD SPRINT
-  // =====================================================
-
   constructor() {
-
-    effect(() => {
-
-      const sprintId =
-        this.sprintId();
-
-      if (!sprintId) {
-
-        console.error(
-          'Sprint ID not found in route.'
-        );
-
-        return;
-      }
-
-      this.sprintService.loadSprint(
-        sprintId
-      );
-
-    });
-
-
-    // ===================================================
-    // LOAD SELECTED POKER
-    // ===================================================
 
     effect(() => {
 
@@ -318,11 +208,6 @@ export class WorkspacePlanningPokerPage {
 
   }
 
-
-  // =====================================================
-  // POKER SELECTION
-  // =====================================================
-
   selectPoker(
     sessionId: number
   ): void {
@@ -335,11 +220,6 @@ export class WorkspacePlanningPokerPage {
 
   }
 
-
-  // =====================================================
-  // BACK TO POKER SELECTION
-  // =====================================================
-
   backToPokerSelection(): void {
 
     this.selectedPokerId.set(null);
@@ -347,11 +227,6 @@ export class WorkspacePlanningPokerPage {
     this.resetFilters();
 
   }
-
-
-  // =====================================================
-  // FILTER METHODS
-  // =====================================================
 
   setSearchTerm(
     event: Event
@@ -366,7 +241,6 @@ export class WorkspacePlanningPokerPage {
 
   }
 
-
   setPriority(
     event: Event
   ): void {
@@ -379,7 +253,6 @@ export class WorkspacePlanningPokerPage {
     );
 
   }
-
 
   setPlanningStatus(
     event: Event
@@ -394,7 +267,6 @@ export class WorkspacePlanningPokerPage {
 
   }
 
-
   setExecutionStatus(
     event: Event
   ): void {
@@ -408,7 +280,6 @@ export class WorkspacePlanningPokerPage {
 
   }
 
-
   resetFilters(): void {
 
     this.searchTerm.set('');
@@ -421,11 +292,6 @@ export class WorkspacePlanningPokerPage {
 
   }
 
-
-  // =====================================================
-  // EXECUTION STATUS
-  // =====================================================
-
   getExecutionStatus(
     story: any
   ): string | null {
@@ -434,11 +300,6 @@ export class WorkspacePlanningPokerPage {
       ?? null;
 
   }
-
-
-  // =====================================================
-  // SESSION STATUS
-  // =====================================================
 
   getStatusLabel(
     status: string
@@ -462,7 +323,6 @@ export class WorkspacePlanningPokerPage {
 
   }
 
-
   getStatusIcon(
     status: string
   ): string {
@@ -485,11 +345,6 @@ export class WorkspacePlanningPokerPage {
 
   }
 
-
-  // =====================================================
-  // STORY LABELS
-  // =====================================================
-
   getStoryStatusLabel(
     status: string
   ): string {
@@ -511,7 +366,6 @@ export class WorkspacePlanningPokerPage {
     }
 
   }
-
 
   getExecutionStatusLabel(
     status: string | null
@@ -538,11 +392,6 @@ export class WorkspacePlanningPokerPage {
 
   }
 
-
-  // =====================================================
-  // DISPLAY HELPERS
-  // =====================================================
-
   getPlanningClass(
     status: string
   ): string {
@@ -565,7 +414,6 @@ export class WorkspacePlanningPokerPage {
 
   }
 
-
   getPriorityClass(
     priority: string
   ): string {
@@ -587,7 +435,6 @@ export class WorkspacePlanningPokerPage {
     }
 
   }
-
 
   getExecutionClass(
     status: string | null

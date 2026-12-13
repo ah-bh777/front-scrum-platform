@@ -1,0 +1,413 @@
+<div class="create-sprint-dialog">
+
+  <div class="dialog-heading">
+
+    <div class="dialog-heading-content">
+
+      <div class="heading-icon">
+        <mat-icon>directions_run</mat-icon>
+      </div>
+
+      <div>
+        <h2 mat-dialog-title>Créer un Sprint</h2>
+        <p>Planifiez votre prochaine itération.</p>
+      </div>
+
+    </div>
+
+    <button
+      type="button"
+      mat-icon-button
+      mat-dialog-close
+      aria-label="Fermer"
+      [disabled]="saving()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+
+  </div>
+
+  <mat-dialog-content>
+
+    <section class="sprint-fields">
+
+      <div class="section-heading">
+        <mat-icon>edit_note</mat-icon>
+        <h3>Informations générales</h3>
+      </div>
+
+      <mat-form-field
+        appearance="outline"
+        class="full-width"
+        subscriptSizing="dynamic"
+      >
+
+        <mat-label>Titre du Sprint</mat-label>
+
+        <input
+          matInput
+          required
+          maxlength="150"
+          [(ngModel)]="titre"
+          placeholder="Ex. Sprint 4 — Développement"
+          [disabled]="saving()"
+        />
+
+      </mat-form-field>
+
+      <mat-form-field
+        appearance="outline"
+        class="full-width"
+        subscriptSizing="dynamic"
+      >
+
+        <mat-label>Objectif (facultatif)</mat-label>
+
+        <textarea
+          matInput
+          rows="3"
+          [(ngModel)]="objectif"
+          placeholder="Décrivez l'objectif de cette itération..."
+          [disabled]="saving()"
+        ></textarea>
+
+      </mat-form-field>
+
+    </section>
+
+    <section class="story-selection">
+
+      <div class="story-selection-heading">
+
+        <div>
+
+          <div class="section-heading">
+
+            <mat-icon>checklist</mat-icon>
+
+            <h3>
+              User Stories
+              <span class="required-mark">*</span>
+            </h3>
+
+          </div>
+
+          <p>
+            Sélectionnez les User Stories à intégrer au Sprint.
+          </p>
+
+        </div>
+
+        <div class="story-count">
+
+          <strong>{{ selectedCount() }}</strong>
+
+          <span>sélectionnée(s)</span>
+
+        </div>
+
+      </div>
+
+      @if (loading()) {
+
+        <div class="story-state">
+
+          <mat-spinner diameter="26"></mat-spinner>
+
+          <span>
+            Chargement des User Stories...
+          </span>
+
+        </div>
+
+      } @else if (loadError()) {
+
+        <div class="story-state error-state">
+
+          <mat-icon>error_outline</mat-icon>
+
+          <strong>
+            Impossible de charger le Product Backlog
+          </strong>
+
+          <span>
+            Une erreur est survenue lors du chargement
+            des User Stories.
+          </span>
+
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="loadStories()"
+          >
+            <mat-icon>refresh</mat-icon>
+            Réessayer
+          </button>
+
+        </div>
+
+      } @else if (isBacklogEmpty()) {
+
+        <div class="story-state empty-backlog-state">
+
+          <div class="empty-backlog-icon">
+            <mat-icon>inbox</mat-icon>
+          </div>
+
+          <strong>
+            Aucune User Story disponible
+          </strong>
+
+          <span>
+            Le Product Backlog ne contient aucune User Story.
+            Vous devez en créer au moins une avant de
+            pouvoir créer un Sprint.
+          </span>
+
+          <button
+            mat-flat-button
+            type="button"
+            class="backlog-button"
+            [disabled]="saving()"
+            (click)="goToBacklog()"
+          >
+            <mat-icon>arrow_forward</mat-icon>
+            Accéder au Product Backlog
+          </button>
+
+        </div>
+
+      } @else {
+
+        <mat-form-field
+          appearance="outline"
+          class="full-width story-search"
+          subscriptSizing="dynamic"
+        >
+
+          <mat-label>Rechercher une User Story</mat-label>
+
+          <mat-icon matPrefix>search</mat-icon>
+
+          <input
+            matInput
+            [ngModel]="searchTerm()"
+            (ngModelChange)="onSearch($event)"
+            placeholder="Titre, description, priorité..."
+            [disabled]="saving()"
+          />
+
+          @if (searchTerm()) {
+
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              aria-label="Effacer la recherche"
+              [disabled]="saving()"
+              (click)="clearSearch()"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+
+          }
+
+        </mat-form-field>
+
+        @if (selectedCount() > 0) {
+
+          <div class="selection-summary">
+
+            <div>
+
+              <mat-icon>check_circle</mat-icon>
+
+              <span>
+                {{ selectedCount() }}
+                User Story(s) sélectionnée(s)
+              </span>
+
+            </div>
+
+          </div>
+
+        }
+
+        @if (filteredStories().length === 0) {
+
+          <div class="story-state search-empty-state">
+
+            <mat-icon>search_off</mat-icon>
+
+            <strong>
+              Aucun résultat
+            </strong>
+
+            <span>
+              Aucune User Story ne correspond à votre recherche.
+            </span>
+
+            <button
+              mat-button
+              type="button"
+              [disabled]="saving()"
+              (click)="clearSearch()"
+            >
+              Effacer la recherche
+            </button>
+
+          </div>
+
+        } @else {
+
+          <div class="story-list">
+
+            @for (story of filteredStories(); track story.id) {
+
+              <div
+                class="story-option"
+                [class.story-selected]="isSelected(story.id)"
+                [class.story-disabled]="saving()"
+              >
+
+                <mat-checkbox
+                  [checked]="isSelected(story.id)"
+                  (change)="toggleStory(story.id, $event.checked)"
+                  [disabled]="saving()"
+                  [aria-label]="'Sélectionner ' + story.titre"
+                ></mat-checkbox>
+
+                <div class="story-info">
+
+                  <strong>
+                    {{ story.titre }}
+                  </strong>
+
+                  @if (story.description) {
+
+                    <span class="story-description">
+                      {{ story.description }}
+                    </span>
+
+                  }
+
+                  <div class="story-details">
+
+                    <span
+                      class="priority"
+                      [class.priority-low]="priorityClass(story.priorite) === 'priority-low'"
+                      [class.priority-medium]="priorityClass(story.priorite) === 'priority-medium'"
+                      [class.priority-high]="priorityClass(story.priorite) === 'priority-high'"
+                      [class.priority-critical]="priorityClass(story.priorite) === 'priority-critical'"
+                    >
+                      {{ priorityLabel(story.priorite) }}
+                    </span>
+
+                  </div>
+
+                </div>
+
+                @if (story.storyPoints != null) {
+
+                  <div class="story-points">
+
+                    <mat-icon>star_outline</mat-icon>
+
+                    <strong>
+                      {{ story.storyPoints }}
+                    </strong>
+
+                    <span>pts</span>
+
+                  </div>
+
+                } @else {
+
+                  <div class="story-points unestimated-points">
+
+                    <mat-icon>star_outline</mat-icon>
+
+                    <span>Non estimée</span>
+
+                  </div>
+
+                }
+
+              </div>
+
+            }
+
+          </div>
+
+        }
+
+        @if (selectedCount() === 0) {
+
+          <div class="selection-hint">
+
+            <mat-icon>info_outline</mat-icon>
+
+            <span>
+              Sélectionnez au moins une User Story
+              pour créer le Sprint.
+            </span>
+
+          </div>
+
+        }
+
+      }
+
+    </section>
+
+    <div class="duration-hint">
+
+      <mat-icon>info_outline</mat-icon>
+
+      <span>
+        Les dates et la capacité seront définies lors
+        du démarrage du Sprint, selon sa durée en jours
+        ouvrés, hors samedi et dimanche.
+      </span>
+
+    </div>
+
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+
+    <button
+      mat-button
+      type="button"
+      class="cancel-button"
+      [mat-dialog-close]="false"
+      [disabled]="saving()"
+    >
+      Annuler
+    </button>
+
+    <button
+      mat-flat-button
+      type="button"
+      class="submit-button"
+      [disabled]="!canSubmit"
+      (click)="create()"
+    >
+
+      @if (saving()) {
+
+        <mat-spinner diameter="18"></mat-spinner>
+
+      } @else {
+
+        <mat-icon>add</mat-icon>
+
+      }
+
+      {{ saving() ? 'Création...' : 'Créer le Sprint' }}
+
+    </button>
+
+  </mat-dialog-actions>
+
+</div>

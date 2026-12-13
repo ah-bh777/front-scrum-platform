@@ -189,14 +189,32 @@ export class WorkspaceActionItemsPage {
           `action-item-${item.id}`
         );
 
-        if (element instanceof HTMLDetailsElement) {
-          element.open = true;
-
-          element.scrollIntoView({
-            behavior: 'smooth',
-            block: 'center'
-          });
+        if (!(element instanceof HTMLDetailsElement)) {
+          return;
         }
+
+        element.open = true;
+
+        element.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center'
+        });
+
+        element.classList.remove('notification-selected');
+
+        void element.offsetWidth;
+
+        element.classList.add('notification-selected');
+
+        element.addEventListener(
+          'animationend',
+          event => {
+            if (event.animationName === 'action-item-highlight') {
+              element.classList.remove('notification-selected');
+            }
+          },
+          { once: true }
+        );
       }, { injector: this.injector });
     });
   }
